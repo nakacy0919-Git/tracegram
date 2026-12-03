@@ -60,14 +60,9 @@ function AccuracyGauge({ accuracy, id }) {
         )}
         <line x1="34" y1="180" x2="34" y2="187" stroke="#bbc7bd" strokeWidth="2"/>
         <line x1="286" y1="180" x2="286" y2="187" stroke="#bbc7bd" strokeWidth="2"/>
+        <text x="160" y="145" textAnchor="middle" fontSize="62" fontWeight="800" fill={value == null ? '#9eaba1' : passed ? '#447862' : '#a27652'}>{value == null ? '—' : value+'%'}</text>
+        <text x="160" y="169" textAnchor="middle" fontSize="15" fontWeight="650" letterSpacing="1.5" fill="#819486">ACCURACY</text>
       </svg>
-      <div className="pointer-events-none absolute inset-x-0 bottom-[8%] flex flex-col items-center">
-        <span className="text-[clamp(2.9rem,5.4vw,4.45rem)] font-extrabold tracking-[-0.06em] leading-none tabular-nums"
-          style={{ color: value == null ? '#9eaba1' : passed ? '#447862' : '#a27652' }}>
-          {value == null ? '—' : `${value}%`}
-        </span>
-        <span className="mt-2 text-[11px] font-semibold tracking-wider text-[#819486]">ACCURACY</span>
-      </div>
     </div>
   );
 }
