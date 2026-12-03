@@ -17,7 +17,7 @@ export const g_questionsCategory = {
         0
       ],
       targetRole: "疑問文・疑問詞",
-      hint: "「疑問文・疑問詞」に当たる部分をなぞってください。",
+      hint: "場所を尋ねる疑問詞をなぞってください。",
       translation: "そのかばんをどこで買いましたか。",
       modifiedIndices: [],
       grammarPoints: [
@@ -56,7 +56,7 @@ export const g_questionsCategory = {
         2
       ],
       targetRole: "疑問文・疑問詞",
-      hint: "「疑問文・疑問詞」に当たる部分をなぞってください。",
+      hint: "数を尋ねる疑問詞を含む名詞句全体をなぞってください。",
       translation: "何冊本を借りましたか。",
       modifiedIndices: [],
       grammarPoints: [
@@ -92,7 +92,7 @@ export const g_questionsCategory = {
         0
       ],
       targetRole: "疑問文・疑問詞",
-      hint: "「疑問文・疑問詞」に当たる部分をなぞってください。",
+      hint: "Yes / No で答える疑問文を作る文頭の助動詞をなぞってください。",
       translation: "あなたの兄はチェスをしますか。",
       modifiedIndices: [],
       grammarPoints: [

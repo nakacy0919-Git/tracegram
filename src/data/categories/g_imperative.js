@@ -18,7 +18,7 @@ export const g_imperativeCategory = {
         2
       ],
       targetRole: "命令文・感嘆文",
-      hint: "「命令文・感嘆文」に当たる部分をなぞってください。",
+      hint: "禁止を表す命令文の動詞部分（否定語を含む）をなぞってください。",
       translation: "その絵に触らないでください。",
       modifiedIndices: [],
       grammarPoints: [
@@ -51,7 +51,7 @@ export const g_imperativeCategory = {
         3
       ],
       targetRole: "命令文・感嘆文",
-      hint: "「命令文・感嘆文」に当たる部分をなぞってください。",
+      hint: "What で始まる感嘆文の名詞句を、What からなぞってください。",
       translation: "なんて美しい景色だろう。",
       modifiedIndices: [],
       grammarPoints: [
@@ -81,7 +81,7 @@ export const g_imperativeCategory = {
         1
       ],
       targetRole: "命令文・感嘆文",
-      hint: "「命令文・感嘆文」に当たる部分をなぞってください。",
+      hint: "How で始まる感嘆文の How ＋ 副詞をなぞってください。",
       translation: "なんて早く時間が過ぎたのだろう。",
       modifiedIndices: [],
       grammarPoints: [

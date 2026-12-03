@@ -17,8 +17,8 @@ export const g_relative_whatCategory = {
         1,
         2
       ],
-      targetRole: "関係代名詞 what",
-      hint: "「関係代名詞 what」に当たる部分をなぞってください。",
+      targetRole: "S (関係代名詞 what)",
+      hint: "関係代名詞 what が導く主語の節全体をなぞってください。",
       translation: "あなたが言ったことに驚いた。",
       modifiedIndices: [],
       grammarPoints: [
@@ -46,8 +46,8 @@ export const g_relative_whatCategory = {
         3,
         4
       ],
-      targetRole: "関係代名詞 what",
-      hint: "「関係代名詞 what」に当たる部分をなぞってください。",
+      targetRole: "O (関係代名詞 what)",
+      hint: "関係代名詞 what が導く目的語の節全体をなぞってください。",
       translation: "あなたが作ったものが好きだ。",
       modifiedIndices: [],
       grammarPoints: [
@@ -75,8 +75,8 @@ export const g_relative_whatCategory = {
         3,
         4
       ],
-      targetRole: "関係代名詞 what",
-      hint: "「関係代名詞 what」に当たる部分をなぞってください。",
+      targetRole: "C (関係代名詞 what)",
+      hint: "関係代名詞 what が導く補語の節全体をなぞってください。",
       translation: "これは私が欲しかったものだ。",
       modifiedIndices: [],
       grammarPoints: [

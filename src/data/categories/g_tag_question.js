@@ -17,7 +17,7 @@ export const g_tag_questionCategory = {
         4
       ],
       targetRole: "付加疑問・否定疑問",
-      hint: "「付加疑問・否定疑問」に当たる部分をなぞってください。",
+      hint: "肯定文に付ける付加疑問部分をなぞってください。",
       translation: "彼女は音楽が好きですよね。",
       modifiedIndices: [],
       grammarPoints: [
@@ -44,7 +44,7 @@ export const g_tag_questionCategory = {
         4
       ],
       targetRole: "付加疑問・否定疑問",
-      hint: "「付加疑問・否定疑問」に当たる部分をなぞってください。",
+      hint: "否定文に付ける付加疑問部分をなぞってください。",
       translation: "彼らは出発しませんでしたよね。",
       modifiedIndices: [],
       grammarPoints: [
@@ -70,7 +70,7 @@ export const g_tag_questionCategory = {
         0
       ],
       targetRole: "付加疑問・否定疑問",
-      hint: "「付加疑問・否定疑問」に当たる部分をなぞってください。",
+      hint: "否定疑問文を作る文頭の助動詞（否定の短縮形）をなぞってください。",
       translation: "アナウンスを聞かなかったのですか。",
       modifiedIndices: [],
       grammarPoints: [

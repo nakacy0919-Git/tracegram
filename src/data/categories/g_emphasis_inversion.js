@@ -20,7 +20,7 @@ export const g_emphasis_inversionCategory = {
         3
       ],
       targetRole: "強調・倒置・省略",
-      hint: "「強調・倒置・省略」に当たる部分をなぞってください。",
+      hint: "否定語 Never による倒置で語順が変わった助動詞と主語・動詞をなぞってください。",
       translation: "こんな景色を見たことがない。",
       modifiedIndices: [],
       grammarPoints: [
@@ -54,7 +54,7 @@ export const g_emphasis_inversionCategory = {
         3
       ],
       targetRole: "強調・倒置・省略",
-      hint: "「強調・倒置・省略」に当たる部分をなぞってください。",
+      hint: "It ... that の強調構文で強調されている場所の表現をなぞってください。",
       translation: "初めて会ったのは大阪だった。",
       modifiedIndices: [],
       grammarPoints: [
@@ -85,7 +85,7 @@ export const g_emphasis_inversionCategory = {
         2
       ],
       targetRole: "強調・倒置・省略",
-      hint: "「強調・倒置・省略」に当たる部分をなぞってください。",
+      hint: "強調の do とその後の動詞をなぞってください。",
       translation: "本当にあなたの助けに感謝している。",
       modifiedIndices: [],
       grammarPoints: [

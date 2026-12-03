@@ -476,7 +476,6 @@ export const GRAMMAR_TOPICS = {
       "疑問詞",
       "wh疑問文",
       "yes no",
-      "選択疑問文",
       "who",
       "what",
       "when",
@@ -720,7 +719,13 @@ export const GRAMMAR_TOPICS = {
       "分詞",
       "後置修飾",
       "present participle",
-      "participial modifier"
+      "participial modifier",
+      "現在分詞が修飾している",
+      "現在分詞の形容詞的用法",
+      "現在分詞の形容詞用法",
+      "現在分詞による修飾",
+      "現在分詞で名詞を修飾",
+      "現在分詞 後置修飾"
     ]
   },
   "g_past_part_modifier": {
@@ -733,7 +738,11 @@ export const GRAMMAR_TOPICS = {
       "過去分詞が名詞を修飾",
       "分詞",
       "後置修飾",
-      "past participle"
+      "past participle",
+      "過去分詞が修飾している",
+      "過去分詞の形容詞的用法",
+      "過去分詞の形容詞用法",
+      "過去分詞による修飾"
     ]
   },
   "g_relative_subject": {
@@ -949,13 +958,12 @@ export const GRAMMAR_TOPICS = {
     ]
   },
   "g_emphasis_inversion": {
-    "title": "強調・倒置・省略",
+    "title": "強調・倒置",
     "strand": "特殊構文",
     "stage": "高校",
     "aliases": [
       "強調構文",
       "倒置",
-      "省略",
       "否定語倒置",
       "強調のdo",
       "cleft",

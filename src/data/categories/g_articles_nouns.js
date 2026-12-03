@@ -16,7 +16,7 @@ export const g_articles_nounsCategory = {
         3
       ],
       targetRole: "冠詞・名詞・数量",
-      hint: "「冠詞・名詞・数量」に当たる部分をなぞってください。",
+      hint: "冠詞を含む単数の名詞句をなぞってください。",
       translation: "彼はオレンジを一つ買った。",
       modifiedIndices: [],
       grammarPoints: [
@@ -50,7 +50,7 @@ export const g_articles_nounsCategory = {
         3
       ],
       targetRole: "冠詞・名詞・数量",
-      hint: "「冠詞・名詞・数量」に当たる部分をなぞってください。",
+      hint: "数量を表す many を含む複数の名詞句をなぞってください。",
       translation: "外にたくさんの自転車がある。",
       modifiedIndices: [],
       grammarPoints: [
@@ -87,7 +87,7 @@ export const g_articles_nounsCategory = {
         4
       ],
       targetRole: "冠詞・名詞・数量",
-      hint: "「冠詞・名詞・数量」に当たる部分をなぞってください。",
+      hint: "数量を表す a little を含む名詞句をなぞってください。",
       translation: "授業まで少し時間がある。",
       modifiedIndices: [],
       grammarPoints: [

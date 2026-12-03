@@ -17,7 +17,7 @@ export const g_present_perfectCategory = {
         2
       ],
       targetRole: "V (現在完了形)",
-      hint: "「現在完了形」に当たる部分をなぞってください。",
+      hint: "現在完了の have / has と過去分詞をなぞってください。",
       translation: "私は京都を二度訪れたことがある。",
       modifiedIndices: [],
       grammarPoints: [
@@ -48,7 +48,7 @@ export const g_present_perfectCategory = {
         2
       ],
       targetRole: "V (現在完了形)",
-      hint: "「現在完了形」に当たる部分をなぞってください。",
+      hint: "継続を表す現在完了の have / has と過去分詞をなぞってください。",
       translation: "彼女は4月からここに住んでいる。",
       modifiedIndices: [],
       grammarPoints: [
@@ -75,11 +75,10 @@ export const g_present_perfectCategory = {
       ],
       targetIndices: [
         1,
-        2,
         3
       ],
       targetRole: "V (現在完了形)",
-      hint: "「現在完了形」に当たる部分をなぞってください。",
+      hint: "現在完了を作る助動詞と過去分詞をなぞってください。副詞は含めません。",
       translation: "彼らはすでに昼食を終えた。",
       modifiedIndices: [],
       grammarPoints: [
@@ -93,7 +92,7 @@ export const g_present_perfectCategory = {
         "present perfect"
       ],
       level: 1,
-      explanation: "対象：have already finished — 現在完了形"
+      explanation: "対象：have ... finished — 現在完了形"
     }
   ]
 };

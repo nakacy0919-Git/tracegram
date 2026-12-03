@@ -370,7 +370,6 @@ export const COURSE_PREVIEWS = {
       ]
     ]
   },
-
   "g_be_verb": {
     "focus": "be動詞",
     "parts": [
@@ -465,14 +464,14 @@ export const COURSE_PREVIEWS = {
     "focus": "現在完了形",
     "parts": [
       [
-        "We"
+        "Our guests"
       ],
       [
-        "have just arrived",
+        "have arrived",
         "V"
       ],
       [
-        "here."
+        "safely."
       ]
     ]
   },
@@ -660,10 +659,10 @@ export const COURSE_PREVIEWS = {
     "focus": "前置詞句",
     "parts": [
       [
-        "The keys are"
+        "We rested"
       ],
       [
-        "on the shelf.",
+        "near the river.",
         "M"
       ]
     ]
@@ -1054,10 +1053,10 @@ export const COURSE_PREVIEWS = {
     "focus": "話法・時制の一致",
     "parts": [
       [
-        "He said"
+        "Nora explained"
       ],
       [
-        "that he was busy.",
+        "that the gate was locked.",
         "O"
       ]
     ]
@@ -1140,7 +1139,6 @@ export const COURSE_PREVIEWS = {
       ]
     ]
   }
-
 };
 export const ROLE_LABELS = {S:'S',V:'V',O:'O',O1:'O₁',O2:'O₂',C:'C',M:'M',it:'it',target:'対象'};
 export function getCoursePreview(course){

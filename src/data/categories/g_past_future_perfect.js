@@ -19,7 +19,7 @@ export const g_past_future_perfectCategory = {
         3
       ],
       targetRole: "V (過去完了・未来完了)",
-      hint: "「過去完了・未来完了」に当たる部分をなぞってください。",
+      hint: "過去完了を作る had と過去分詞をなぞってください。",
       translation: "私たちが着く前に公演は終わっていた。",
       modifiedIndices: [],
       grammarPoints: [
@@ -54,7 +54,7 @@ export const g_past_future_perfectCategory = {
         6
       ],
       targetRole: "V (過去完了・未来完了)",
-      hint: "「過去完了・未来完了」に当たる部分をなぞってください。",
+      hint: "未来完了を作る will have と過去分詞をなぞってください。",
       translation: "来年6月までにその講座を終えているだろう。",
       modifiedIndices: [],
       grammarPoints: [
@@ -84,11 +84,10 @@ export const g_past_future_perfectCategory = {
       ],
       targetIndices: [
         1,
-        2,
         3
       ],
       targetRole: "V (過去完了・未来完了)",
-      hint: "「過去完了・未来完了」に当たる部分をなぞってください。",
+      hint: "過去完了の had と過去分詞をなぞってください。副詞は含めません。",
       translation: "その旅行まで彼女は雪を見たことがなかった。",
       modifiedIndices: [],
       grammarPoints: [
@@ -102,7 +101,7 @@ export const g_past_future_perfectCategory = {
         "future perfect"
       ],
       level: 3,
-      explanation: "対象：had never seen — 過去完了・未来完了"
+      explanation: "対象：had ... seen — 過去完了・未来完了"
     }
   ]
 };
