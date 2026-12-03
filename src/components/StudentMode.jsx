@@ -22,7 +22,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
     selectMainCategory, selectSubCategory, startGame, resumeGame, 
     backToMain, backToSub, backToLevelSelect,
     handlePointerDown, handlePointerMove, handlePointerUp, submitAnswer, nextProblem, resetForRetry,
-    addBonusScore
+    addBonusScore, completeReading, pointEvent
   } = useTrace(categories);
 
   const {
@@ -244,6 +244,8 @@ export default function StudentMode({ categories, onTeacherOpen }) {
         else backToLevelSelect();
       }}
       onRetryTrace={resetForRetry}
+      onReadingComplete={completeReading}
+      pointEvent={pointEvent}
     />
   );
 }

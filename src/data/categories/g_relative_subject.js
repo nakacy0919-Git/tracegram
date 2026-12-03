@@ -103,6 +103,209 @@ export const g_relative_subjectCategory = {
       ],
       level: 1,
       explanation: "対象：which leaves at eight — 関係代名詞・主格"
+    },
+    {
+      id: "g_relative_subject-b-4",
+      tokens: [
+        "The",
+        "nurse",
+        "who",
+        "helped",
+        "me",
+        "was",
+        "kind."
+      ],
+      targetIndices: [
+        2,
+        3,
+        4
+      ],
+      targetRole: "M (関係代名詞・主格)",
+      hint: "「関係代名詞・主格」に当たる部分をなぞってください。",
+      translation: "私を助けてくれた看護師は親切でした。",
+      modifiedIndices: [],
+      grammarPoints: [
+        "relative_subject",
+        "関係詞",
+        "関係代名詞",
+        "主格",
+        "who",
+        "which",
+        "that",
+        "relative pronoun"
+      ],
+      level: 1,
+      explanation: "対象：who helped me — 関係代名詞・主格"
+    },
+    {
+      id: "g_relative_subject-b-5",
+      tokens: [
+        "A",
+        "machine",
+        "that",
+        "cleans",
+        "floors",
+        "saves",
+        "time."
+      ],
+      targetIndices: [
+        2,
+        3,
+        4
+      ],
+      targetRole: "M (関係代名詞・主格)",
+      hint: "「関係代名詞・主格」に当たる部分をなぞってください。",
+      translation: "床を掃除する機械は時間を節約します。",
+      modifiedIndices: [],
+      grammarPoints: [
+        "relative_subject",
+        "関係詞",
+        "関係代名詞",
+        "主格",
+        "who",
+        "which",
+        "that",
+        "relative pronoun"
+      ],
+      level: 1,
+      explanation: "対象：that cleans floors — 関係代名詞・主格"
+    },
+    {
+      id: "g_relative_subject-b-6",
+      tokens: [
+        "The",
+        "boy",
+        "who",
+        "won",
+        "the",
+        "race",
+        "smiled."
+      ],
+      targetIndices: [
+        2,
+        3,
+        4,
+        5
+      ],
+      targetRole: "M (関係代名詞・主格)",
+      hint: "「関係代名詞・主格」に当たる部分をなぞってください。",
+      translation: "レースに勝った少年は微笑みました。",
+      modifiedIndices: [],
+      grammarPoints: [
+        "relative_subject",
+        "関係詞",
+        "関係代名詞",
+        "主格",
+        "who",
+        "which",
+        "that",
+        "relative pronoun"
+      ],
+      level: 1,
+      explanation: "対象：who won the race — 関係代名詞・主格"
+    },
+    {
+      id: "g_relative_subject-b-7",
+      tokens: [
+        "The",
+        "bus",
+        "which",
+        "stops",
+        "here",
+        "goes",
+        "downtown."
+      ],
+      targetIndices: [
+        2,
+        3,
+        4
+      ],
+      targetRole: "M (関係代名詞・主格)",
+      hint: "「関係代名詞・主格」に当たる部分をなぞってください。",
+      translation: "ここに停まるバスは中心街へ行きます。",
+      modifiedIndices: [],
+      grammarPoints: [
+        "relative_subject",
+        "関係詞",
+        "関係代名詞",
+        "主格",
+        "who",
+        "which",
+        "that",
+        "relative pronoun"
+      ],
+      level: 1,
+      explanation: "対象：which stops here — 関係代名詞・主格"
+    },
+    {
+      id: "g_relative_subject-b-8",
+      tokens: [
+        "I",
+        "need",
+        "a",
+        "bag",
+        "that",
+        "holds",
+        "a",
+        "laptop",
+        "."
+      ],
+      targetIndices: [
+        4,
+        5,
+        6,
+        7
+      ],
+      targetRole: "M (関係代名詞・主格)",
+      hint: "「関係代名詞・主格」に当たる部分をなぞってください。",
+      translation: "ノートPCが入るかばんが必要です。",
+      modifiedIndices: [],
+      grammarPoints: [
+        "relative_subject",
+        "関係詞",
+        "関係代名詞",
+        "主格",
+        "who",
+        "which",
+        "that",
+        "relative pronoun"
+      ],
+      level: 1,
+      explanation: "対象：that holds a laptop — 関係代名詞・主格"
+    },
+    {
+      id: "g_relative_subject-b-9",
+      tokens: [
+        "The",
+        "woman",
+        "who",
+        "speaks",
+        "Italian",
+        "is",
+        "our",
+        "guide."
+      ],
+      targetIndices: [
+        2,
+        3,
+        4
+      ],
+      targetRole: "M (関係代名詞・主格)",
+      hint: "「関係代名詞・主格」に当たる部分をなぞってください。",
+      translation: "イタリア語を話す女性は私たちのガイドです。",
+      modifiedIndices: [],
+      grammarPoints: [
+        "relative_subject",
+        "関係詞",
+        "関係代名詞",
+        "主格",
+        "who",
+        "which",
+        "that",
+        "relative pronoun"
+      ],
+      level: 1,
+      explanation: "対象：who speaks Italian — 関係代名詞・主格"
     }
   ]
 };

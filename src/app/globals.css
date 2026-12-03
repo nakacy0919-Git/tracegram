@@ -608,3 +608,23 @@ div#__next_turbo_dev_overlay, #__next_turbopack_overlay { display: none !importa
 .tg-game-note.tg-margin::before { border-left-color: rgba(192,111,115,.40); }
 .tg-game-note.tg-holes::after { opacity: .85; }
 .tg-reading-pane .tg-note > div > div { background-color: rgba(255,253,247,.58); }
+
+/* Battle arena: header, learning surface and ranking are separate flex regions. */
+.tb-arena{height:100dvh;min-height:0;overflow:hidden!important;background:radial-gradient(ellipse at 50% 0%,#dcebe9,transparent 65%),#eeeee7}
+.tb-arena>.tb-header{flex-shrink:0;background:#f7f7ef;position:relative}
+.tb-arena>.tg-game-content{flex:1;min-height:0;justify-content:center;padding:8px clamp(12px,2vw,28px);max-width:1200px}
+.tb-arena .tg-game-hint{margin-bottom:8px;flex-shrink:0}
+.tb-arena .tg-game-note{min-height:0;flex-shrink:1;margin-bottom:6px;padding-top:clamp(14px,3vh,35px);padding-bottom:clamp(14px,3vh,35px);overflow:visible}
+.tb-arena .tg-game-feedback{min-height:44px;flex-shrink:0}
+.tb-rank{width:min(1200px,calc(100% - 24px));margin:0 auto max(10px,env(safe-area-inset-bottom));flex:0 0 auto;padding:12px 16px 8px;border-radius:19px;background:linear-gradient(125deg,#183c49,#20384b 62%,#243c54);color:#f4f7fa;box-shadow:0 8px 22px #173c4930}
+.tb-rank-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;font-size:12px;font-weight:750;letter-spacing:.04em}
+.tb-rank-head>span{display:flex;align-items:center;gap:6px}.tb-rank-head>span:first-child{color:#f6d18a}.tb-combo{color:#ffd38c}.tb-rank-gap{color:#d1ebef}
+.tb-players{display:grid;grid-template-columns:repeat(var(--players),minmax(0,1fr));gap:8px}
+.tb-player{min-width:0;border:1px solid #7893a05c;border-radius:12px;padding:8px 11px;background:#ffffff0d;transition:background .2s,border-color .2s}
+.tb-player.tb-me{border-color:#64d9d6;background:#397e802e}.tb-player.tb-first{box-shadow:inset 0 2px #e9bc69}
+.tb-player-line{display:flex;align-items:center;gap:6px;font-size:12px}.tb-place{font-weight:900;color:#efcc87}.tb-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.tb-player strong{font-size:clamp(19px,2.5vw,33px);font-variant-numeric:tabular-nums;line-height:1.25;display:block}.tb-player strong small{font-size:11px;font-weight:500;color:#c0d2dc}.tb-player-meta{display:flex;justify-content:space-between;gap:4px;font-size:10px;color:#d5e1e8}.tb-track{height:4px;margin-top:5px;background:#ffffff20;border-radius:8px;overflow:hidden}.tb-track>span{display:block;height:100%;background:linear-gradient(90deg,#76bfb4,#e5cd86);transition:width .25s}
+.tb-event{min-height:25px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#c8dae1}.tb-event>span{display:flex;align-items:center;gap:5px}.tb-points{font-weight:750;color:#b6f4d8;animation:tb-pop .24s ease-out}.tb-wrong{color:#ffc1aa}.tb-reading{color:#f8d890}.tb-recovery-points{font-size:12px;color:#90652b;font-weight:700;margin-bottom:6px}
+@keyframes tb-pop{from{transform:scale(.94);opacity:.5}to{transform:scale(1);opacity:1}}
+@media(max-height:650px){.tb-rank{padding:7px 10px 5px;margin-bottom:6px}.tb-rank-head{margin-bottom:5px}.tb-player{padding:5px 8px}.tb-event{min-height:19px;font-size:11px}.tb-arena .tg-game-hint p{font-size:15px}.tb-arena .tg-game-note{padding-block:10px}.tb-arena .tg-game-feedback{min-height:35px}.tb-arena .tg-game-sentence .tg-ink-token{font-size:clamp(20px,2.5vw,30px)}}
+@media(max-width:650px){.tb-players{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-rank-head{font-size:10px}.tb-player strong{font-size:19px}.tb-event{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.tb-points{animation:none}.tb-track>span{transition:none}}

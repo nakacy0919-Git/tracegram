@@ -5,6 +5,7 @@ import { getProblemLevel } from '../data/mockData';
 import { recordProblem } from '../lib/learningProgress.mjs';
 import { orderedBattleProblems } from '../lib/battleProtocol.mjs';
 
+import {tracePoints,readingPoints,WRONG_PENALTY} from '../lib/battleScoring.mjs';
 const SESSION_KEY = 'tracegram_active_session';
 
 export function useTrace(categories) {
@@ -39,6 +40,9 @@ export function useTrace(categories) {
   const advanceTimerRef = useRef(null);
   const feedbackRef = useRef('idle');
   const battleSessionRef=useRef(false);
+  const questionStart=useRef(0),readingAwarded=useRef(new Set());
+  const [pointEvent,setPointEvent]=useState(null);
+  useEffect(()=>{questionStart.current=performance.now();setPointEvent(null)},[activeProblem?.id,gameState]);
 
   const updateSelection = (change) => {
     const next = change(selectedIndicesRef.current);
@@ -88,7 +92,7 @@ export function useTrace(categories) {
     const limit = Number.parseInt(questionCount, 10);
     const finalProblems = battleConfig ? orderedBattleProblems(course,battleConfig,getProblemLevel) : Number.isInteger(limit) && limit > 0 ? problems.slice(0, limit) : problems;
     if(!finalProblems?.length)return false;
-    battleSessionRef.current=!!battleConfig;
+    battleSessionRef.current=!!battleConfig;readingAwarded.current=new Set();setLastBonus(0);
 
     clearAdvance();
     failedProblemIdsRef.current = new Set();
@@ -256,7 +260,7 @@ export function useTrace(categories) {
       }
       feedbackRef.current = 'correct';
       setFeedbackState('correct');
-      setScore(prev => prev + 1000 + combo * 100);
+      if(battleSessionRef.current){const earned=tracePoints({elapsedMs:performance.now()-questionStart.current,combo,first:!failedProblemIdsRef.current.has(activeProblem.id),tokens:targets.length});setScore(prev=>prev+earned.total);setPointEvent({kind:'correct',...earned});}else setScore(prev => prev + 1000 + combo * 100);
       setCombo(prev => prev + 1);
       setCorrectCount(prev => prev + 1);
       // チェック＋小さな紙吹雪を短く見せたら、自動的に次の英文へ進む。
@@ -277,6 +281,7 @@ export function useTrace(categories) {
       feedbackRef.current = 'wrong';
       setFeedbackState('wrong');
       setCombo(0);
+      if(battleSessionRef.current){setScore(prev=>Math.max(0,prev-WRONG_PENALTY));setPointEvent({kind:'wrong',total:-Math.min(score,WRONG_PENALTY)});}
     }
   };
 
@@ -330,6 +335,7 @@ export function useTrace(categories) {
     };
   }, []);
 
+  const completeReading=(accuracy)=>{if(battleSessionRef.current&&feedbackRef.current==='wrong'&&activeProblem?.id&&!readingAwarded.current.has(activeProblem.id)){const bonus=readingPoints(accuracy);if(bonus){readingAwarded.current.add(activeProblem.id);setScore(prev=>prev+bonus);setLastBonus(bonus);setPointEvent({kind:'reading',total:bonus,accuracy});}}resetForRetry();};
   const addBonusScore = (scoreAmount) => {
     setScore(prev => prev + scoreAmount);
     setLastBonus(scoreAmount);
@@ -342,6 +348,6 @@ export function useTrace(categories) {
     setGameState, selectMainCategory, selectSubCategory, startGame, resumeGame,
     backToMain, backToSub, backToLevelSelect,
     handlePointerDown, handlePointerMove, handlePointerUp,
-    submitAnswer, nextProblem, resetForRetry, addBonusScore
+    submitAnswer, nextProblem, resetForRetry, addBonusScore, completeReading, pointEvent
   };
 }

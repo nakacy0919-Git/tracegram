@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, AlertTriangle } from 'lucide-react'; 
 import PronunciationMission from './PronunciationMission';
-import SuccessFlash from './SuccessFlash'; 
+import SuccessFlash from './SuccessFlash';
+import BattleRank from './BattleRank'; 
 
 const playSlashSound = () => {
   try {
@@ -51,7 +52,7 @@ export default function GameScreen({
   handlePointerUp,
   submitAnswer,
   onExit,
-  onRetryTrace
+  onRetryTrace, onReadingComplete, pointEvent
 }) {
   
   const [displayTokens, setDisplayTokens] = useState([]);
@@ -124,25 +125,9 @@ export default function GameScreen({
   const flowAutoJudge = gameMode === 'flow' && !requiresMultiStroke;
 
   return (
-    <div className="tg-workspace tg-fluid-screen tg-game-workspace flex flex-col relative z-10 overflow-y-auto" ref={mainContainerRef} onPointerMove={handlePointerMove} onPointerUp={() => handlePointerUp(flowAutoJudge)} onPointerCancel={() => handlePointerUp(false)}>
+    <div className={`tg-workspace tg-fluid-screen tg-game-workspace flex flex-col relative z-10 ${isMultiplayer?"tb-arena":"overflow-y-auto"}`} ref={mainContainerRef} onPointerMove={handlePointerMove} onPointerUp={() => handlePointerUp(flowAutoJudge)} onPointerCancel={() => handlePointerUp(false)}>
       
-      {isMultiplayer && sortedPlayers.length > 0 && (
-        <div className="absolute top-[80px] md:top-[90px] left-0 w-full z-40 flex flex-row flex-wrap justify-center gap-2 md:gap-4 px-2 pointer-events-none">
-          {sortedPlayers.map((player, index) => {
-            const isMe = player.id === myPeerId;
-            const rankColors = index === 0 ? "bg-yellow-400 text-yellow-900 border-yellow-300" : index === 1 ? "bg-slate-200 text-slate-700 border-slate-300" : index === 2 ? "bg-amber-600 text-amber-50 border-amber-500" : "bg-white/90 text-slate-600 border-slate-200";
-            return (
-              <motion.div key={player.id} layout initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className={`flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-1.5 md:py-2 rounded-full border-2 shadow-md backdrop-blur-md ${rankColors} ${isMe ? 'ring-2 ring-cyan-400 ring-offset-1' : ''}`}>
-                <span className="font-black text-sm md:text-base italic">{index + 1}</span>
-                <span className="font-bold text-xs md:text-sm truncate max-w-[60px] md:max-w-[100px]">{player.name === 'Host (You)' && isMe ? 'あなた' : player.name}</span>
-                <span className="font-black text-sm md:text-lg tracking-tighter ml-1">{player.score}</span>
-              </motion.div>
-            );
-          })}
-        </div>
-      )}
-
-      <div className="flex justify-between items-center px-4 md:px-8 py-3 border-b border-[#d8d8ca] bg-[#f9f6ee]/95 backdrop-blur-sm w-full z-20 gap-4">
+      <div className="tb-header flex justify-between items-center px-4 md:px-8 py-3 border-b border-[#d8d8ca] bg-[#f9f6ee]/95 backdrop-blur-sm w-full z-20 gap-4">
         <div className="flex items-center gap-4">
           <button type="button" onClick={onExit} aria-label="教材選択へ戻る" className="tg-outline rounded-full p-2.5 shrink-0"><ArrowLeft size={20}/></button>
           <div>
@@ -271,7 +256,7 @@ export default function GameScreen({
         </div>
 
       </div>
-
+      {isMultiplayer&&<BattleRank players={sortedPlayers} myId={myPeerId} score={score} combo={combo} completed={currentProblemIdx+(feedbackState==='correct'?1:0)} total={filteredProblems.length} event={pointEvent}/>}
       <AnimatePresence>
         {feedbackState === 'wrong' && (
           <motion.div
@@ -292,6 +277,7 @@ export default function GameScreen({
             >
               <div className="w-full min-w-0 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-5 md:px-7 md:py-5 flex flex-col gap-3 md:gap-4">
                 <div className="w-full rounded-[17px] bg-gradient-to-r from-[#eef6ee] via-[#f6faf4] to-[#eaf4ec] px-4 py-3 md:py-4 border border-[#d4e6d7] text-center">
+                  {isMultiplayer&&<p className="tb-recovery-points">ミス：最大 −200 pt · 音読一致率100%で +300 pt（各問題1回）</p>}
                   <h2 id="tg-recovery-title" className="text-[#58816c] font-bold text-xs md:text-sm tracking-wide mb-2">
                     正しい構造はこちら
                   </h2>
@@ -318,7 +304,7 @@ export default function GameScreen({
                 <PronunciationMission
                   key={activeProblem.id || currentProblemIdx}
                   targetSentence={activeProblem.tokens.join(' ')}
-                  onComplete={onRetryTrace}
+                  onComplete={onReadingComplete||onRetryTrace}
                   onFallback={onRetryTrace}
                   onSkip={onRetryTrace}
                 />
