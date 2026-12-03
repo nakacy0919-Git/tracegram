@@ -19,3 +19,13 @@ assert.match(script,/\$\('setup-start'\)\.onclick=start;setupUI\(\);\s*$/);
 assert.match(script,/deck=deck\.slice\(0,chosenCount\)/);
 assert.match(script,/chosenGenre=null;chosenCount=null;setupUI\(\)/);
 console.log('Logic Quest: initial setup, 3 levels, genre filtering, available counts, CSP and JS syntax passed.');
+
+for(const q of rows){assert.equal(q.translation.length,q.sentences.length);assert(q.translation.every(s=>typeof s==='string'&&s.trim().length>0));}
+assert.doesNotMatch(html, /id="hint"|id="score"|id="combo"|id="best"|id="misses"|id="wrong"|id="total"/);
+assert.doesNotMatch(script,/\$\('hint'\)|querySelector\('\.mission'\)|querySelector\('\.stats'\)/);
+assert.match(html,/id="translation-toggle"/);assert.match(html,/id="translation-panel" class="lq-translation hidden"/);
+assert.match(script,/setTranslation\(false\);epoch\+\+/);assert.match(script,/q\.translation\.join/);
+assert.match(script,/\$\('lock-selection'\)\.disabled=!full/);
+assert.match(script,/aria-current','step'/);
+assert.match(style,/\.lq-actionbar \.actions \.primary,\.lq-actionbar \.actions #next\{flex:0 0 auto/);
+console.log('Logic Quest v0.8: all 24 translations aligned, guided steps, compact actions and no visible score clutter passed.');
