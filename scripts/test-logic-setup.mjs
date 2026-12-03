@@ -42,3 +42,8 @@ assert.match(script,/genre==='すべて'\?all:g/);assert.match(script,/matching\
 assert.match(style,/background-image:url\('\/logic-quest\/illustrations-v1.webp'\)/);
 assert.match(style,/\.lq-genres\{grid-template-rows:repeat\(2,minmax\(0,1fr\)\)\}/);
 console.log('Logic Quest v0.9: approved illustrations checksum, 3 level and 7 genre asset mappings, live counts, responsive grid, CSP passed.');
+
+assert.match(style,/#setup\.lq-setup\{width:100%;min-width:0;grid-template-columns:minmax\(0,1fr\);justify-items:stretch;align-items:stretch\}/);
+assert.match(style,/#setup\.lq-setup>\.lq-intro,#setup\.lq-setup>\.lq-stage\{width:100%;min-width:0;grid-column:1\/-1\}/);
+assert.match(style,/#setup \.lq-levels,#setup \.lq-genres\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/);
+console.log('Logic Quest v0.9.1: explicit full-width grid, three equal cards and responsive launch row verified.');
