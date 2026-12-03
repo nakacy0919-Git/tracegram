@@ -161,3 +161,19 @@
 .tl-example-card .tl-progress-track>span{opacity:.85}
 @media(max-height:700px) and (min-width:600px){.tl-example-card{padding:9px 11px;gap:5px}.tl-example-card .tl-example{padding:3px 0}.tl-example-card .tl-example-sentence{font-size:15px;line-height:1.55}.tl-example-card strong{font-size:14px}}
 @media(max-width:599px){.tl-grid-compact{grid-template-columns:repeat(var(--tl-columns,1),minmax(0,325px))}}
+
+.tl-detail-trigger{min-height:42px;white-space:nowrap;background:#e9f1e9!important;border-color:#b8cebd!important;color:#315d49!important;font-weight:700}
+.tl-detail-dialog{width:min(1050px,94vw);height:min(760px,88dvh);max-height:88dvh;margin:auto;border:1px solid #dddcd1;border-radius:20px;background:#fbfaf5;overflow:hidden;color:#30463a}
+.tl-detail-dialog::backdrop{background:#243b3180;backdrop-filter:blur(3px)}
+.tl-detail-inner{height:100%;min-height:0;display:flex;flex-direction:column;gap:12px;padding:clamp(12px,2vw,24px)}
+.tl-detail-inner header,.tl-detail-inner footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.tl-detail-inner h2{font-size:clamp(20px,2.6vw,30px);font-weight:700}
+.tl-detail-close{border:1px solid #d7ddd2;border-radius:50%;padding:9px}
+.tl-detail-controls{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;flex-shrink:0}
+.tl-detail-controls label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650}
+.tl-detail-controls select,.tl-detail-controls input{border:1px solid #d3ddd1;background:white;border-radius:10px;padding:9px;font-size:14px;min-width:0;width:100%}
+.tl-detail-note{font-size:12px;color:#65786c}
+.tl-index-card{justify-content:center;padding:9px 11px;gap:3px;background:#fffefa}
+.tl-index-card strong{font-size:14px;line-height:1.25}
+.tl-index-card>span{font-size:10px;color:#748579}
+@media(max-width:599px){.tl-detail-controls{grid-template-columns:1fr 1fr}.tl-detail-controls label:last-child{grid-column:1/-1}.tl-detail-inner footer{flex-wrap:wrap}.tl-detail-inner .tl-paged{min-height:0}.tl-detail-inner .tl-grid{min-height:0}}

@@ -35,6 +35,63 @@ import { relativeClauseCategory } from './categories/relativeClause';
 // ==========================================
 // 2. アプリのメニューに表示するリスト
 // ==========================================
+import { g_be_verbCategory } from './categories/g_be_verb';
+import { g_present_simpleCategory } from './categories/g_present_simple';
+import { g_past_simpleCategory } from './categories/g_past_simple';
+import { g_future_formsCategory } from './categories/g_future_forms';
+import { g_present_progressiveCategory } from './categories/g_present_progressive';
+import { g_past_progressiveCategory } from './categories/g_past_progressive';
+import { g_present_perfectCategory } from './categories/g_present_perfect';
+import { g_perfect_progressiveCategory } from './categories/g_perfect_progressive';
+import { g_past_future_perfectCategory } from './categories/g_past_future_perfect';
+import { g_modal_basicCategory } from './categories/g_modal_basic';
+import { g_modal_perfectCategory } from './categories/g_modal_perfect';
+import { g_passive_advancedCategory } from './categories/g_passive_advanced';
+import { g_intransitiveCategory } from './categories/g_intransitive';
+import { g_transitiveCategory } from './categories/g_transitive';
+import { g_negativeCategory } from './categories/g_negative';
+import { g_questionsCategory } from './categories/g_questions';
+import { g_imperativeCategory } from './categories/g_imperative';
+import { g_pronounsCategory } from './categories/g_pronouns';
+import { g_reflexiveCategory } from './categories/g_reflexive';
+import { g_articles_nounsCategory } from './categories/g_articles_nouns';
+import { g_prepositionsCategory } from './categories/g_prepositions';
+import { g_adjectives_adverbsCategory } from './categories/g_adjectives_adverbs';
+import { g_comparison_equalCategory } from './categories/g_comparison_equal';
+import { g_comparison_degreeCategory } from './categories/g_comparison_degree';
+import { g_comparison_advancedCategory } from './categories/g_comparison_advanced';
+import { g_inf_nounCategory } from './categories/g_inf_noun';
+import { g_inf_adjCategory } from './categories/g_inf_adj';
+import { g_inf_advCategory } from './categories/g_inf_adv';
+import { g_inf_advancedCategory } from './categories/g_inf_advanced';
+import { g_wh_infCategory } from './categories/g_wh_inf';
+import { g_gerundCategory } from './categories/g_gerund';
+import { g_gerund_advancedCategory } from './categories/g_gerund_advanced';
+import { g_present_part_modifierCategory } from './categories/g_present_part_modifier';
+import { g_past_part_modifierCategory } from './categories/g_past_part_modifier';
+import { g_relative_subjectCategory } from './categories/g_relative_subject';
+import { g_relative_objectCategory } from './categories/g_relative_object';
+import { g_relative_possessiveCategory } from './categories/g_relative_possessive';
+import { g_relative_adverbCategory } from './categories/g_relative_adverb';
+import { g_relative_whatCategory } from './categories/g_relative_what';
+import { g_relative_nonrestrictiveCategory } from './categories/g_relative_nonrestrictive';
+import { g_relative_compoundCategory } from './categories/g_relative_compound';
+import { g_participial_clauseCategory } from './categories/g_participial_clause';
+import { g_conjunction_coordCategory } from './categories/g_conjunction_coord';
+import { g_conjunction_subCategory } from './categories/g_conjunction_sub';
+import { g_noun_clauseCategory } from './categories/g_noun_clause';
+import { g_conjunction_advancedCategory } from './categories/g_conjunction_advanced';
+import { g_subjunctive_pastCategory } from './categories/g_subjunctive_past';
+import { g_subjunctive_perfectCategory } from './categories/g_subjunctive_perfect';
+import { g_wish_asifCategory } from './categories/g_wish_asif';
+import { g_emphasis_inversionCategory } from './categories/g_emphasis_inversion';
+import { g_reported_speechCategory } from './categories/g_reported_speech';
+import { g_there_itCategory } from './categories/g_there_it';
+import { g_svoc_infCategory } from './categories/g_svoc_inf';
+import { g_perception_partCategory } from './categories/g_perception_part';
+import { g_seemCategory } from './categories/g_seem';
+import { g_appositionCategory } from './categories/g_apposition';
+import { g_tag_questionCategory } from './categories/g_tag_question';
 const REGISTERED_SETS = [
   // 🔰 0. BASIC (基礎固め)
   { categoryId: 'basic_find_verb', title: 'Step 1: 動詞(V)の発見', description: '長い文の中から「動詞」だけを見つけ出す特訓', problems: basicFindVerbCategory.problems },
@@ -72,6 +129,63 @@ const REGISTERED_SETS = [
   { categoryId: 'mod_participle', title: 'Sub-3: 分詞構文', description: 'Seeing the police... のように現れる副詞句', problems: modParticipleCategory.problems },
   { categoryId: 'mod_adj_extended', title: '形容詞句・関係詞の応用', description: '後置修飾・分詞・関係詞をより深く学ぶ', problems: modAdjCategory.problems },
   { categoryId: 'relative_clause', title: '関係詞節マスター', description: '関係代名詞・関係副詞のまとまりを見つける', problems: relativeClauseCategory.problems },
+  { categoryId: 'g_be_verb', title: 'be動詞', description: 'be動詞の対象範囲をなぞる演習', problems: g_be_verbCategory.problems },
+  { categoryId: 'g_present_simple', title: '一般動詞・現在形', description: '一般動詞・現在形の対象範囲をなぞる演習', problems: g_present_simpleCategory.problems },
+  { categoryId: 'g_past_simple', title: '一般動詞・過去形', description: '一般動詞・過去形の対象範囲をなぞる演習', problems: g_past_simpleCategory.problems },
+  { categoryId: 'g_future_forms', title: '未来表現', description: '未来表現の対象範囲をなぞる演習', problems: g_future_formsCategory.problems },
+  { categoryId: 'g_present_progressive', title: '現在進行形', description: '現在進行形の対象範囲をなぞる演習', problems: g_present_progressiveCategory.problems },
+  { categoryId: 'g_past_progressive', title: '過去進行形', description: '過去進行形の対象範囲をなぞる演習', problems: g_past_progressiveCategory.problems },
+  { categoryId: 'g_present_perfect', title: '現在完了形', description: '現在完了形の対象範囲をなぞる演習', problems: g_present_perfectCategory.problems },
+  { categoryId: 'g_perfect_progressive', title: '現在完了進行形', description: '現在完了進行形の対象範囲をなぞる演習', problems: g_perfect_progressiveCategory.problems },
+  { categoryId: 'g_past_future_perfect', title: '過去完了・未来完了', description: '過去完了・未来完了の対象範囲をなぞる演習', problems: g_past_future_perfectCategory.problems },
+  { categoryId: 'g_modal_basic', title: '助動詞の基本', description: '助動詞の基本の対象範囲をなぞる演習', problems: g_modal_basicCategory.problems },
+  { categoryId: 'g_modal_perfect', title: '助動詞＋完了形', description: '助動詞＋完了形の対象範囲をなぞる演習', problems: g_modal_perfectCategory.problems },
+  { categoryId: 'g_passive_advanced', title: '受動態の発展', description: '受動態の発展の対象範囲をなぞる演習', problems: g_passive_advancedCategory.problems },
+  { categoryId: 'g_intransitive', title: '自動詞', description: '自動詞の対象範囲をなぞる演習', problems: g_intransitiveCategory.problems },
+  { categoryId: 'g_transitive', title: '他動詞', description: '他動詞の対象範囲をなぞる演習', problems: g_transitiveCategory.problems },
+  { categoryId: 'g_negative', title: '否定文', description: '否定文の対象範囲をなぞる演習', problems: g_negativeCategory.problems },
+  { categoryId: 'g_questions', title: '疑問文・疑問詞', description: '疑問文・疑問詞の対象範囲をなぞる演習', problems: g_questionsCategory.problems },
+  { categoryId: 'g_imperative', title: '命令文・感嘆文', description: '命令文・感嘆文の対象範囲をなぞる演習', problems: g_imperativeCategory.problems },
+  { categoryId: 'g_pronouns', title: '代名詞・所有格', description: '代名詞・所有格の対象範囲をなぞる演習', problems: g_pronounsCategory.problems },
+  { categoryId: 'g_reflexive', title: '再帰代名詞・代用表現', description: '再帰代名詞・代用表現の対象範囲をなぞる演習', problems: g_reflexiveCategory.problems },
+  { categoryId: 'g_articles_nouns', title: '冠詞・名詞・数量', description: '冠詞・名詞・数量の対象範囲をなぞる演習', problems: g_articles_nounsCategory.problems },
+  { categoryId: 'g_prepositions', title: '前置詞句', description: '前置詞句の対象範囲をなぞる演習', problems: g_prepositionsCategory.problems },
+  { categoryId: 'g_adjectives_adverbs', title: '形容詞・副詞', description: '形容詞・副詞の対象範囲をなぞる演習', problems: g_adjectives_adverbsCategory.problems },
+  { categoryId: 'g_comparison_equal', title: '比較・原級', description: '比較・原級の対象範囲をなぞる演習', problems: g_comparison_equalCategory.problems },
+  { categoryId: 'g_comparison_degree', title: '比較級・最上級', description: '比較級・最上級の対象範囲をなぞる演習', problems: g_comparison_degreeCategory.problems },
+  { categoryId: 'g_comparison_advanced', title: '比較の発展', description: '比較の発展の対象範囲をなぞる演習', problems: g_comparison_advancedCategory.problems },
+  { categoryId: 'g_inf_noun', title: '不定詞・名詞的用法', description: '不定詞・名詞的用法の対象範囲をなぞる演習', problems: g_inf_nounCategory.problems },
+  { categoryId: 'g_inf_adj', title: '不定詞・形容詞的用法', description: '不定詞・形容詞的用法の対象範囲をなぞる演習', problems: g_inf_adjCategory.problems },
+  { categoryId: 'g_inf_adv', title: '不定詞・副詞的用法', description: '不定詞・副詞的用法の対象範囲をなぞる演習', problems: g_inf_advCategory.problems },
+  { categoryId: 'g_inf_advanced', title: '不定詞の発展', description: '不定詞の発展の対象範囲をなぞる演習', problems: g_inf_advancedCategory.problems },
+  { categoryId: 'g_wh_inf', title: '疑問詞＋to不定詞', description: '疑問詞＋to不定詞の対象範囲をなぞる演習', problems: g_wh_infCategory.problems },
+  { categoryId: 'g_gerund', title: '動名詞', description: '動名詞の対象範囲をなぞる演習', problems: g_gerundCategory.problems },
+  { categoryId: 'g_gerund_advanced', title: '動名詞の発展', description: '動名詞の発展の対象範囲をなぞる演習', problems: g_gerund_advancedCategory.problems },
+  { categoryId: 'g_present_part_modifier', title: '現在分詞の名詞修飾', description: '現在分詞の名詞修飾の対象範囲をなぞる演習', problems: g_present_part_modifierCategory.problems },
+  { categoryId: 'g_past_part_modifier', title: '過去分詞の名詞修飾', description: '過去分詞の名詞修飾の対象範囲をなぞる演習', problems: g_past_part_modifierCategory.problems },
+  { categoryId: 'g_relative_subject', title: '関係代名詞・主格', description: '関係代名詞・主格の対象範囲をなぞる演習', problems: g_relative_subjectCategory.problems },
+  { categoryId: 'g_relative_object', title: '関係代名詞・目的格', description: '関係代名詞・目的格の対象範囲をなぞる演習', problems: g_relative_objectCategory.problems },
+  { categoryId: 'g_relative_possessive', title: '関係代名詞・所有格', description: '関係代名詞・所有格の対象範囲をなぞる演習', problems: g_relative_possessiveCategory.problems },
+  { categoryId: 'g_relative_adverb', title: '関係副詞', description: '関係副詞の対象範囲をなぞる演習', problems: g_relative_adverbCategory.problems },
+  { categoryId: 'g_relative_what', title: '関係代名詞 what', description: '関係代名詞 whatの対象範囲をなぞる演習', problems: g_relative_whatCategory.problems },
+  { categoryId: 'g_relative_nonrestrictive', title: '関係詞・非制限用法', description: '関係詞・非制限用法の対象範囲をなぞる演習', problems: g_relative_nonrestrictiveCategory.problems },
+  { categoryId: 'g_relative_compound', title: '複合関係詞', description: '複合関係詞の対象範囲をなぞる演習', problems: g_relative_compoundCategory.problems },
+  { categoryId: 'g_participial_clause', title: '分詞構文の発展', description: '分詞構文の発展の対象範囲をなぞる演習', problems: g_participial_clauseCategory.problems },
+  { categoryId: 'g_conjunction_coord', title: '等位接続詞・重文', description: '等位接続詞・重文の対象範囲をなぞる演習', problems: g_conjunction_coordCategory.problems },
+  { categoryId: 'g_conjunction_sub', title: '従属接続詞・副詞節', description: '従属接続詞・副詞節の対象範囲をなぞる演習', problems: g_conjunction_subCategory.problems },
+  { categoryId: 'g_noun_clause', title: '名詞節・間接疑問文', description: '名詞節・間接疑問文の対象範囲をなぞる演習', problems: g_noun_clauseCategory.problems },
+  { categoryId: 'g_conjunction_advanced', title: '接続詞の発展', description: '接続詞の発展の対象範囲をなぞる演習', problems: g_conjunction_advancedCategory.problems },
+  { categoryId: 'g_subjunctive_past', title: '仮定法過去', description: '仮定法過去の対象範囲をなぞる演習', problems: g_subjunctive_pastCategory.problems },
+  { categoryId: 'g_subjunctive_perfect', title: '仮定法過去完了・発展', description: '仮定法過去完了・発展の対象範囲をなぞる演習', problems: g_subjunctive_perfectCategory.problems },
+  { categoryId: 'g_wish_asif', title: 'wish・as if の仮定法', description: 'wish・as if の仮定法の対象範囲をなぞる演習', problems: g_wish_asifCategory.problems },
+  { categoryId: 'g_emphasis_inversion', title: '強調・倒置・省略', description: '強調・倒置・省略の対象範囲をなぞる演習', problems: g_emphasis_inversionCategory.problems },
+  { categoryId: 'g_reported_speech', title: '話法・時制の一致', description: '話法・時制の一致の対象範囲をなぞる演習', problems: g_reported_speechCategory.problems },
+  { categoryId: 'g_there_it', title: 'There構文・形式主語', description: 'There構文・形式主語の対象範囲をなぞる演習', problems: g_there_itCategory.problems },
+  { categoryId: 'g_svoc_inf', title: 'SVOC・O＋to不定詞', description: 'SVOC・O＋to不定詞の対象範囲をなぞる演習', problems: g_svoc_infCategory.problems },
+  { categoryId: 'g_perception_part', title: '知覚・使役と分詞', description: '知覚・使役と分詞の対象範囲をなぞる演習', problems: g_perception_partCategory.problems },
+  { categoryId: 'g_seem', title: 'seem・appear の構文', description: 'seem・appear の構文の対象範囲をなぞる演習', problems: g_seemCategory.problems },
+  { categoryId: 'g_apposition', title: '同格のthat・同格', description: '同格のthat・同格の対象範囲をなぞる演習', problems: g_appositionCategory.problems },
+  { categoryId: 'g_tag_question', title: '付加疑問・否定疑問', description: '付加疑問・否定疑問の対象範囲をなぞる演習', problems: g_tag_questionCategory.problems },
 ];
  
 // カタログはここだけを情報源にする。メニュー、難易度、検索、復習で共用する。
@@ -86,12 +200,12 @@ export const CATALOG_GROUPS = [
 ];
 
 const CATEGORY_GROUPS = {
-  BASIC: ['basic_find_verb', 'basic_remove_m', 'basic_5patterns'],
-  SUBJECT: ['subj_prep', 'subj_verbal', 'subj_clause', 'subj_it', 'subj_inversion'],
-  VERB: ['verb_transitive', 'verb_tense', 'verb_passive', 'verb_phrasal'],
-  OBJECT: ['obj_svoo', 'obj_verbal', 'obj_clause', 'obj_it'],
-  COMPLEMENT: ['comp_svc', 'comp_svoc', 'comp_causative', 'comp_clause'],
-  MODIFIER: ['mod_adj', 'mod_adv', 'mod_participle', 'mod_adj_extended', 'relative_clause'],
+  BASIC: ['basic_find_verb', 'basic_remove_m', 'basic_5patterns', 'g_negative', 'g_questions', 'g_imperative', 'g_pronouns', 'g_reflexive', 'g_articles_nouns', 'g_conjunction_coord', 'g_wish_asif', 'g_emphasis_inversion', 'g_tag_question'],
+  SUBJECT: ['subj_prep', 'subj_verbal', 'subj_clause', 'subj_it', 'subj_inversion', 'g_relative_what', 'g_there_it'],
+  VERB: ['verb_transitive', 'verb_tense', 'verb_passive', 'verb_phrasal', 'g_be_verb', 'g_present_simple', 'g_past_simple', 'g_future_forms', 'g_present_progressive', 'g_past_progressive', 'g_present_perfect', 'g_perfect_progressive', 'g_past_future_perfect', 'g_modal_basic', 'g_modal_perfect', 'g_passive_advanced', 'g_intransitive', 'g_transitive'],
+  OBJECT: ['obj_svoo', 'obj_verbal', 'obj_clause', 'obj_it', 'g_inf_noun', 'g_wh_inf', 'g_gerund', 'g_gerund_advanced', 'g_noun_clause', 'g_reported_speech'],
+  COMPLEMENT: ['comp_svc', 'comp_svoc', 'comp_causative', 'comp_clause', 'g_svoc_inf', 'g_perception_part', 'g_seem'],
+  MODIFIER: ['mod_adj', 'mod_adv', 'mod_participle', 'mod_adj_extended', 'relative_clause', 'g_prepositions', 'g_adjectives_adverbs', 'g_comparison_equal', 'g_comparison_degree', 'g_comparison_advanced', 'g_inf_adj', 'g_inf_adv', 'g_inf_advanced', 'g_present_part_modifier', 'g_past_part_modifier', 'g_relative_subject', 'g_relative_object', 'g_relative_possessive', 'g_relative_adverb', 'g_relative_nonrestrictive', 'g_relative_compound', 'g_participial_clause', 'g_conjunction_sub', 'g_conjunction_advanced', 'g_subjunctive_past', 'g_subjunctive_perfect', 'g_apposition'],
   CUSTOM: ['custom'],
 };
 

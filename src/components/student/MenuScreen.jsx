@@ -4,6 +4,8 @@ import PagedLessonGrid from './PagedLessonGrid';
 import {readProgress,courseProgress,aggregateProgress} from '../../lib/learningProgress.mjs';
 import {getCoursePreview,ROLE_LABELS} from '../../lib/coursePreviews.mjs';
 import './lesson-menu.css';
+import {GRAMMAR_TOPICS,GRAMMAR_STRANDS,matchesGrammar,grammarRank} from '../../lib/grammarTopics.mjs';
+import GrammarDetailSearch from './GrammarDetailSearch';
 import {
   ArrowLeft, ArrowRight, BookOpen, PencilLine, Search, ChevronRight, Play,
   RotateCcw, Users, NotebookPen, ListFilter, CircleHelp, Settings2, Shuffle, BarChart3, Trophy, Zap, UserRound, Target, Puzzle, Layers, Sparkles, Swords, CheckCircle2, CalendarDays
@@ -89,6 +91,8 @@ export default function MenuScreen({
   const page = ['grammar','reading','logic','review','mix','records'].includes(menuViewMode) ? menuViewMode : 'home';
   const [query,setQuery] = useState('');
   const [group,setGroup] = useState('ALL');
+  const [detail,setDetail]=useState({strand:'',stage:'',topic:''});
+  const [detailOpen,setDetailOpen]=useState(false);
   const [level,setLevel] = useState(1);
   const [count,setCount] = useState(10);
   const [last,setLast] = useState(null);
@@ -125,13 +129,12 @@ export default function MenuScreen({
   const filtered=categories.filter(c=>{
     if(isMultiplayer&&(c.groupId==='CUSTOM'||c.categoryId==='review'))return false;
     if (group!=='ALL' && (c.groupId||'CUSTOM')!==group) return false;
-    if (!norm(query)) return true;
-    return norm([c.title,c.description,c.categoryId,...c.problems.flatMap(p=>p.grammarPoints||[])].join(' ')).includes(norm(query));
-  });
+    return matchesGrammar(c,{query,...detail});
+  }).sort((a,b)=>grammarRank(b,query)-grammarRank(a,query));
   const readings=READING_ARTICLES.filter(a=>norm([a.title,a.englishTitle,a.description,...a.topics].join(' ')).includes(norm(query)));
 
   function navigate(next) {
-    setQuery(''); setGroup('ALL');
+    setQuery(''); setGroup('ALL'); setDetail({strand:'',stage:'',topic:''});setDetailOpen(false);
     setSelectedArticle(null);
     setMenuViewMode(next);
     if(gameState!=='main_select')backToMain();
@@ -295,13 +298,15 @@ export default function MenuScreen({
         </button>}
         </div>
         <div className="tl-filters">
-        <SearchBox value={query} onChange={setQuery} placeholder="教材を検索（例：受動態・関係詞）"/>
+        <SearchBox value={query} onChange={v=>{setQuery(v);setDetail(d=>({...d,topic:''}));}} placeholder="文法用語で検索（例：現在分詞・仮定法）"/>
+        <button type="button" className="tg-pill tl-detail-trigger inline-flex items-center gap-2" onClick={()=>setDetailOpen(true)}><ListFilter size={17}/> 詳細検索{(detail.strand||detail.stage||detail.topic)?'・絞込中':''}</button>
+        <GrammarDetailSearch open={detailOpen} onClose={()=>setDetailOpen(false)} value={detail} onApply={v=>{const {query:q='',...filters}=v;setDetail(filters);setGroup('ALL');setQuery(q);setDetailOpen(false);}} categories={categories}/>
         <div className="tl-filters-groups" aria-label="文法分類">
-          <button className="tg-pill whitespace-nowrap" type="button" aria-pressed={group==='ALL'} onClick={()=>setGroup('ALL')}>すべて</button>
-          {topics.filter(g=>!isMultiplayer||g.id!=='CUSTOM').map(g=>{const v=groupVisual[g.id];const Icon=v.icon;return <button key={g.id} type="button" aria-pressed={group===g.id} onClick={()=>setGroup(g.id)} className={'tg-pill tl-group-pill tl-tone-'+v.color}><Icon size={15}/>{g.title}</button>})}
+          <button className="tg-pill whitespace-nowrap" type="button" aria-pressed={group==='ALL'} onClick={()=>{setGroup('ALL');setDetail({strand:'',stage:'',topic:''});}}>すべて</button>
+          {topics.filter(g=>!isMultiplayer||g.id!=='CUSTOM').map(g=>{const v=groupVisual[g.id];const Icon=v.icon;return <button key={g.id} type="button" aria-pressed={group===g.id} onClick={()=>{setGroup(g.id);setDetail({strand:'',stage:'',topic:''});}} className={'tg-pill tl-group-pill tl-tone-'+v.color}><Icon size={15}/>{g.title}</button>})}
         </div>
         </div>
-        <PagedLessonGrid items={filtered} resetKey={group+'|'+query} label="文法教材" compact minCardHeight={180} renderItem={(course,i)=>{
+        <PagedLessonGrid items={filtered} resetKey={group+'|'+query+'|'+detail.strand+'|'+detail.stage+'|'+detail.topic} label="文法教材" compact minCardHeight={180} renderItem={(course,i)=>{
           const v=groupVisual[course.groupId]||groupVisual.CUSTOM,Icon=v.icon,p=courseProgress(course,progress);
           return <button type="button" key={course.categoryId} className={'tl-card tl-rich-card tl-example-card tl-tone-'+v.color} onClick={()=>choose(course)} title={course.description}>
             <span className="tl-rich-top"><span className="tl-topic-icon"><Icon size={19}/></span><span className="tl-topic-label">{v.label}</span><span className="tl-quiet-index">{String(i+1).padStart(2,'0')}</span></span>

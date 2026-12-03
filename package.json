@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "npm run prepare:home-image && next dev",
-    "build": "npm run prepare:home-image && npm run check:data && npm run check:mix && npm run check:layout && npm run check:battle && npm run check:previews && next build",
+    "build": "npm run prepare:home-image && npm run check:data && npm run check:mix && npm run check:layout && npm run check:battle && npm run check:previews && npm run check:topics && next build",
     "check:data": "node scripts/validate-grammar-data.mjs",
     "check:mix": "node scripts/test-grammar-mix.mjs",
     "check:layout": "node scripts/test-ipad-layout.mjs",
@@ -12,7 +12,8 @@
     "lint": "eslint",
     "prepare:home-image": "node scripts/prepare-home-image.mjs",
     "check:battle": "node scripts/test-progress-battle.mjs",
-    "check:previews": "node scripts/test-course-previews.mjs"
+    "check:previews": "node scripts/test-course-previews.mjs",
+    "check:topics": "node scripts/test-grammar-topics.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.40.0",

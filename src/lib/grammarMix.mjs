@@ -2,7 +2,7 @@
 // Grade presets are editable suggested review ranges, not fixed curriculum claims.
 
 export const MIX_PRESETS = Object.freeze([
-  { id: 'all', name: '全25分野', hint: '収録済みの文法を幅広く復習', levels: [1, 2, 3], categoryIds: null },
+  { id: 'all', name: '全分野', hint: '収録済みの文法を幅広く復習', levels: [1, 2, 3], categoryIds: null },
   { id: 'j1', name: '中1の復習', hint: '動詞・基本文型・補語の基礎', levels: [1], categoryIds: [
     'basic_find_verb', 'basic_5patterns', 'verb_transitive', 'comp_svc'
   ] },
@@ -29,9 +29,11 @@ export const MIX_PRESETS = Object.freeze([
     'comp_svc', 'comp_svoc', 'comp_causative',
     'mod_adj', 'mod_adv', 'mod_adj_extended', 'relative_clause'
   ] },
-  { id: 'hs3', name: '高3・入試', hint: '25分野・全難易度から総合演習', levels: [1, 2, 3], categoryIds: null },
+  { id: 'hs3', name: '高3・入試', hint: '全分野・全難易度から総合演習', levels: [1, 2, 3], categoryIds: null },
 ]);
 
+const EXTRA_JUNIOR=["g_be_verb","g_present_simple","g_past_simple","g_future_forms","g_present_progressive","g_past_progressive","g_present_perfect","g_perfect_progressive","g_modal_basic","g_intransitive","g_transitive","g_negative","g_questions","g_imperative","g_pronouns","g_articles_nouns","g_prepositions","g_adjectives_adverbs","g_comparison_equal","g_comparison_degree","g_inf_noun","g_inf_adj","g_inf_adv","g_wh_inf","g_gerund","g_present_part_modifier","g_past_part_modifier","g_relative_subject","g_relative_object","g_conjunction_coord","g_conjunction_sub","g_noun_clause","g_subjunctive_past","g_there_it","g_svoc_inf"];
+const EXTRA_HIGH=["g_past_future_perfect","g_modal_perfect","g_passive_advanced","g_reflexive","g_comparison_advanced","g_inf_advanced","g_gerund_advanced","g_relative_possessive","g_relative_adverb","g_relative_what","g_relative_nonrestrictive","g_relative_compound","g_participial_clause","g_conjunction_advanced","g_subjunctive_perfect","g_wish_asif","g_emphasis_inversion","g_reported_speech","g_perception_part","g_seem","g_apposition","g_tag_question"];
 export const MIX_COURSE_ID = 'grammar_mix';
 export const MIX_LAST_KEY = 'tracegram_last_course';
 export const MIX_PREF_KEY = 'tracegram_mix_settings_v1';
@@ -46,8 +48,9 @@ export function eligibleMixCategories(categories) {
 export function getMixPreset(id, categories) {
   const preset = MIX_PRESETS.find(item => item.id === id) || MIX_PRESETS[0];
   const valid = eligibleMixCategories(categories).map(c => c.categoryId);
+  const extra=preset.id==='j3'?EXTRA_JUNIOR:preset.id==='hs1'||preset.id==='hs2'?[...EXTRA_JUNIOR,...EXTRA_HIGH]:[];
   const categoryIds = preset.categoryIds
-    ? preset.categoryIds.filter(cat => valid.includes(cat))
+    ? [...new Set([...preset.categoryIds,...extra])].filter(cat => valid.includes(cat))
     : valid;
   return { presetId: preset.id, categoryIds, levels: [...preset.levels] };
 }

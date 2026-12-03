@@ -4,7 +4,7 @@ import {COURSE_PREVIEWS,ROLE_LABELS,getCoursePreview} from '../src/lib/coursePre
 import {compactLessonGridSize} from '../src/lib/lessonGridLayout.mjs';
 const registry=readFileSync(new URL('../src/data/mockData.js',import.meta.url),'utf8');
 const ids=[...registry.matchAll(/categoryId:\s*'([^']+)'/g)].map(m=>m[1]);
-assert.equal(ids.length,25);
+assert.equal(ids.length,82);
 assert.deepEqual(Object.keys(COURSE_PREVIEWS).sort(),ids.sort());
 const allSentences=new Set();
 for(const name of readdirSync(new URL('../src/data/categories/',import.meta.url)).filter(n=>n.endsWith('.js'))){
@@ -34,4 +34,4 @@ for(const [w,h] of [[1445,470],[1150,390],[950,340],[740,650],[330,320]]){
  assert.ok(w<258||r.columns*258+(r.columns-1)*12<=w+12);
 }
 assert.equal(compactLessonGridSize(1445,470).columns,5);
-console.log('25 independent grammar card examples, semantic phrase colors and compact grid sizing verified.');
+console.log('82 independent grammar card examples, semantic phrase colors and compact grid sizing verified.');

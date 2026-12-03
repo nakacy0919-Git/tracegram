@@ -8,8 +8,8 @@ import {
 
 const registry = readFileSync(new URL('../src/data/mockData.js', import.meta.url), 'utf8');
 const categoryIds = [...registry.matchAll(/categoryId:\s*'([^']+)'/g)].map(m => m[1]);
-assert.equal(categoryIds.length, 25, 'all 25 Tracegram data banks must be registered');
-assert.equal(new Set(categoryIds).size, 25, 'every category has an independent key');
+assert.equal(categoryIds.length, 82, 'all 82 Tracegram data banks must be registered');
+assert.equal(new Set(categoryIds).size, 82, 'every category has an independent key');
 
 const fixture = categoryIds.map(id => ({
   categoryId: id,
@@ -25,8 +25,8 @@ const withCustom = [...fixture, { categoryId: 'custom', title: 'Teacher', proble
   { id: 'custom-example', level: 1, tokens: ['Hello'], targetIndices: [0] }
 ]}];
 const all = getMixPreset('all', withCustom);
-assert.equal(all.categoryIds.length, 25);
-assert(!all.categoryIds.includes('custom'), 'no teacher or Copeak content in the 1,125-question mix');
+assert.equal(all.categoryIds.length, 82);
+assert(!all.categoryIds.includes('custom'), 'no teacher or Copeak content in the Tracegram mix');
 assert.deepEqual(all.levels, [1,2,3]);
 
 for (const preset of MIX_PRESETS) {
@@ -91,4 +91,4 @@ assert(MIX_COUNTS.every(n=>n>0));
 const noQuestions=createMixSession(fixture,{...config,categoryIds:[]});
 assert.equal(noQuestions,null, 'invalid selection never starts an empty game');
 
-console.log('Grammar Mix tests: 25 sources, 7 grade/all presets, unique balanced selection, level filtering and resume metadata PASSED');
+console.log('Grammar Mix tests: 82 sources, 7 grade/all presets, unique balanced selection, level filtering and resume metadata PASSED');
