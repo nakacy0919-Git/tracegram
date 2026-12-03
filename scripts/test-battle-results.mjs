@@ -10,3 +10,15 @@ assert.deepEqual(battleStandings({b:players.b},10,'finished').winnerIds,[]);
 const p={round:'r',score:500,combo:0,completed:5,finished:false,firstCorrect:6,wrongAttempts:0};assert.equal(validScore(p,'r'),false);assert.equal(validScore({...p,firstCorrect:4},'r'),true);
 const title=readFileSync(new URL('../src/components/student/TitleScreen.jsx',import.meta.url),'utf8');assert.match(title,/begin\('join'\)/);assert.match(title,/onChooseFriend\(selected\);if\(intent==='create'\)/);assert.match(title,/FRIENDS\.slice/);
 console.log('Battle result accuracy, joint winners, completed-round gate and explicit avatar entry checks passed.');
+
+const result=readFileSync(new URL('../src/components/student/BattleResult.jsx',import.meta.url),'utf8');
+const css=readFileSync(new URL('../src/app/globals.css',import.meta.url),'utf8');
+assert.match(result,/<tspan className="tr-ring-percent">%<\/tspan>/,'percent sign is smaller than number');
+assert.match(result,/valid&&value>0&&<circle/,'zero accuracy has no misleading filled arc');
+assert.match(result,/tr-pending/,'waiting heading separate from winner');
+assert.match(result,/tr-player-identity/);assert.match(result,/tr-player-detail/);assert.match(result,/tr-player-stats/);
+assert.match(result,/tr-player-progress/);assert.match(result,/tr-wait-track/);
+assert.match(css,/\.tr-shell\[data-count="4"\]\{grid-template-rows:auto minmax\(0,\.62fr\) auto minmax\(0,1\.38fr\) auto/);
+assert.match(css,/\.tr-ring-number\{[^}]*font-size:31px/);assert.match(css,/\.tr-ring-percent\{[^}]*font-size:14px/);
+assert.match(css,/\.tr-player\{display:grid;grid-template-columns:minmax\(70px,\.78fr\)/);
+console.log('Battle result responsive scorecards, separate percent glyph, zero gauge and fixed viewport grid checks passed.');
