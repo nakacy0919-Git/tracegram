@@ -47,3 +47,18 @@ assert.match(style,/#setup\.lq-setup\{width:100%;min-width:0;grid-template-colum
 assert.match(style,/#setup\.lq-setup>\.lq-intro,#setup\.lq-setup>\.lq-stage\{width:100%;min-width:0;grid-column:1\/-1\}/);
 assert.match(style,/#setup \.lq-levels,#setup \.lq-genres\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/);
 console.log('Logic Quest v0.9.1: explicit full-width grid, three equal cards and responsive launch row verified.');
+
+assert.match(html,/id="setup-sound"/);
+assert.match(script,/\$\('setup-sound'\)\.onclick=toggleSound;\$\('sound-toggle'\)\.onclick=toggleSound/);
+assert.match(script,/playTone\(container\.id==='length-cards'\?'count':container\.id==='level-cards'\?'select':'genre'\);onClick\(\)/);
+assert.match(script,/render\(\);window\.scrollTo\(0,0\);playTone\('start'\)/);
+const cueSource=script.slice(script.indexOf('let soundOn=true'),script.indexOf("window.addEventListener('pagehide'"));
+const buttons=new Map(),played=[],stopped=[],prefs=new Map();
+class MockAudio{state='running';currentTime=0;destination={};createOscillator(){return {frequency:{},connect(){},disconnect(){},start(t){played.push([this.frequency.value,t])},stop(t){stopped.push(t)}}}createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}}}resume(){return Promise.resolve()}}
+const env={window:{AudioContext:MockAudio},document:{addEventListener(){}},localStorage:{getItem:k=>prefs.get(k),setItem:(k,v)=>prefs.set(k,v)},$:id=>{if(!buttons.has(id))buttons.set(id,{setAttribute(){}});return buttons.get(id)}};
+const audioTest=vm.runInNewContext(cueSource+';({playTone,toggleSound,CUES})',env);
+for(const name of ['select','genre','count','start']){const before=played.length;audioTest.playTone(name);assert(played.length>before);assert(audioTest.CUES[name].volume<=.055)}
+assert(audioTest.CUES.start.notes.length>audioTest.CUES.select.notes.length);
+audioTest.toggleSound();const before=played.length;audioTest.playTone('start');assert.equal(played.length,before);assert.equal(prefs.get('tracegram_logic_sound'),'off');assert.equal(buttons.get('setup-sound').textContent,buttons.get('sound-toggle').textContent);
+audioTest.toggleSound();assert(played.length>before);assert.equal(prefs.get('tracegram_logic_sound'),'on');
+console.log('Logic Quest v0.9.2: selection chimes, mission start melody, shared mute and mock Web Audio playback passed.');
