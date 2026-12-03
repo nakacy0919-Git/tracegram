@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {accuracyPercent,battleStandings} from '../src/lib/battleResults.mjs';
+import {validScore} from '../src/lib/battleProtocol.mjs';
+import {readFileSync} from 'node:fs';
+assert.equal(accuracyPercent(8,10),80);assert.equal(accuracyPercent(null,10),null);assert.equal(accuracyPercent(11,10),null);
+const players={a:{id:'a',score:500,completed:10,finished:true,firstCorrect:8},b:{id:'b',score:800,completed:9,finished:false},c:{id:'c',score:500,completed:10,finished:true,firstCorrect:9}};
+assert.deepEqual(battleStandings(players,10,'running').winnerIds,[]);
+assert.deepEqual(battleStandings(players,10,'finished').winnerIds,['a','c']);
+assert.deepEqual(battleStandings({b:players.b},10,'finished').winnerIds,[]);
+const p={round:'r',score:500,combo:0,completed:5,finished:false,firstCorrect:6,wrongAttempts:0};assert.equal(validScore(p,'r'),false);assert.equal(validScore({...p,firstCorrect:4},'r'),true);
+const title=readFileSync(new URL('../src/components/student/TitleScreen.jsx',import.meta.url),'utf8');assert.match(title,/begin\('join'\)/);assert.match(title,/onChooseFriend\(selected\);if\(intent==='create'\)/);assert.match(title,/FRIENDS\.slice/);
+console.log('Battle result accuracy, joint winners, completed-round gate and explicit avatar entry checks passed.');

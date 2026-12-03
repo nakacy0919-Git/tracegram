@@ -269,14 +269,13 @@ export default function MenuScreen({
       {page==='grammar' && <section className="tg-paper tl-panel">
         <div className="flex justify-between items-start gap-3">
           <NotebookHeading label="GRAMMAR NOTE" title={isMultiplayer?'対戦する文法を選ぶ':'文法をなぞる'} description="学びたい項目を選んでください。"/>
+          {!isMultiplayer&&<button type="button" className="tl-battle-hero" onClick={()=>setAppScreen('title')}><span className="tl-battle-hero-icon"><Swords size={26}/></span><span><small>TRACEGRAM BATTLE · 2–4人</small><strong>みんなで対戦</strong></span><ChevronRight size={23}/><span className="tl-battle-sheen" aria-hidden="true"/></button>}
           {!isMultiplayer&&<button type="button" className="tl-overall" onClick={()=>navigate('records')}><Trophy size={23}/><span><small>全体の進捗</small><strong>{overall.solved} / {overall.total}問</strong></span><span className="tl-overall-pct">{overall.coverage}%</span></button>}
           <Back onClick={()=>navigate('home')}>ホーム</Back>
         </div>
         <div className="tl-tools" aria-label="文法の出題形式">
           <button type="button" className="tg-pill is-active inline-flex items-center gap-2"><BookOpen size={16}/>単元別</button>
           {!isMultiplayer && <button type="button" role="tab" aria-selected="false" onClick={()=>navigate('mix')} className="tg-pill inline-flex gap-1.5 items-center"><Shuffle size={16}/> Grammar Mix</button>}
-          {!isMultiplayer&&<button type="button" onClick={()=>navigate('review')} className="tg-pill inline-flex items-center gap-2"><RotateCcw size={16}/> まちがいノート ({missed.length})</button>}
-          <button type="button" onClick={()=>isMultiplayer && isHost?navigate('grammar'):setAppScreen('title')} className="tg-pill tl-battle-button inline-flex items-center gap-2"><Swords size={18}/> {isMultiplayer?'対戦教材を選ぶ':'みんなで対戦'}</button>
           {!isMultiplayer&&<button type="button" className="tg-pill tl-record-button inline-flex items-center gap-2" onClick={()=>navigate('records')}><BarChart3 size={18}/> 学習記録</button>}
         {recent && !isMultiplayer && <button type="button"
           onClick={()=>{

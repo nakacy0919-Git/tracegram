@@ -1,17 +1,17 @@
 "use client";
 import React, { useEffect, useRef } from 'react';
 import {FriendAvatar} from './FriendPicker';
+import BattleResult from './BattleResult';
 import {playBattleCue} from '../../lib/traceAudio';
 import { ArrowLeft, Home, NotebookPen, RotateCcw } from 'lucide-react';
 
 export default function ResultScreen({
   isMultiplayer, playersData, myPeerId, score, activeCategory,
   selectedLevel, correctCount, firstTryCount = 0, wrongAttempts = 0, categoryStats = {},
-  totalCount, onBackToLobby, onBackToLevelSelect, onBackToHome
+  totalCount, onBackToLobby, onBackToLevelSelect, onBackToHome, battlePhase, onExitBattle
 }) {
   const saved = useRef(false);
-  const finishPlayed=useRef(false);
-  useEffect(()=>{if(isMultiplayer&&!finishPlayed.current){finishPlayed.current=true;playBattleCue('finish')}},[isMultiplayer]);
+
   const players = Object.values(playersData || {}).sort((a,b)=>(b.score||0)-(a.score||0));
   useEffect(()=>{
     if (saved.current || !activeCategory || new URLSearchParams(window.location.search).has('home-preview')) return;
@@ -42,6 +42,7 @@ export default function ResultScreen({
     incorrect: stat.incorrect || 0,
     rate: Math.round(100 * (stat.firstCorrect || 0) / stat.attempted),
   })).sort((a,b) => a.rate - b.rate || b.incorrect - a.incorrect || a.title.localeCompare(b.title,'ja')).slice(0,6) : [];
+  if(isMultiplayer)return <BattleResult {...{playersData,myPeerId,score,activeCategory,correctCount,firstTryCount,wrongAttempts,totalCount,battlePhase,onBackToLobby,onExitBattle}}/>;
   return <main className="tg-workspace tg-fluid-screen tl-secondary-screen tl-result">
     <div className="tl-secondary-wrap">
       <div className="tg-paper tg-margin tg-holes rounded-[22px] p-5 pl-12 md:p-10 md:pl-16">

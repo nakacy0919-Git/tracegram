@@ -27,7 +27,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
 
   const {
     isMultiplayer, isHost, roomId, connectionStatus, errorMessage,
-    playersData, myPeerId, battleConfig, preparing, friend, chooseFriend,
+    playersData, myPeerId, battleConfig, battlePhase, preparing, friend, chooseFriend,
     createRoom, joinRoom, syncMyScore, startBattle, exitMultiplayer
   } = useMultiplayer(config=>!!orderedBattleProblems(categories.find(c=>c.categoryId===config.categoryId),config,getProblemLevel));
 
@@ -88,9 +88,9 @@ export default function StudentMode({ categories, onTeacherOpen }) {
   },[battleConfig,categories,startGame]);
   useEffect(()=>{
     if(isMultiplayer&&activeRound&&activeRound===battleConfig?.round&&['game','result'].includes(gameState)){
-      syncMyScore(score,combo,correctCount,gameState==='result');
+      syncMyScore(score,combo,correctCount,gameState==='result',firstTryCount,wrongAttempts);
     }
-  },[score,combo,correctCount,gameState,isMultiplayer,battleConfig,activeRound,syncMyScore]);
+  },[score,combo,correctCount,firstTryCount,wrongAttempts,gameState,isMultiplayer,battleConfig,activeRound,syncMyScore]);
   useEffect(()=>{
     if(connectionStatus==='error'&&appScreen!=='title'){setActiveRound(null);backToMain();setAppScreen('title')}
   },[connectionStatus,appScreen,backToMain]);
@@ -195,6 +195,8 @@ export default function StudentMode({ categories, onTeacherOpen }) {
   if (gameState === 'result') {
     return (
       <ResultScreen
+        battlePhase={battlePhase}
+        onExitBattle={handleExitToTitle}
         isMultiplayer={isMultiplayer}
         playersData={playersData}
         myPeerId={myPeerId}
@@ -239,7 +241,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
       handlePointerUp={handlePointerUp}
       submitAnswer={submitAnswer}
       onExit={() => {
-        if (isMultiplayer) {syncMyScore(score,combo,correctCount,true);backToMain();setAppScreen('lobby');}
+        if (isMultiplayer) {syncMyScore(score,combo,correctCount,true,firstTryCount,wrongAttempts);backToMain();setAppScreen('lobby');}
         else if (activeCategory?.categoryId === 'grammar_mix') { backToMain(); setMenuViewMode('mix'); }
         else backToLevelSelect();
       }}

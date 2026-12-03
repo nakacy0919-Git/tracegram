@@ -177,3 +177,10 @@
 .tl-index-card strong{font-size:14px;line-height:1.25}
 .tl-index-card>span{font-size:10px;color:#748579}
 @media(max-width:599px){.tl-detail-controls{grid-template-columns:1fr 1fr}.tl-detail-controls label:last-child{grid-column:1/-1}.tl-detail-inner footer{flex-wrap:wrap}.tl-detail-inner .tl-paged{min-height:0}.tl-detail-inner .tl-grid{min-height:0}}
+
+/* Make multiplayer the primary action without consuming another grid row. */
+.tl-battle-hero{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;text-align:left;margin-left:auto;flex:0 0 auto;min-height:58px;padding:9px 15px;color:#fff;border-radius:15px;border:1px solid #9cbcf5;background:linear-gradient(115deg,#247da6,#516ac8 58%,#8c65cd);box-shadow:0 4px 13px #6c82be40;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.tl-battle-hero:hover{transform:translateY(-2px);box-shadow:0 6px 18px #6c82be65}.tl-battle-hero-icon{display:grid;place-items:center;width:39px;height:39px;background:#ffffff28;border-radius:11px}.tl-battle-hero small,.tl-battle-hero strong{display:block;white-space:nowrap}.tl-battle-hero small{font-size:9px;letter-spacing:.09em;color:#e1edff}.tl-battle-hero strong{font-size:19px;font-weight:800;line-height:1.25}.tl-battle-hero+.tl-overall{margin-left:0}.tl-battle-sheen{position:absolute;inset:-80% auto -80% -50%;width:25%;background:linear-gradient(90deg,transparent,#ffffff45,transparent);transform:rotate(20deg);pointer-events:none;animation:tl-battle-shine 5s ease-in-out infinite}@keyframes tl-battle-shine{0%,45%{left:-50%}75%,100%{left:130%}}
+@media(max-width:950px){.tl-battle-hero{min-height:48px;padding:7px 10px;gap:6px}.tl-battle-hero strong{font-size:16px}.tl-battle-hero-icon{width:30px;height:30px}.tl-battle-hero-icon svg{width:21px}.tl-battle-hero>svg{width:16px}.tl-battle-hero small{font-size:8px}}
+@media(max-width:599px){.tl-panel>div:first-child:has(.tl-battle-hero){flex-wrap:wrap}.tl-battle-hero{order:3;flex:1 0 100%;margin-left:0}.tl-battle-hero+.tl-overall{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){.tl-battle-sheen{animation:none}.tl-battle-hero{transition:none}}

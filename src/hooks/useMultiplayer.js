@@ -12,19 +12,19 @@ export function useMultiplayer(validateConfig){
   const [isMultiplayer,setIsMultiplayer]=useState(false),[isHost,setIsHost]=useState(false),[roomId,setRoomId]=useState('');
   const [connectionStatus,setConnectionStatus]=useState('idle'),[errorMessage,setErrorMessage]=useState('');
   const [playersData,setPlayersData]=useState({}),[battleConfig,setBattleConfig]=useState(null),[preparing,setPreparing]=useState(false);
-  const [myPeerId,setMyPeerId]=useState('');
+  const [myPeerId,setMyPeerId]=useState(''),[battlePhase,setBattlePhase]=useState('waiting');
   const [friend,setFriend]=useState(DEFAULT_FRIEND),friendRef=useRef(DEFAULT_FRIEND);
   useEffect(()=>{const id=readFriend();friendRef.current=id;setFriend(id)},[]);
   const chooseFriend=useCallback(id=>{if(!validFriend(id)||!saveFriend(id))return;friendRef.current=id;setFriend(id)},[]);
   const session=useRef(null),epoch=useRef(0),timer=useRef(null),lastVersion=useRef(0),lastRound=useRef(null),readyRound=useRef(null),phase=useRef('waiting'),pendingScore=useRef(null),seq=useRef(0),failures=useRef(0),validate=useRef(validateConfig),busy=useRef(false);
   validate.current=validateConfig;
-  const reset=()=>{clearTimeout(timer.current);epoch.current++;session.current=null;lastVersion.current=0;lastRound.current=null;readyRound.current=null;phase.current='waiting';pendingScore.current=null;seq.current=0;failures.current=0;busy.current=false;setIsMultiplayer(false);setIsHost(false);setRoomId('');setMyPeerId('');setPlayersData({});setBattleConfig(null);setPreparing(false)};
+  const reset=()=>{clearTimeout(timer.current);epoch.current++;session.current=null;lastVersion.current=0;lastRound.current=null;readyRound.current=null;phase.current='waiting';pendingScore.current=null;seq.current=0;failures.current=0;busy.current=false;setIsMultiplayer(false);setIsHost(false);setRoomId('');setMyPeerId('');setPlayersData({});setBattleConfig(null);setPreparing(false);setBattlePhase('waiting')};
   const exitMultiplayer=useCallback(()=>{const old=session.current;reset();setConnectionStatus('idle');setErrorMessage('');if(old)void call({...old,action:'leave'})},[]);
   const fatal=code=>{reset();setConnectionStatus('error');setErrorMessage(errors[code]||errors.unavailable)};
   function apply(data){
     if(!data||data.error||Number(data.version)<lastVersion.current)return;
     lastVersion.current=Number(data.version)||0;setPlayersData(data.players||{});setPreparing(data.phase==='preparing');
-    const previous=phase.current;phase.current=data.phase;
+    const previous=phase.current;phase.current=data.phase;setBattlePhase(data.phase);
     if(previous==='preparing'&&data.phase==='waiting'){setErrorMessage('開始準備が完了しませんでした。教材・接続を確認してもう一度開始してください。')}
     if(data.phase==='running'&&data.config?.round&&lastRound.current!==data.config.round){
       if(!validate.current?.(data.config)){setErrorMessage(errors.config);return}
@@ -78,11 +78,11 @@ export function useMultiplayer(validateConfig){
     busy.current=false;if(data.error){setPreparing(false);setErrorMessage(errors[data.error]||errors.unavailable);return false}
     readyRound.current=null;apply(data);return true;
   },[]);
-  const syncMyScore=useCallback((score,combo,completed,finished)=>{
+  const syncMyScore=useCallback((score,combo,completed,finished,firstCorrect,wrongAttempts)=>{
     const round=lastRound.current;if(!round||!session.current)return;
-    const next={action:'score',round,score,combo,completed,finished,seq:++seq.current};
+    const next={action:'score',round,score,combo,completed,finished,seq:++seq.current,...(Number.isInteger(firstCorrect)&&Number.isInteger(wrongAttempts)?{firstCorrect,wrongAttempts}:{})};
     if(validScore(next,round)){const old=pendingScore.current;if(old?.finished||old&&old.completed>completed)return;pendingScore.current=next}
   },[]);
   useEffect(()=>()=>{clearTimeout(timer.current);epoch.current++;session.current=null},[]);
-  return {isMultiplayer,isHost,roomId,connectionStatus,errorMessage,playersData,myPeerId,battleConfig,preparing,friend,chooseFriend,createRoom,joinRoom,syncMyScore,startBattle,exitMultiplayer};
+  return {isMultiplayer,isHost,roomId,connectionStatus,errorMessage,playersData,myPeerId,battleConfig,battlePhase,preparing,friend,chooseFriend,createRoom,joinRoom,syncMyScore,startBattle,exitMultiplayer};
 }
