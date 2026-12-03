@@ -113,3 +113,15 @@ assert.match(paged,/items\.slice\(start,start\+dimensions\.size\)/,'all courses 
 assert.match(lessonCss,/\.tl-menu\{height:100dvh;min-height:0/,'selection uses one viewport');
 assert.match(lessonCss,/\.tl-grid\{[^}]*grid-template-columns:repeat/,'multi-column grid');
 console.log('Notebook home aspect ratio and viewport-paged learning menus checks passed.');
+
+const notebook=read('src/components/student/NotebookHome.jsx');
+assert.doesNotMatch(notebook,/学習をはじめる|onClick=\{begin\}/,'redundant home start removed');
+assert.match(notebook,/className="tn-cards"/,'direct learning cards preserved');
+assert.match(notebook,/className="tn-secondary tn-about-trigger"/);
+assert.match(notebook,/const PREVIEW_WIDTH=1120,PREVIEW_HEIGHT=680/);
+assert.match(notebook,/Math\.min\(width\/PREVIEW_WIDTH,height\/PREVIEW_HEIGHT,1\)/,'real screen uniformly scaled');
+assert.match(notebook,/new ResizeObserver\(resize\)/);
+assert.match(notebook,/ScreenPreview key=\{tab\}/);
+assert.match(notebookCss,/\.tn-about-inner\{[^}]*grid-template-rows:auto auto auto minmax\(0,1fr\) auto/);
+assert.match(notebookCss,/\.tn-preview-stage iframe\{[^}]*transform-origin:top left/);
+console.log('Home about dialog: redundant start removed, real learning previews scaled uniformly, responsive fixed controls passed.');
