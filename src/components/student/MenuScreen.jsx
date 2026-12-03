@@ -67,7 +67,7 @@ function HomeTile({icon:Icon,title,detail,onClick,number}) {
 }
 
 export default function MenuScreen({
-  gameMode, setGameMode, onReplayOpening, onTeacherOpen, setActiveSummary,
+  gameMode, setGameMode, onTeacherOpen, setActiveSummary,
   gameState, roomId, availableCategories, activeCategory, isMultiplayer, isHost,
   setAppScreen, selectSubCategory, startGame, resumeGame, backToMain, setBattleSetup,
   menuViewMode, setMenuViewMode, selectedArticle, setSelectedArticle
@@ -220,14 +220,14 @@ export default function MenuScreen({
     </main>;
   }
 
-  if (page==='home') return <NotebookHome onNavigate={navigate} onReplayOpening={onReplayOpening}
+  if (page==='home') return <NotebookHome onNavigate={navigate}
     isMultiplayer={isMultiplayer} isHost={isHost} roomId={roomId} />;
 
   return <main className={wrap}>
     <div className="max-w-[980px] mx-auto space-y-5">
       <header className="flex items-center justify-between gap-3">
-        <button type="button" onClick={onReplayOpening}
-          title="ロゴのオープニングを見る" aria-label="Tracegram オープニングを再生する"
+        <button type="button" onClick={()=>navigate('home')}
+          title="ホームへ戻る" aria-label="Tracegram ホームへ戻る"
           className="inline-flex gap-2.5 items-center rounded-xl hover:opacity-75 transition-opacity shrink-0">
           <img src="/tracegramlogo.png" alt="" className="h-11 w-11 object-contain"/>
           <span className="tg-brand-name tg-serif font-bold text-xl md:text-2xl tracking-tight">Tracegram</span>

@@ -6,7 +6,6 @@ import { playCorrectChime } from '../lib/traceAudio';
 import { useMultiplayer } from '../hooks/useMultiplayer';
 
 import TitleScreen from './student/TitleScreen';
-import OpeningSplash from './student/OpeningSplash';
 import LobbyScreen from './student/LobbyScreen';
 import MenuScreen from './student/MenuScreen';
 import ResultScreen from './student/ResultScreen';
@@ -35,16 +34,6 @@ export default function StudentMode({ categories, onTeacherOpen }) {
   const [battleSetup, setBattleSetup] = useState(null);
   const [pendingBattle, setPendingBattle] = useState(null);
 
-  const [showOpening, setShowOpening] = useState(true);
-
-  useEffect(() => {
-    try { if (sessionStorage.getItem('tracegram_opening_seen') === 'yes') setShowOpening(false); } catch {}
-  }, []);
-
-  const dismissOpening = () => {
-    try { sessionStorage.setItem('tracegram_opening_seen', 'yes'); } catch {}
-    setShowOpening(false);
-  };
   const [gameMode, setGameMode] = useState('flow');
 
   // 🌟 長文データを管理するState
@@ -63,7 +52,6 @@ export default function StudentMode({ categories, onTeacherOpen }) {
     previewOpened.current = true;
     const preview = new URLSearchParams(window.location.search).get('home-preview');
     if (!['grammar','reading','logic'].includes(preview)) return;
-    setShowOpening(false);
     if (preview === 'grammar') {
       const course = categories.find(c => c.categoryId !== 'custom' && c.problems?.length);
       if (course) startGame('all', 1, course);
@@ -114,8 +102,6 @@ export default function StudentMode({ categories, onTeacherOpen }) {
     setMenuViewMode('home');
     setGameState('main_select');
   };
-
-  if (showOpening) return <OpeningSplash onEnter={dismissOpening} />;
 
   if (appScreen === 'title') {
     return (
@@ -168,7 +154,6 @@ export default function StudentMode({ categories, onTeacherOpen }) {
       <MenuScreen
         gameMode={gameMode}
         setGameMode={setGameMode}
-        onReplayOpening={() => setShowOpening(true)}
         onTeacherOpen={onTeacherOpen}
         setActiveSummary={setActiveSummary} 
         gameState={gameState}
