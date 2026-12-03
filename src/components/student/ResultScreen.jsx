@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef } from 'react';
+import {playBattleCue} from '../../lib/traceAudio';
 import { ArrowLeft, Home, NotebookPen, RotateCcw } from 'lucide-react';
 
 export default function ResultScreen({
@@ -8,6 +9,8 @@ export default function ResultScreen({
   totalCount, onBackToLobby, onBackToLevelSelect, onBackToHome
 }) {
   const saved = useRef(false);
+  const finishPlayed=useRef(false);
+  useEffect(()=>{if(isMultiplayer&&!finishPlayed.current){finishPlayed.current=true;playBattleCue('finish')}},[isMultiplayer]);
   const players = Object.values(playersData || {}).sort((a,b)=>(b.score||0)-(a.score||0));
   useEffect(()=>{
     if (saved.current || !activeCategory || new URLSearchParams(window.location.search).has('home-preview')) return;

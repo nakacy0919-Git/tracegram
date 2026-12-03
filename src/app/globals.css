@@ -664,3 +664,11 @@ div#__next_turbo_dev_overlay, #__next_turbopack_overlay { display: none !importa
 @media(max-height:650px){.tb-trophy{width:26px;height:26px}.tb-rank-head small{display:none}.tb-arena .tg-game-hint{padding:5px 8px}.tb-player strong{font-size:23px}.tb-event{min-height:20px}.tb-event .tb-points small{font-size:10px}.tb-sound{width:34px;height:34px}}
 @media(max-width:650px){.tb-brand{font-size:9px;letter-spacing:.05em}.tb-rank-head small{display:none}.tb-rank-head{gap:4px}.tb-combo{padding:4px 6px}.tb-event .tb-points small{font-size:9px}.tb-event .tb-points b{font-size:12px}.tb-player strong{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.tb-atmosphere:before,.tb-atmosphere i,.tb-hot,.tb-player strong{animation:none!important}}
+
+.tb-arena .tg-success-icon{filter:drop-shadow(0 0 12px #87dfc6b0)}
+.tb-arena .tg-success-icon circle,.tb-arena .tg-success-icon path{stroke:#27ab92}
+.tb-arena .tg-success-caption{color:#238d83;text-shadow:0 2px 0 white,0 0 15px #e2fff1}
+.tb-arena .tg-ink-token.tg-mark-selected{filter:drop-shadow(0 1px 2px #8ed7cb55)}
+.tb-arena .tb-header>div:first-child{min-width:0}
+.tb-arena .tb-header>div:first-child>div{min-width:0}
+@media(max-width:650px){.tb-arena .tb-header{gap:6px;padding-inline:9px}.tb-arena .tb-header>div:first-child{gap:7px}.tb-arena .tb-header .truncate{max-width:35vw}.tb-sound{width:32px;height:32px}.tb-sound svg{width:17px}}

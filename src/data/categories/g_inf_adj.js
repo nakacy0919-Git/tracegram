@@ -133,23 +133,19 @@ export const g_inf_adjCategory = {
       id: "g_inf_adj-b-5",
       tokens: [
         "I",
-        "bought",
-        "a",
-        "notebook",
+        "have",
+        "three",
+        "letters",
         "to",
-        "record",
-        "my",
-        "ideas."
+        "write."
       ],
       targetIndices: [
         4,
-        5,
-        6,
-        7
+        5
       ],
       targetRole: "M (不定詞・形容詞的用法)",
       hint: "「不定詞・形容詞的用法」に当たる部分をなぞってください。",
-      translation: "考えを記録するためのノートを買いました。",
+      translation: "私には書く手紙が3通あります。",
       modifiedIndices: [],
       grammarPoints: [
         "inf_adj",
@@ -161,7 +157,7 @@ export const g_inf_adjCategory = {
         "adjectival infinitive"
       ],
       level: 1,
-      explanation: "対象：to record my ideas. — 不定詞・形容詞的用法"
+      explanation: "対象：to write. — 不定詞・形容詞的用法"
     },
     {
       id: "g_inf_adj-b-6",
@@ -199,24 +195,20 @@ export const g_inf_adjCategory = {
     {
       id: "g_inf_adj-b-7",
       tokens: [
-        "They",
-        "need",
-        "a",
-        "ladder",
+        "There",
+        "are",
+        "several",
+        "problems",
         "to",
-        "reach",
-        "the",
-        "roof."
+        "solve."
       ],
       targetIndices: [
         4,
-        5,
-        6,
-        7
+        5
       ],
       targetRole: "M (不定詞・形容詞的用法)",
       hint: "「不定詞・形容詞的用法」に当たる部分をなぞってください。",
-      translation: "彼らには屋根に届くためのはしごが必要です。",
+      translation: "解決すべき問題がいくつかあります。",
       modifiedIndices: [],
       grammarPoints: [
         "inf_adj",
@@ -228,7 +220,7 @@ export const g_inf_adjCategory = {
         "adjectival infinitive"
       ],
       level: 1,
-      explanation: "対象：to reach the roof. — 不定詞・形容詞的用法"
+      explanation: "対象：to solve. — 不定詞・形容詞的用法"
     },
     {
       id: "g_inf_adj-b-8",

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTrace } from '../hooks/useTrace';
 import { READING_ARTICLES } from '../data/readingCatalog';
-import { playCorrectChime } from '../lib/traceAudio';
+import { playCorrectChime, unlockTraceAudio } from '../lib/traceAudio';
 import { useMultiplayer } from '../hooks/useMultiplayer';
 import {getProblemLevel} from '../data/mockData';
 import {makeBattleConfig,orderedBattleProblems} from '../lib/battleProtocol.mjs';
@@ -111,10 +111,10 @@ export default function StudentMode({ categories, onTeacherOpen }) {
     return (
       <TitleScreen 
          onSinglePlayer={handleExitToTitle}
-        onCreateRoom={() => createRoom()}
+        onCreateRoom={() => {unlockTraceAudio();createRoom()}}
         joinPin={joinPin}
         setJoinPin={setJoinPin}
-        onJoinRoom={(pin) => joinRoom(pin)}
+        onJoinRoom={(pin) => {unlockTraceAudio();joinRoom(pin)}}
         connectionStatus={connectionStatus}
         errorMessage={errorMessage}
       />
@@ -136,7 +136,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
         onStartBattle={()=>{
           if(!battleSetup||Object.values(playersData).length<2)return;
           const config=makeBattleConfig(battleSetup.subCategory,battleSetup.level,battleSetup.questionCount,getProblemLevel);
-          startBattle(config);
+          unlockTraceAudio();startBattle(config);
         }}
       />
     );

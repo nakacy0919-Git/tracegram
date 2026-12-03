@@ -212,17 +212,21 @@ export const g_gerundCategory = {
       tokens: [
         "The",
         "children",
-        "kept",
-        "asking",
-        "questions."
+        "enjoyed",
+        "building",
+        "a",
+        "model",
+        "bridge."
       ],
       targetIndices: [
         3,
-        4
+        4,
+        5,
+        6
       ],
       targetRole: "O (動名詞)",
       hint: "「動名詞」に当たる部分をなぞってください。",
-      translation: "子どもたちは質問し続けました。",
+      translation: "子どもたちは橋の模型を作ることを楽しみました。",
       modifiedIndices: [],
       grammarPoints: [
         "gerund",
@@ -233,7 +237,7 @@ export const g_gerundCategory = {
         "動名詞主語"
       ],
       level: 1,
-      explanation: "対象：asking questions. — 動名詞"
+      explanation: "対象：building a model bridge. — 動名詞"
     },
     {
       id: "g_gerund-b-9",

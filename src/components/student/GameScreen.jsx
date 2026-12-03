@@ -7,6 +7,7 @@ import SuccessFlash from './SuccessFlash';
 import BattleRank from './BattleRank'; 
 
 const playSlashSound = () => {
+  if(isTraceMuted())return;
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
@@ -143,7 +144,7 @@ export default function GameScreen({
             <div className="text-sm font-bold text-[#293b30]">Q {currentProblemIdx + 1} <span className="font-normal text-stone-500">/ {filteredProblems.length}</span></div>
           </div>
         </div>
-        {isMultiplayer&&<button type="button" className="tb-sound" onClick={toggleSound} aria-label={soundOff?'効果音をオン':'効果音をオフ'}>{soundOff?<VolumeX size={20}/>:<Volume2 size={20}/>}</button>}
+        <button type="button" className="tb-sound" onClick={toggleSound} aria-pressed={!soundOff} aria-label={soundOff?'効果音をオン':'効果音をオフ'}>{soundOff?<VolumeX size={20}/>:<Volume2 size={20}/>}</button>
         <div className="text-right flex-shrink-0 tb-score">
           <div className="text-lg md:text-2xl font-bold text-[#376251] tabular-nums">{score.toLocaleString()}</div>
           <div className="text-[11px] font-semibold text-stone-500">{combo > 1 ? `${combo} combo` : 'SCORE'}</div>
