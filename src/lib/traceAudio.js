@@ -1,9 +1,13 @@
 // Shared low-latency sound for grammar and reading tracing.
 // Reuse one AudioContext so long lessons do not exhaust browser audio resources.
 let audioContext = null;
+let muted=false;
+export function setTraceMuted(value){muted=!!value;try{localStorage.setItem('tracegram_sound',muted?'off':'on')}catch{}}
+export function isTraceMuted(){try{return localStorage.getItem('tracegram_sound')==='off'}catch{return muted}}
+export function unlockTraceAudio(){try{if(!isTraceMuted())getAudio()}catch{}}
 
 const getAudio = () => {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === 'undefined'||isTraceMuted()) return null;
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context) return null;
   if (!audioContext || audioContext.state === 'closed') audioContext = new Context();
@@ -65,4 +69,19 @@ export function playCorrectChime() {
       oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
     }
   } catch { /* Sound unavailable: the visual celebration remains functional. */ }
+}
+
+/** Original short, soft synth cues. One shared context, no remote audio assets. */
+export function playBattleCue(kind){
+ const phrases={
+  correct:[523.25,659.25,783.99,1046.50],
+  combo:[659.25,783.99,1046.50,1318.51],
+  wrong:[392,329.63],
+  reading:[587.33,739.99,880,1174.66],
+  climb:[523.25,783.99,1046.50],
+  start:[392,523.25,659.25],
+  finish:[523.25,659.25,783.99,1046.50,1318.51]
+ };
+ try{const ctx=getAudio();if(!ctx)return;const notes=phrases[kind];if(!notes)return;
+ notes.forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+i*.085;osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(kind==='wrong'?.035:.055,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,at+.23);osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.25);osc.onended=()=>{osc.disconnect();gain.disconnect()}})}catch{}
 }

@@ -69,8 +69,8 @@ export default function StudentMode({ categories, onTeacherOpen }) {
   }, [categories, startGame]);
 
   useEffect(() => {
-    if (feedbackState === 'correct') playCorrectChime();
-  }, [feedbackState]);
+    if (feedbackState === 'correct'&&!isMultiplayer) playCorrectChime();
+  }, [feedbackState,isMultiplayer]);
 
   useEffect(()=>{
     if(joinLinkChecked)return;setJoinLinkChecked(true);

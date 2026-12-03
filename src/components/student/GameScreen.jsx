@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import {playBattleCue,isTraceMuted,setTraceMuted,unlockTraceAudio} from '../../lib/traceAudio';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, AlertTriangle } from 'lucide-react'; 
+import { ArrowLeft, CheckCircle2, AlertTriangle, Volume2, VolumeX, Swords, Sparkles } from 'lucide-react'; 
 import PronunciationMission from './PronunciationMission';
 import SuccessFlash from './SuccessFlash';
 import BattleRank from './BattleRank'; 
@@ -62,6 +63,11 @@ export default function GameScreen({
   const [shake, setShake] = useState(false);
   const [showTranslation, setShowTranslation] = useState(false);
 
+  const [soundOff,setSoundOff]=useState(false);
+  const lastEvent=useRef(null);
+  useEffect(()=>{setSoundOff(isTraceMuted());if(isMultiplayer)playBattleCue('start')},[isMultiplayer]);
+  useEffect(()=>{if(!isMultiplayer||!pointEvent||lastEvent.current===pointEvent)return;lastEvent.current=pointEvent;playBattleCue(pointEvent.kind==='correct'&&combo>=3?'combo':pointEvent.kind)},[pointEvent,isMultiplayer,combo]);
+  const toggleSound=()=>{const next=!soundOff;setTraceMuted(next);setSoundOff(next);if(!next){unlockTraceAudio();playBattleCue('start')}};
   const SLASH_ANIMATION_DURATION = 300;
 
   useEffect(() => {
@@ -127,21 +133,24 @@ export default function GameScreen({
   return (
     <div className={`tg-workspace tg-fluid-screen tg-game-workspace flex flex-col relative z-10 ${isMultiplayer?"tb-arena":"overflow-y-auto"}`} ref={mainContainerRef} onPointerMove={handlePointerMove} onPointerUp={() => handlePointerUp(flowAutoJudge)} onPointerCancel={() => handlePointerUp(false)}>
       
+      {isMultiplayer&&<div className="tb-atmosphere" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>}
       <div className="tb-header flex justify-between items-center px-4 md:px-8 py-3 border-b border-[#d8d8ca] bg-[#f9f6ee]/95 backdrop-blur-sm w-full z-20 gap-4">
         <div className="flex items-center gap-4">
           <button type="button" onClick={onExit} aria-label="教材選択へ戻る" className="tg-outline rounded-full p-2.5 shrink-0"><ArrowLeft size={20}/></button>
-          <div>
+          <div className="min-w-0">
+            {isMultiplayer&&<span className="tb-brand"><Swords size={15}/> TRACEGRAM BATTLE <span className="tb-live-dot"/></span>}
             <div className="text-xs md:text-sm font-semibold text-[#5e7565] truncate max-w-[45vw] md:max-w-[60vw]">{activeCategory.title} · {activeCategory.categoryId === 'grammar_mix' ? 'MIX' : selectedLevel === 'all' ? '復習' : `Lv.${selectedLevel}`}</div>
             <div className="text-sm font-bold text-[#293b30]">Q {currentProblemIdx + 1} <span className="font-normal text-stone-500">/ {filteredProblems.length}</span></div>
           </div>
         </div>
-        <div className="text-right flex-shrink-0">
+        {isMultiplayer&&<button type="button" className="tb-sound" onClick={toggleSound} aria-label={soundOff?'効果音をオン':'効果音をオフ'}>{soundOff?<VolumeX size={20}/>:<Volume2 size={20}/>}</button>}
+        <div className="text-right flex-shrink-0 tb-score">
           <div className="text-lg md:text-2xl font-bold text-[#376251] tabular-nums">{score.toLocaleString()}</div>
           <div className="text-[11px] font-semibold text-stone-500">{combo > 1 ? `${combo} combo` : 'SCORE'}</div>
         </div>
       </div>
 
-      <div className="w-full h-1 bg-[#e5e4d9]"><div className="h-full bg-[#739a80] transition-all duration-500" style={{width: `${(currentProblemIdx / Math.max(1, filteredProblems.length)) * 100}%`}} /></div>
+      <div className="tb-round-track w-full h-1 bg-[#e5e4d9]"><div className="h-full bg-[#739a80] transition-all duration-500" style={{width: `${(currentProblemIdx / Math.max(1, filteredProblems.length)) * 100}%`}} /></div>
       <div className="tg-game-content flex-1 flex flex-col items-center justify-start py-5 px-3 md:px-7 w-full max-w-[1100px] mx-auto relative">
         
         <div className="tg-game-hint w-full mb-4 flex items-start gap-3 px-2">

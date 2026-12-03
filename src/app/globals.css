@@ -628,3 +628,39 @@ div#__next_turbo_dev_overlay, #__next_turbopack_overlay { display: none !importa
 @media(max-height:650px){.tb-rank{padding:7px 10px 5px;margin-bottom:6px}.tb-rank-head{margin-bottom:5px}.tb-player{padding:5px 8px}.tb-event{min-height:19px;font-size:11px}.tb-arena .tg-game-hint p{font-size:15px}.tb-arena .tg-game-note{padding-block:10px}.tb-arena .tg-game-feedback{min-height:35px}.tb-arena .tg-game-sentence .tg-ink-token{font-size:clamp(20px,2.5vw,30px)}}
 @media(max-width:650px){.tb-players{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-rank-head{font-size:10px}.tb-player strong{font-size:19px}.tb-event{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.tb-points{animation:none}.tb-track>span{transition:none}}
+
+/* Bright intellectual tournament: soft aurora colors, a warm paper stage,
+   and a glass leaderboard. No animated layer intercepts pointer tracing. */
+.tb-arena{isolation:isolate;background:radial-gradient(ellipse at 7% 3%,#b9f0ed 0%,transparent 48%),radial-gradient(ellipse at 97% 15%,#d8d5ff 0%,transparent 48%),radial-gradient(ellipse at 87% 100%,#ffe4b0 0%,transparent 48%),linear-gradient(130deg,#edf9ff,#f9f9ed 49%,#e9e7ff)}
+.tb-atmosphere{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.tb-atmosphere:before{content:"";position:absolute;inset:-45%;background:conic-gradient(from 0deg,transparent,#ffffff6b,transparent,#d5f6ff65,transparent,#fff0b665,transparent);animation:tb-aurora 24s linear infinite}
+.tb-atmosphere i{position:absolute;width:9px;height:9px;border-radius:50%;background:white;box-shadow:0 0 14px 3px #fff;animation:tb-twinkle 4s ease-in-out infinite;opacity:.5}
+.tb-atmosphere i:nth-child(1){left:9%;top:21%}.tb-atmosphere i:nth-child(2){left:87%;top:14%;animation-delay:-1s}.tb-atmosphere i:nth-child(3){left:19%;top:71%;animation-delay:-2s}.tb-atmosphere i:nth-child(4){left:94%;top:62%;animation-delay:-.6s}.tb-atmosphere i:nth-child(5){left:62%;top:8%;animation-delay:-1.8s}.tb-atmosphere i:nth-child(6){left:4%;top:88%;animation-delay:-3s}
+@keyframes tb-aurora{to{transform:rotate(360deg)}}@keyframes tb-twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:.9;transform:scale(1.25)}}
+.tb-arena>.tb-header{background:linear-gradient(115deg,#f9ffffe8,#f6f5ffeb 58%,#fff9eae8);box-shadow:0 4px 20px #486d9e15;border-color:#fff;gap:12px}
+.tb-brand{display:flex;align-items:center;gap:5px;color:#396b9f;font-weight:900;font-size:10px;letter-spacing:.13em;white-space:nowrap}
+.tb-live-dot{height:7px;width:7px;border-radius:50%;background:#35bfa4;box-shadow:0 0 0 3px #b9e9dd}
+.tb-sound{margin-left:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff9;border:1px solid #cbd9e7;color:#386a9d;flex-shrink:0;cursor:pointer}
+.tb-arena .tb-score>div:first-child{font-weight:900;color:#245d92;font-variant-numeric:tabular-nums}
+.tb-arena .tb-round-track{height:5px;flex-shrink:0;background:#dae4ef}
+.tb-arena .tb-round-track>div{background:linear-gradient(90deg,#2ebfc0,#698ddd,#b28cf2);box-shadow:0 0 9px #77b0f3}
+.tb-arena .tg-game-note.tg-note{background-color:#fffefa;border:1px solid #fff;box-shadow:0 3px 0 #e0e3e4,0 12px 30px #426e9b18,0 0 0 1px #cbdde070}
+.tb-arena .tg-game-hint{background:#fff8;border:1px solid #fff9;border-radius:13px;padding:8px 12px}
+.tb-rank{position:relative;background:linear-gradient(118deg,#f3ffffe8,#f9f7ffe8 60%,#fff8e5e8);border:1px solid white;color:#24435f;box-shadow:0 6px 28px #536f9e20,inset 0 0 20px #fff8}
+.tb-rank-head>span:first-child{color:#315e98}.tb-rank-head small{display:block;font-size:9px;color:#758ba1;letter-spacing:0;font-weight:550}
+.tb-trophy{display:grid;place-items:center;background:linear-gradient(140deg,#fff3c8,#f3d588);border:1px solid #fff7dc;color:#966722;width:32px;height:32px;border-radius:11px;box-shadow:0 3px 7px #c99b3923}
+.tb-rank-gap{color:#40658d}.tb-combo{background:#e7eefc;border:1px solid #d5dff8;border-radius:999px;padding:5px 9px;color:#6154a5}.tb-hot{background:linear-gradient(90deg,#fff0c5,#ffe1ad);border-color:#f4d18c;color:#936126;animation:tb-glow 1.4s ease-in-out infinite}
+@keyframes tb-glow{50%{box-shadow:0 0 10px #eac66570}}
+.tb-player{background:linear-gradient(135deg,#ffffffef,#eef2ffcc);border:1px solid #d7e2ee;color:#2d4f70;box-shadow:0 3px 8px #466d9510}
+.tb-player.tb-me{background:linear-gradient(135deg,#f1ffff,#e1f3ff);border:1.5px solid #5abfc9;box-shadow:0 0 12px #5abfc930}
+.tb-player.tb-first{background:linear-gradient(135deg,#fffdf4,#fff0c9);border-color:#e6c476;box-shadow:inset 0 2px #ffe09a,0 3px 9px #d7a54c20}
+.tb-place{display:grid;place-items:center;width:27px;height:24px;background:#e2eafb;border-radius:7px;color:#4c6ba3;font-weight:900;font-size:12px}
+.tb-first .tb-place{background:linear-gradient(130deg,#e7b95e,#f8e1a3);color:#725119}
+.tb-crown{color:#c18c2c;filter:drop-shadow(0 1px 2px #eac86b77)}
+.tb-player strong{color:#254b73;animation:tb-score-pop .28s ease-out}
+@keyframes tb-score-pop{0%{transform:scale(.96);opacity:.7}60%{transform:scale(1.035)}100%{transform:scale(1);opacity:1}}
+.tb-player strong small,.tb-player-meta{color:#637c95}.tb-track{background:#dce5f0;height:5px}.tb-track>span{background:linear-gradient(90deg,#53bacb,#799de1)}.tb-first .tb-track>span{background:linear-gradient(90deg,#d6a94c,#f3cf7a)}
+.tb-event{color:#6c8296;min-height:26px}.tb-event .tb-points{color:#197b63;gap:8px}.tb-event .tb-points b{font-size:15px}.tb-event .tb-points small{font-size:11px;color:#5d7687}.tb-event .tb-wrong{color:#b65b48}.tb-event .tb-reading{color:#a17c29}
+@media(max-height:650px){.tb-trophy{width:26px;height:26px}.tb-rank-head small{display:none}.tb-arena .tg-game-hint{padding:5px 8px}.tb-player strong{font-size:23px}.tb-event{min-height:20px}.tb-event .tb-points small{font-size:10px}.tb-sound{width:34px;height:34px}}
+@media(max-width:650px){.tb-brand{font-size:9px;letter-spacing:.05em}.tb-rank-head small{display:none}.tb-rank-head{gap:4px}.tb-combo{padding:4px 6px}.tb-event .tb-points small{font-size:9px}.tb-event .tb-points b{font-size:12px}.tb-player strong{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.tb-atmosphere:before,.tb-atmosphere i,.tb-hot,.tb-player strong{animation:none!important}}
