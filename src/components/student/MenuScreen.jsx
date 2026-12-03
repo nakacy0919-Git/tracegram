@@ -7,6 +7,7 @@ import {
 import { CATALOG_GROUPS, getProblemLevel } from '../../data/mockData';
 import { READING_ARTICLES } from '../../data/readingCatalog';
 import GrammarMixSetup from './GrammarMixSetup';
+import NotebookHome from './NotebookHome';
 import { MIX_COURSE_ID, makeMixCourse, createMixSession } from '../../lib/grammarMix.mjs';
 
 const KEY_LAST = 'tracegram_last_course';
@@ -71,7 +72,7 @@ export default function MenuScreen({
   setAppScreen, selectSubCategory, startGame, resumeGame, backToMain, setBattleSetup,
   menuViewMode, setMenuViewMode, selectedArticle, setSelectedArticle
 }) {
-  const page = ['grammar','reading','review','mix'].includes(menuViewMode) ? menuViewMode : 'home';
+  const page = ['grammar','reading','logic','review','mix'].includes(menuViewMode) ? menuViewMode : 'home';
   const [query,setQuery] = useState('');
   const [group,setGroup] = useState('ALL');
   const [level,setLevel] = useState(1);
@@ -219,6 +220,9 @@ export default function MenuScreen({
     </main>;
   }
 
+  if (page==='home') return <NotebookHome onNavigate={navigate} onReplayOpening={onReplayOpening}
+    isMultiplayer={isMultiplayer} isHost={isHost} roomId={roomId} />;
+
   return <main className={wrap}>
     <div className="max-w-[980px] mx-auto space-y-5">
       <header className="flex items-center justify-between gap-3">
@@ -232,42 +236,25 @@ export default function MenuScreen({
           <button type="button" onClick={()=>navigate('home')} className={page==='home'?'font-bold text-[#315747]':'text-stone-500 hover:text-[#315747]'}>ホーム</button>
           <button type="button" onClick={()=>navigate('grammar')} className={page==='grammar'?'font-bold text-[#315747]':'text-stone-500 hover:text-[#315747]'}>文法</button>
           <button type="button" onClick={()=>navigate('reading')} className={page==='reading'?'font-bold text-[#315747]':'text-stone-500 hover:text-[#315747]'}>長文</button>
-          {onTeacherOpen && <button type="button" onClick={onTeacherOpen} className="text-stone-500 hover:text-[#315747]">教材作成</button>}
         </div>
         <button type="button" data-share-qr className="site-qr-trigger" aria-label="QRコードでこのページを共有" title="QRコードで共有">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M6 6h1M17 6h1M6 17h1M14 14h3v3h-3v-3M21 14v3M17 21h4M14 21v-2M21 19v-1"/></svg>
         </button>
       </header>
 
-      {page==='home' && <>
-        <section className="tg-paper tg-home-paper tg-margin tg-holes relative rounded-[22px] px-6 pl-12 sm:px-9 sm:pl-20 py-7 md:py-10 overflow-hidden">
-          <div className="max-w-[610px] relative z-10">
-            <span className="tg-tag">YOUR ENGLISH NOTEBOOK</span>
-            <h1 className="tg-serif font-bold text-[clamp(1.8rem,4.1vw,3.1rem)] leading-[1.45] text-[#293b30] mt-3">
-              英文のしくみを、<span className="tg-underline">なぞって</span>つかむ。
-            </h1>
-            <p className="text-stone-600 text-sm md:text-base mt-3 max-w-[530px] leading-relaxed">
-              文のかたまりを指でつないで、英語の骨組みを見つけよう。
-            </p>
-          </div>
-          <div aria-hidden="true" className="mt-6 sm:mt-7 bg-white/50 rounded-xl border border-[#e9e5d9] py-4 px-3 sm:px-7">
-            <div className="flex flex-wrap gap-x-2 gap-y-2 tg-serif text-[clamp(1.15rem,3vw,1.8rem)] font-semibold tracking-[.02em] text-[#46554a]">
-              <span className="relative whitespace-nowrap after:absolute after:left-0 after:-bottom-1 after:right-0 after:h-[3px] after:rounded-full after:bg-[#9ab6a0]">The little boy</span>
-              <span className="whitespace-nowrap">is reading</span>
-              <span className="whitespace-nowrap">a book.</span>
-            </div>
-            <div className="flex items-center justify-between text-[10px] text-stone-400 tracking-wider mt-4">
-              <span>SUBJECT — VERB — OBJECT</span>
-              <PencilLine size={17} className="text-[#a68162]"/>
-            </div>
-          </div>
-        </section>
-
-        {isMultiplayer && isHost && <div className="tg-paper px-5 py-3 rounded-xl flex justify-between items-center gap-3">
-          <span className="font-bold text-sm text-[#345a46]">対戦ルーム：教材を選んでください</span>
-          <span className="font-mono font-bold tracking-widest">{roomId}</span>
-        </div>}
-
+      {page==='grammar' && <section className="tg-paper rounded-[22px] p-4 sm:p-6 space-y-5">
+        <div className="flex justify-between items-start gap-3">
+          <NotebookHeading label="GRAMMAR NOTE" title="文法をなぞる" description="学びたい項目を選んでください。"/>
+          <Back onClick={()=>navigate('home')}>ホーム</Back>
+        </div>
+        <div className="flex gap-2 items-center border-b border-[#e4e7d9] pb-3" role="tablist" aria-label="文法の出題形式">
+          <button type="button" role="tab" aria-selected="true" className="tg-pill is-active">単元別</button>
+          {!isMultiplayer && <button type="button" role="tab" aria-selected="false" onClick={()=>navigate('mix')} className="tg-pill inline-flex gap-1.5 items-center"><Shuffle size={16}/> Grammar Mix</button>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={()=>navigate('review')} className="tg-pill inline-flex items-center gap-2"><RotateCcw size={16}/> まちがいノート ({missed.length})</button>
+          <button type="button" onClick={()=>isMultiplayer && isHost?navigate('grammar'):setAppScreen('title')} className="tg-pill inline-flex items-center gap-2"><Users size={16}/> みんなで対戦</button>
+        </div>
         {recent && !isMultiplayer && <button type="button"
           onClick={()=>{
             setGameMode(['flow','normal','bug_slash'].includes(last.mode)?last.mode:'flow');
@@ -287,34 +274,7 @@ export default function MenuScreen({
           </span><ChevronRight className="text-[#648371] shrink-0" size={19}/>
         </button>}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <HomeTile number="01" icon={PencilLine} title="文法をなぞる" detail="文型・主語・動詞・関係詞" onClick={()=>navigate('grammar')}/>
-          <HomeTile number="02" icon={BookOpen} title="長文をなぞる" detail="読解・構造・要約・語彙" onClick={()=>navigate('reading')}/>
-          {!isMultiplayer && <HomeTile number="03" icon={NotebookPen} title="Logic Trace" detail="論理の誤りをなぞる・理由を選ぶ（24教材）" onClick={()=>window.location.assign('/logic-trace.html')}/>} 
-        </div>
-        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-2 text-sm">
-          <button type="button" onClick={()=>navigate('mix')} className="tg-pill flex items-center gap-2"><Shuffle size={17}/> Grammar Mix</button>
-          <button type="button" onClick={()=>navigate('review')} className="tg-pill flex items-center gap-2">
-            <RotateCcw size={17}/> まちがいノート <span className="text-xs opacity-65">{missed.length}</span>
-          </button>
-          <button type="button" onClick={()=>isMultiplayer && isHost?navigate('grammar'):setAppScreen('title')} className="tg-pill flex items-center gap-2">
-            <Users size={17}/> みんなで対戦
-          </button>
-          {onTeacherOpen && <button type="button" onClick={onTeacherOpen} className="tg-pill md:hidden flex items-center gap-2">
-            <NotebookPen size={17}/> 教材作成
-          </button>}
-        </div>
-      </>}
 
-      {page==='grammar' && <section className="tg-paper rounded-[22px] p-4 sm:p-6 space-y-5">
-        <div className="flex justify-between items-start gap-3">
-          <NotebookHeading label="GRAMMAR NOTE" title="文法をなぞる" description="学びたい項目を選んでください。"/>
-          <Back onClick={()=>navigate('home')}>ホーム</Back>
-        </div>
-        <div className="flex gap-2 items-center border-b border-[#e4e7d9] pb-3" role="tablist" aria-label="文法の出題形式">
-          <button type="button" role="tab" aria-selected="true" className="tg-pill is-active">単元別</button>
-          {!isMultiplayer && <button type="button" role="tab" aria-selected="false" onClick={()=>navigate('mix')} className="tg-pill inline-flex gap-1.5 items-center"><Shuffle size={16}/> Grammar Mix</button>}
-        </div>
         <SearchBox value={query} onChange={setQuery} placeholder="教材を検索（例：受動態・関係詞）"/>
         <div className="flex gap-2 overflow-x-auto pb-1" aria-label="文法分類">
           <button className="tg-pill whitespace-nowrap" type="button" aria-pressed={group==='ALL'} onClick={()=>setGroup('ALL')}>すべて</button>
@@ -340,10 +300,10 @@ export default function MenuScreen({
 
       {page==='mix' && <GrammarMixSetup categories={categories} onLaunch={launchMix}
         onBack={()=>navigate('grammar')} isMultiplayer={isMultiplayer} />}
-      {page==='reading' && <section className="tg-paper rounded-[22px] p-4 sm:p-6 space-y-5">
+      {(page==='reading'||page==='logic') && <section className="tg-paper rounded-[22px] p-4 sm:p-6 space-y-5">
         <div className="flex items-start justify-between gap-3">
-          <NotebookHeading label="READING NOTE" title="長文をなぞる"
-            description={selectedArticle?'レベルを選んで始めよう。':'読んでみたい英文を選んでください。'}/>
+          <NotebookHeading label={page==='logic'?'LOGIC NOTE':'READING NOTE'} title={page==='logic'?'ロジックをなぞる':'長文をなぞる'}
+            description={selectedArticle?'レベルを選んで始めよう。':page==='logic'?'段落の要点と論理のつながりをなぞり、要約へつなげよう。':'読んでみたい英文を選んでください。'}/>
           <Back onClick={()=>selectedArticle?setSelectedArticle(null):navigate('home')}>{selectedArticle?'記事一覧':'ホーム'}</Back>
         </div>
         {!selectedArticle ? <>

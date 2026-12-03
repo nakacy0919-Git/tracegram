@@ -139,6 +139,7 @@ export function useTrace(categories) {
 
   useEffect(() => {
     if (gameState !== 'game' || !activeCategory?.categoryId || !filteredProblems.length) return;
+    if (new URLSearchParams(window.location.search).has('home-preview')) return;
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify({
         categoryId: activeCategory.categoryId,

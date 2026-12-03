@@ -5,7 +5,7 @@ import ReadingPane from './ReadingPane';
 import MissionPane from './MissionPane';
 import { useSummaryTrace } from '../../hooks/useSummaryTrace';
 
-export default function SummaryScreen({ onExit, summaryData }) {
+export default function SummaryScreen({ onExit, summaryData, initialMode = null }) {
   const [leftWidth, setLeftWidth] = useState(50); 
   const [isDraggingSplit, setIsDraggingSplit] = useState(false);
   const containerRef = useRef(null);
@@ -18,7 +18,7 @@ export default function SummaryScreen({ onExit, summaryData }) {
   const [readAloudTarget, setReadAloudTarget] = useState('all'); 
   const [missionTextSize, setMissionTextSize] = useState('small'); 
 
-  const [currentMode, setCurrentMode] = useState(null); 
+  const [currentMode, setCurrentMode] = useState(initialMode); 
   const [currentPhase, setCurrentPhase] = useState('paragraphs'); 
   const [currentParagraphIdx, setCurrentParagraphIdx] = useState(0);
   const [currentTaskIdx, setCurrentTaskIdx] = useState(0); 

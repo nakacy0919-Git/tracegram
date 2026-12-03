@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import { useTrace } from '../hooks/useTrace';
+import { READING_ARTICLES } from '../data/readingCatalog';
 import { playCorrectChime } from '../lib/traceAudio';
 import { useMultiplayer } from '../hooks/useMultiplayer';
 
@@ -56,6 +57,25 @@ export default function StudentMode({ categories, onTeacherOpen }) {
   const [selectedArticle, setSelectedArticle] = useState(null);
 
   const processedBattleRef = useRef(null);
+  const previewOpened = useRef(false);
+  useEffect(() => {
+    if (previewOpened.current) return;
+    previewOpened.current = true;
+    const preview = new URLSearchParams(window.location.search).get('home-preview');
+    if (!['grammar','reading','logic'].includes(preview)) return;
+    setShowOpening(false);
+    if (preview === 'grammar') {
+      const course = categories.find(c => c.categoryId !== 'custom' && c.problems?.length);
+      if (course) startGame('all', 1, course);
+    } else {
+      const sample = READING_ARTICLES[0]?.levels?.[0]?.data;
+      if (sample) {
+        setMenuViewMode(preview);
+        setActiveSummary(sample);
+        setAppScreen('summary');
+      }
+    }
+  }, [categories, startGame]);
 
   useEffect(() => {
     if (feedbackState === 'correct') playCorrectChime();
@@ -134,7 +154,8 @@ export default function StudentMode({ categories, onTeacherOpen }) {
   if (appScreen === 'summary') {
     return (
       <SummaryScreen 
-        summaryData={activeSummary} 
+        summaryData={activeSummary}
+        initialMode={menuViewMode === 'logic' ? 'summary' : new URLSearchParams(window.location.search).get('home-preview') === 'reading' ? 'structure' : null} 
         // 🌟 戻るボタンを押した時、タイトルではなく「メニュー画面（一つ前の状態）」へ戻す
         onExit={() => setAppScreen('main')} 
       />
