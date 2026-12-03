@@ -5,8 +5,8 @@ import { ArrowLeft, Users, UserPlus, Play } from 'lucide-react';
 export default function LobbyScreen({roomId,playersData,myPeerId,isHost,onExit,onStartBattle}) {
   const players=Object.values(playersData||{}).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const ready=players.length>=2;
-  return <main className="tg-workspace tg-fluid-screen p-4 md:p-9 overflow-y-auto">
-    <div className="max-w-[780px] mx-auto">
+  return <main className="tg-workspace tg-fluid-screen tl-secondary-screen tl-lobby">
+    <div className="tl-secondary-wrap">
       <button type="button" onClick={onExit}
         className="inline-flex gap-2 items-center text-[#516e5e] text-sm font-semibold mb-5 py-2">
         <ArrowLeft size={18}/> 学習ホームへ

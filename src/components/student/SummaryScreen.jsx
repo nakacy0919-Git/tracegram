@@ -204,8 +204,8 @@ export default function SummaryScreen({ onExit, summaryData, initialMode = null 
 
   if (currentMode === null) {
     return (
-      <div className="tg-workspace flex-1 w-full overflow-y-auto p-4 md:p-10">
-        <div className="max-w-4xl mx-auto">
+      <div className="tg-workspace tl-secondary-screen tl-summary-menu">
+        <div className="tl-secondary-wrap">
           <button type="button" onClick={onExit}
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#4c6954] hover:underline py-2 mb-4">
             <ChevronLeft size={17}/> 記事一覧へ

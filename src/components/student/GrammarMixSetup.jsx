@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import PagedLessonGrid from './PagedLessonGrid';
 import { ArrowLeft, BookOpen, Check, ChevronDown, PencilLine, Shuffle, SlidersHorizontal } from 'lucide-react';
 import {
   MIX_PRESETS, MIX_PREF_KEY, MIX_COUNTS, eligibleMixCategories,
@@ -27,6 +28,8 @@ export default function GrammarMixSetup({ categories, onLaunch, onBack, isMultip
   const [config, setConfig] = useState(() => ({ ...getMixPreset('all', categories), count: 30 }));
   const [loaded, setLoaded] = useState(false);
   const [showCategories, setShowCategories] = useState(false);
+  const categoryDialog=useRef(null);
+  useEffect(()=>{const el=categoryDialog.current;if(showCategories&&!el.open)el.showModal();else if(!showCategories&&el.open)el.close();},[showCategories]);
 
   useEffect(() => {
     setConfig(readPrefs(categories));
@@ -59,7 +62,7 @@ export default function GrammarMixSetup({ categories, onLaunch, onBack, isMultip
     onLaunch(course);
   }
 
-  return <section className="tg-paper tg-margin rounded-[22px] p-5 pl-11 sm:p-7 sm:pl-14 space-y-5" aria-label="Grammar Mix 設定">
+  return <section className="tg-paper tl-panel tl-mix" aria-label="Grammar Mix 設定">
     <div className="flex justify-between items-start gap-3">
       <div>
         <span className="tg-tag">GRAMMAR NOTE / MIX</span>
@@ -78,7 +81,7 @@ export default function GrammarMixSetup({ categories, onLaunch, onBack, isMultip
         <h3 className="font-bold text-[#344b3a] text-sm">コースを選ぶ</h3>
         <span className="text-xs text-stone-500">学校の進度に合わせて変更できます</span>
       </div>
-      <div className="flex gap-2 overflow-x-auto pb-1" aria-label="学年別コース">
+      <div className="tl-preset-grid" aria-label="学年別コース">
         {MIX_PRESETS.map(preset => (
           <button key={preset.id} type="button" aria-pressed={normalized.presetId === preset.id}
             onClick={() => choosePreset(preset)}
@@ -112,25 +115,14 @@ export default function GrammarMixSetup({ categories, onLaunch, onBack, isMultip
       </div>
     </div>
 
-    <details className="border-t border-[#e3e4da] pt-4" open={showCategories}
-      onToggle={e => setShowCategories(e.currentTarget.open)}>
-      <summary className="cursor-pointer flex justify-between items-center gap-2 list-none text-sm font-bold text-[#415d49]">
-        <span className="inline-flex items-center gap-2"><SlidersHorizontal size={17}/> 対象分野を調整</span>
-        <span className="inline-flex items-center gap-2 text-xs text-stone-500">{normalized.categoryIds.length} / {available.length} 分野 <ChevronDown size={16}/></span>
-      </summary>
-      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[260px] overflow-y-auto pr-1">
-        {available.map(course => (
-          <label key={course.categoryId} className="flex items-center gap-3 rounded-lg px-3 py-2 bg-[#fffef8] border border-[#e7e7dd] cursor-pointer hover:bg-[#edf4eb]">
-            <input type="checkbox" className="accent-[#547b65] w-4 h-4"
-              checked={selected.has(course.categoryId)} onChange={() => toggleCategory(course.categoryId)}/>
-            <span className="text-xs sm:text-sm text-[#344537] flex-1 min-w-0 truncate">
-              {course.title.replace(/^Sub-\d+:\s*/, '')}
-            </span>
-          </label>
-        ))}
-      </div>
-      <p className="text-xs text-stone-500 mt-2">各分野からできるだけ均等に選び、同じ問題は繰り返し出題しません。</p>
-    </details>
+    <button type="button" className="tl-mix-adjust" onClick={()=>setShowCategories(true)}><SlidersHorizontal size={18}/> 対象分野を調整 <span>{normalized.categoryIds.length} / {available.length}分野</span><ChevronDown size={17}/></button>
+    <dialog ref={categoryDialog} className="tl-category-dialog" onCancel={()=>setShowCategories(false)} onClose={()=>setShowCategories(false)}>
+      {showCategories&&<div className="tl-category-inner">
+        <header><h2>対象分野を選択</h2><button className="tg-primary rounded-xl px-5 py-2" type="button" onClick={()=>setShowCategories(false)}>確定</button></header>
+        <p className="text-sm text-stone-600">{selected.size} / {available.length}分野を選択中</p>
+        <PagedLessonGrid items={available} label="対象分野" resetKey="mix" renderItem={(course,i)=><button key={course.categoryId} type="button" aria-pressed={selected.has(course.categoryId)} onClick={()=>toggleCategory(course.categoryId)} className="tl-card tl-toggle-card"><span className="tl-number">{String(i+1).padStart(2,'0')}</span><strong>{course.title.replace(/^Sub-\d+:\s*/, '')}</strong>{selected.has(course.categoryId)&&<Check size={20} className="tl-card-arrow"/>}</button>}/>
+      </div>}
+    </dialog>
 
     <div className="border-t border-[#e3e4da] pt-4">
       <div className="flex flex-wrap justify-between items-center gap-2 mb-3 text-sm">
@@ -141,7 +133,7 @@ export default function GrammarMixSetup({ categories, onLaunch, onBack, isMultip
         <p className="rounded-xl p-3 text-sm text-[#876343] bg-[#f7f0e2]">Grammar Mixは個人学習モードで利用できます。対戦は単元別から始めてください。</p>
       ) : (
         <button type="button" disabled={!actualCount || !loaded} onClick={start}
-          className="tg-primary rounded-xl w-full py-4 font-bold text-base md:text-lg flex items-center justify-center gap-3">
+          className="tg-primary rounded-xl w-full py-3 font-bold text-base md:text-lg flex items-center justify-center gap-3">
           <PencilLine size={21}/> ランダムトレース開始 <Shuffle size={19}/>
         </button>
       )}

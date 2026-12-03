@@ -38,8 +38,8 @@ export default function ResultScreen({
     incorrect: stat.incorrect || 0,
     rate: Math.round(100 * (stat.firstCorrect || 0) / stat.attempted),
   })).sort((a,b) => a.rate - b.rate || b.incorrect - a.incorrect || a.title.localeCompare(b.title,'ja')).slice(0,6) : [];
-  return <main className="tg-workspace tg-fluid-screen overflow-y-auto px-4 py-8 md:py-12">
-    <div className="max-w-[740px] mx-auto space-y-5">
+  return <main className="tg-workspace tg-fluid-screen tl-secondary-screen tl-result">
+    <div className="tl-secondary-wrap">
       <div className="tg-paper tg-margin tg-holes rounded-[22px] p-5 pl-12 md:p-10 md:pl-16">
         <span className="tg-tag">TRACEGRAM · YOUR NOTE</span>
         <h1 className="tg-serif text-3xl md:text-4xl font-bold text-[#2d4535] mt-2">

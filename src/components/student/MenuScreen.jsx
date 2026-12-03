@@ -1,5 +1,7 @@
 "use client";
 import React, { useMemo, useEffect, useState } from 'react';
+import PagedLessonGrid from './PagedLessonGrid';
+import './lesson-menu.css';
 import {
   ArrowLeft, ArrowRight, BookOpen, PencilLine, Search, ChevronRight, Play,
   RotateCcw, Users, NotebookPen, ListFilter, CircleHelp, Settings2, Shuffle
@@ -153,7 +155,7 @@ export default function MenuScreen({
       description:'以前に間違えた英文をもう一度なぞります。',problems:missed
     });
   }
-  const wrap='tg-workspace tg-fluid-screen overflow-y-auto px-4 pb-12 pt-4 md:px-7 md:pb-16';
+  const wrap='tg-workspace tg-fluid-screen tl-menu';
 
   // One compact start action: difficulty first, optional play mode in disclosure.
   if(gameState==='level_select' && activeCategory) {
@@ -166,13 +168,13 @@ export default function MenuScreen({
     }));
     const chosen=options.find(o=>o.value===level && o.amount>0)||options.find(o=>o.amount>0);
     return <main className={wrap}>
-      <div className="max-w-[780px] mx-auto">
+      <div className="tl-level-wrap">
         <Back onClick={()=>{backToMain();setMenuViewMode(isReview?'review':'grammar');}}>教材一覧</Back>
-        <section className="tg-paper tg-margin tg-holes rounded-[22px] mt-2 p-5 pl-12 sm:p-9 sm:pl-16">
+        <section className="tg-paper tl-level-panel">
           <div className="tg-tag mb-2">LESSON · {groupsLabel.get(activeCategory.groupId)||'MY NOTE'}</div>
           <h1 className="tg-serif font-bold text-2xl md:text-3xl leading-snug text-[#2b3c30]">{activeCategory.title}</h1>
           <p className="mt-2 text-sm text-stone-600 leading-relaxed">{activeCategory.description}</p>
-          <div className="h-px bg-[#d9dfd3] my-6"/>
+          <div className="h-px bg-[#d9dfd3] my-3"/>
 
           <h2 className="font-semibold text-[#31463b] text-sm mb-3">1. 難易度</h2>
           <div className="grid grid-cols-3 gap-2">
@@ -186,14 +188,11 @@ export default function MenuScreen({
             ))}
           </div>
 
-          <div className="flex items-center gap-3 mt-6 flex-wrap">
+          <div className="flex items-center gap-3 mt-3 flex-wrap">
             <label htmlFor="question-count" className="font-semibold text-[#31463b] text-sm">2. 出題数</label>
-            <select id="question-count" value={count} onChange={e=>setCount(e.target.value==='all'?'all':Number(e.target.value))}
-              className="tg-outline rounded-xl px-4 py-2 font-semibold text-sm">
-              <option value={5}>5 問</option><option value={10}>10 問</option><option value={20}>20 問</option><option value={50}>50 問</option><option value="all">すべて</option>
-            </select>
+            <div id="question-count" className="tl-counts" role="group" aria-label="出題数">{[5,10,20,50,'all'].map(q=><button key={q} type="button" aria-pressed={count===q} onClick={()=>setCount(q)} className="tg-pill">{q==='all'?'すべて':q+'問'}</button>)}</div>
           </div>
-          <details className="border-t border-[#e1e2d6] mt-6 pt-4 group">
+          <details className="border-t border-[#e1e2d6] mt-3 pt-3 group">
             <summary className="cursor-pointer flex items-center gap-2 text-sm text-stone-600 hover:text-[#3e6558] font-semibold select-none">
               <Settings2 size={16}/> プレイ方法を変更する
               <span className="font-normal text-xs text-stone-400">（現在：{gameModes.find(m=>m.id===gameMode)?.title}）</span>
@@ -212,7 +211,7 @@ export default function MenuScreen({
           </details>
           <button type="button" disabled={!chosen?.amount}
             onClick={()=>launch(chosen.value,count)}
-            className="tg-primary mt-7 w-full py-4 rounded-2xl flex items-center justify-center gap-3 text-lg font-bold">
+            className="tg-primary mt-4 w-full py-3 rounded-2xl flex items-center justify-center gap-3 text-lg font-bold">
             <PencilLine size={23}/> {isMultiplayer && isHost?'この教材で対戦する':'この英文をなぞる'} <ArrowRight size={20}/>
           </button>
         </section>
@@ -224,8 +223,8 @@ export default function MenuScreen({
     isMultiplayer={isMultiplayer} isHost={isHost} roomId={roomId} />;
 
   return <main className={wrap}>
-    <div className="max-w-[980px] mx-auto space-y-5">
-      <header className="flex items-center justify-between gap-3">
+    <div className="tl-menu-shell">
+      <header className="tl-menu-header">
         <button type="button" onClick={()=>navigate('home')}
           title="ホームへ戻る" aria-label="Tracegram ホームへ戻る"
           className="inline-flex gap-2.5 items-center rounded-xl hover:opacity-75 transition-opacity shrink-0">
@@ -236,25 +235,24 @@ export default function MenuScreen({
           <button type="button" onClick={()=>navigate('home')} className={page==='home'?'font-bold text-[#315747]':'text-stone-500 hover:text-[#315747]'}>ホーム</button>
           <button type="button" onClick={()=>navigate('grammar')} className={page==='grammar'?'font-bold text-[#315747]':'text-stone-500 hover:text-[#315747]'}>文法</button>
           <button type="button" onClick={()=>navigate('reading')} className={page==='reading'?'font-bold text-[#315747]':'text-stone-500 hover:text-[#315747]'}>長文</button>
+          <button type="button" onClick={()=>navigate('logic')} className={page==='logic'?'font-bold text-[#315747]':'text-stone-500 hover:text-[#315747]'}>ロジック</button>
+          {!isMultiplayer && <button type="button" onClick={()=>window.location.assign('/logic-trace.html')} className="text-stone-500 hover:text-[#315747]">論理の誤り</button>}
         </div>
         <button type="button" data-share-qr className="site-qr-trigger" aria-label="QRコードでこのページを共有" title="QRコードで共有">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M6 6h1M17 6h1M6 17h1M14 14h3v3h-3v-3M21 14v3M17 21h4M14 21v-2M21 19v-1"/></svg>
         </button>
       </header>
 
-      {page==='grammar' && <section className="tg-paper rounded-[22px] p-4 sm:p-6 space-y-5">
+      {page==='grammar' && <section className="tg-paper tl-panel">
         <div className="flex justify-between items-start gap-3">
           <NotebookHeading label="GRAMMAR NOTE" title="文法をなぞる" description="学びたい項目を選んでください。"/>
           <Back onClick={()=>navigate('home')}>ホーム</Back>
         </div>
-        <div className="flex gap-2 items-center border-b border-[#e4e7d9] pb-3" role="tablist" aria-label="文法の出題形式">
+        <div className="tl-tools" aria-label="文法の出題形式">
           <button type="button" role="tab" aria-selected="true" className="tg-pill is-active">単元別</button>
           {!isMultiplayer && <button type="button" role="tab" aria-selected="false" onClick={()=>navigate('mix')} className="tg-pill inline-flex gap-1.5 items-center"><Shuffle size={16}/> Grammar Mix</button>}
-        </div>
-        <div className="flex flex-wrap gap-2">
           <button type="button" onClick={()=>navigate('review')} className="tg-pill inline-flex items-center gap-2"><RotateCcw size={16}/> まちがいノート ({missed.length})</button>
           <button type="button" onClick={()=>isMultiplayer && isHost?navigate('grammar'):setAppScreen('title')} className="tg-pill inline-flex items-center gap-2"><Users size={16}/> みんなで対戦</button>
-        </div>
         {recent && !isMultiplayer && <button type="button"
           onClick={()=>{
             setGameMode(['flow','normal','bug_slash'].includes(last.mode)?last.mode:'flow');
@@ -264,7 +262,7 @@ export default function MenuScreen({
               if (next) launchMix(next);
             } else launch(last.level,last.count||10,recent);
           }}
-          className="tg-paper tg-course rounded-2xl w-full px-5 py-4 flex justify-between items-center gap-3 text-left">
+          className="tl-resume tg-course">
           <span className="flex min-w-0 items-center gap-3">
             <span className="rounded-full bg-[#e5eee6] p-2.5 text-[#3f6856] shrink-0"><Play size={17} fill="currentColor"/></span>
             <span className="min-w-0">
@@ -273,34 +271,28 @@ export default function MenuScreen({
             </span>
           </span><ChevronRight className="text-[#648371] shrink-0" size={19}/>
         </button>}
-
-
+        </div>
+        <div className="tl-filters">
         <SearchBox value={query} onChange={setQuery} placeholder="教材を検索（例：受動態・関係詞）"/>
-        <div className="flex gap-2 overflow-x-auto pb-1" aria-label="文法分類">
+        <div className="tl-filters-groups" aria-label="文法分類">
           <button className="tg-pill whitespace-nowrap" type="button" aria-pressed={group==='ALL'} onClick={()=>setGroup('ALL')}>すべて</button>
           {topics.map(g=><button key={g.id} type="button" aria-pressed={group===g.id} onClick={()=>setGroup(g.id)}
             className="tg-pill whitespace-nowrap">{g.title}</button>)}
         </div>
-        <div className="divide-y divide-[#e6e6dc]">
-          {filtered.map((course,i)=>(
-            <button type="button" key={course.categoryId} onClick={()=>choose(course)}
-              className="tg-course w-full py-3.5 sm:py-4 px-2 rounded-lg text-left flex gap-3 items-center">
-              <span className="text-[11px] text-stone-400 font-mono w-7 shrink-0">{String(i+1).padStart(2,'0')}</span>
-              <span className="flex-1 min-w-0">
-                <span className="block font-semibold text-[#273d31] text-sm md:text-base">{course.title.replace(/^Sub-\d+:\s*/, '')}</span>
-                <span className="text-xs text-stone-500 line-clamp-1 mt-0.5">{course.description}</span>
-              </span>
-              <span className="text-xs text-stone-400 whitespace-nowrap">{course.problems.length}問</span>
-              <ChevronRight size={18} className="text-stone-400 shrink-0"/>
-            </button>
-          ))}
-          {!filtered.length && <div className="text-stone-500 text-sm text-center py-12">該当する教材はありません。</div>}
         </div>
+        <PagedLessonGrid items={filtered} resetKey={group+'|'+query} label="文法教材" renderItem={(course,i)=>(
+          <button type="button" key={course.categoryId} className="tl-card" onClick={()=>choose(course)}>
+            <span className="tl-card-top"><span className="tl-number">{String(i+1).padStart(2,'0')}</span><span className="tl-count">{course.problems.length}問</span></span>
+            <strong>{course.title.replace(/^Sub-\d+:\s*/, '')}</strong>
+            <span className="tl-card-description">{course.description}</span>
+            <ChevronRight className="tl-card-arrow" size={17}/>
+          </button>
+        )}/>
       </section>}
 
       {page==='mix' && <GrammarMixSetup categories={categories} onLaunch={launchMix}
         onBack={()=>navigate('grammar')} isMultiplayer={isMultiplayer} />}
-      {(page==='reading'||page==='logic') && <section className="tg-paper rounded-[22px] p-4 sm:p-6 space-y-5">
+      {(page==='reading'||page==='logic') && <section className="tg-paper tl-panel">
         <div className="flex items-start justify-between gap-3">
           <NotebookHeading label={page==='logic'?'LOGIC NOTE':'READING NOTE'} title={page==='logic'?'ロジックをなぞる':'長文をなぞる'}
             description={selectedArticle?'レベルを選んで始めよう。':page==='logic'?'段落の要点と論理のつながりをなぞり、要約へつなげよう。':'読んでみたい英文を選んでください。'}/>
@@ -308,22 +300,14 @@ export default function MenuScreen({
         </div>
         {!selectedArticle ? <>
           <SearchBox value={query} onChange={setQuery} placeholder="記事名やテーマで検索"/>
-          <div className="grid gap-3">
-            {readings.map((a,i)=>(
-              <button type="button" key={a.id} onClick={()=>setSelectedArticle(a)}
-                className="tg-course rounded-xl border border-[#e6e5d9] p-4 md:p-5 text-left flex items-center gap-4">
-                <span className="tg-serif text-3xl text-[#8da798] font-semibold">0{i+1}</span>
-                <span className="flex-1 min-w-0">
-                  <span className="block font-bold text-[#2c4033] text-lg">{a.title}</span>
-                  <span className="block text-stone-500 text-xs md:text-sm mt-1 truncate">{a.englishTitle}</span>
-                  <span className="block text-stone-400 text-xs mt-1">{a.topics.join(' · ')}</span>
-                </span>
-                <ChevronRight size={19} className="text-stone-400 shrink-0"/>
-              </button>
-            ))}
-            {!readings.length && <p className="text-stone-500 text-sm text-center py-10">該当する記事はありません。</p>}
-          </div>
-        </> : <div className="tg-note rounded-xl border border-[#e4e4d9] p-5 space-y-4">
+          <PagedLessonGrid items={readings} resetKey={page+'|'+query} label="長文教材" renderItem={(a,i)=>(
+            <button type="button" key={a.id} className="tl-card" onClick={()=>setSelectedArticle(a)}>
+              <span className="tl-card-top"><span className="tl-number">{String(i+1).padStart(2,'0')}</span><span className="tl-count">{a.levels.length}レベル</span></span>
+              <strong>{a.title}</strong><span className="tl-card-description">{a.englishTitle}</span>
+              <span className="tl-card-description">{a.topics.join(' · ')}</span><ChevronRight className="tl-card-arrow" size={17}/>
+            </button>
+          )}/>
+        </> : <div className="tg-note tl-reading-levels">
           <div>
             <h3 className="tg-serif font-bold text-2xl text-[#293d30]">{selectedArticle.title}</h3>
             <p className="text-sm mt-1 text-stone-500">{selectedArticle.englishTitle}</p>
@@ -331,7 +315,7 @@ export default function MenuScreen({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {selectedArticle.levels.map(l=>(
               <button key={l.num} type="button" onClick={()=>{setActiveSummary(l.data);setAppScreen('summary');}}
-                className="tg-outline rounded-xl p-4 text-left">
+                className="tl-card tl-level-card">
                 <span className="block tg-tag">LEVEL {l.num}</span>
                 <span className="block font-bold mt-2 text-[#2e4435]">{l.name}</span>
                 <span className="text-[11px] text-stone-500 mt-1 block">{l.data.paragraphs?.length||0} 段落</span>
@@ -341,7 +325,7 @@ export default function MenuScreen({
         </div>}
       </section>}
 
-      {page==='review' && <section className="tg-paper tg-margin rounded-[22px] p-6 pl-12 md:p-9 md:pl-16 space-y-5">
+      {page==='review' && <section className="tg-paper tl-panel tl-review">
         <div className="flex justify-between items-start gap-3">
           <NotebookHeading label="REVIEW NOTE" title="まちがいノート"/>
           <Back onClick={()=>navigate('home')}>ホーム</Back>

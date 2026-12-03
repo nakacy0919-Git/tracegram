@@ -96,3 +96,17 @@ assert.match(oral, /onSkip/, 'the skip route still allows retrying the original 
 
 
 console.log('iPad layout checks passed: one viewport shell, rotation-aware panes, safe inner scrolling and compact landscape game.');
+
+const notebookCss=read('src/components/student/notebook-home.css');
+const lessonCss=read('src/components/student/lesson-menu.css');
+const paged=read('src/components/student/PagedLessonGrid.jsx');
+assert.match(notebookCss,/aspect-ratio:1672\/941/,'home canvas keeps source ratio');
+assert.match(notebookCss,/\.tn-original-background\{object-fit:contain/,'no wide-screen image distortion');
+assert.match(notebookCss,/\.tn-hero\{top:13%;bottom:35%/,'hero is bounded above the tiles');
+assert.match(menu,/PagedLessonGrid items=\{filtered\}/,'grammar uses paged tiles');
+assert.match(menu,/PagedLessonGrid items=\{readings\}/,'reading and logic use paged tiles');
+assert.match(paged,/ResizeObserver/,'page capacity follows actual available height');
+assert.match(paged,/items\.slice\(start,start\+dimensions\.size\)/,'all courses reachable by paging');
+assert.match(lessonCss,/\.tl-menu\{height:100dvh;min-height:0/,'selection uses one viewport');
+assert.match(lessonCss,/\.tl-grid\{[^}]*grid-template-columns:repeat/,'multi-column grid');
+console.log('Notebook home aspect ratio and viewport-paged learning menus checks passed.');
