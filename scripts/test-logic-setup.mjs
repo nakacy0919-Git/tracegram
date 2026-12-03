@@ -29,3 +29,16 @@ assert.match(script,/\$\('lock-selection'\)\.disabled=!full/);
 assert.match(script,/aria-current','step'/);
 assert.match(style,/\.lq-actionbar \.actions \.primary,\.lq-actionbar \.actions #next\{flex:0 0 auto/);
 console.log('Logic Quest v0.8: all 24 translations aligned, guided steps, compact actions and no visible score clutter passed.');
+
+const art=readFileSync(new URL('../public/logic-quest/illustrations-v1.webp',import.meta.url));
+assert.equal(art.toString('ascii',0,4),'RIFF');assert.equal(art.toString('ascii',8,12),'WEBP');
+assert.equal(createHash('sha256').update(art).digest('hex'),'b6b6d582974fe37dd7e408edfda3d58ffe057706df8e3877fc8c47de190b56f4');
+const artCode=script.slice(script.indexOf('const LEVEL_ART='),script.indexOf('const genres='));
+const artMaps=vm.runInNewContext(artCode+';({LEVEL_ART,GENRE_ART})');
+for(const level of ['基礎','標準','発展'])assert(style.includes('.art-'+artMaps.LEVEL_ART[level]+'{'));
+for(const genre of ['すべて',...new Set(rows.map(q=>q.genre))])assert(style.includes('.art-'+artMaps.GENRE_ART[genre]+'{'));
+assert.match(html,/img-src 'self'/);assert.match(html,/id="all-genre"/);assert.match(html,/class="lq-launch-row"/);
+assert.match(script,/genre==='すべて'\?all:g/);assert.match(script,/matching\(data,level,'すべて'\)\.length/);
+assert.match(style,/background-image:url\('\/logic-quest\/illustrations-v1.webp'\)/);
+assert.match(style,/\.lq-genres\{grid-template-rows:repeat\(2,minmax\(0,1fr\)\)\}/);
+console.log('Logic Quest v0.9: approved illustrations checksum, 3 level and 7 genre asset mappings, live counts, responsive grid, CSP passed.');
