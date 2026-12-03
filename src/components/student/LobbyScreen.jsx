@@ -1,10 +1,12 @@
 "use client";
 import React from 'react';
-import { ArrowLeft, Users, UserPlus, Play } from 'lucide-react';
+import { ArrowLeft, Users, UserPlus, Play, Copy, Wifi, Swords } from 'lucide-react';
 
-export default function LobbyScreen({roomId,playersData,myPeerId,isHost,onExit,onStartBattle}) {
+export default function LobbyScreen({roomId,playersData,myPeerId,isHost,onExit,onStartBattle,onChooseLesson,preparing,errorMessage,battleSetup}) {
   const players=Object.values(playersData||{}).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  const ready=players.length>=2;
+  const ready=players.length>=2&&!!battleSetup&&!preparing;
+  const [copied,setCopied]=React.useState(false);
+  async function copyInvite(){try{await navigator.clipboard.writeText(window.location.origin+'/?room='+roomId);setCopied(true)}catch{setCopied(false)}}
   return <main className="tg-workspace tg-fluid-screen tl-secondary-screen tl-lobby">
     <div className="tl-secondary-wrap">
       <button type="button" onClick={onExit}
@@ -17,7 +19,7 @@ export default function LobbyScreen({roomId,playersData,myPeerId,isHost,onExit,o
         <div className="bg-[#edf2e7] border border-[#d2dfd0] rounded-xl p-4 my-6 text-center">
           <p className="tg-tag mb-1">ROOM CODE</p>
           <p className="font-mono font-bold tracking-[.15em] text-3xl md:text-5xl text-[#315a41] tabular-nums">{roomId||'------'}</p>
-          <p className="text-xs text-stone-500 mt-2">この番号を参加者に伝えてください</p>
+          <p className="text-xs text-stone-500 mt-2">別のiPad・PCでTracegramを開き、この番号で参加</p><button type="button" onClick={copyInvite} className="tg-pill inline-flex gap-2 items-center mt-2"><Copy size={16}/>{copied?'招待リンクをコピー済み':'招待リンクをコピー'}</button>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {Array.from({length:4},(_,i)=>{
@@ -28,10 +30,14 @@ export default function LobbyScreen({roomId,playersData,myPeerId,isHost,onExit,o
             </div>;
           })}
         </div>
+        <p className="mt-3 text-sm text-[#376b62] flex gap-2 items-center"><Wifi size={17}/> 接続中：{players.length}/4人 {preparing?'・全端末の教材確認中':''}</p>
+        {battleSetup&&isHost&&<p className="mt-2 text-sm font-bold text-[#395a73]"><Swords size={16} className="inline"/> {battleSetup.subCategory.title} · {battleSetup.questionCount==='all'?'全問':battleSetup.questionCount+'問'}</p>}
+        {errorMessage&&<p role="alert" className="mt-2 text-sm text-[#9e4d38]">{errorMessage}</p>}
+        {isHost&&<button type="button" disabled={preparing} onClick={onChooseLesson} className="tg-outline rounded-xl px-4 py-2 mt-3">対戦教材を選び直す</button>}
         {isHost?(
           <button type="button" disabled={!ready} onClick={onStartBattle}
             className="tg-primary rounded-xl w-full mt-7 py-4 px-6 font-semibold flex items-center justify-center gap-2">
-            <Play size={19} fill="currentColor"/>{ready?'このメンバーで始める':'参加者を待っています'}
+            <Play size={19} fill="currentColor"/>{preparing?'全端末の準備を確認中…':ready?'同じ問題で対戦開始':'参加者・教材の準備待ち'}
           </button>
         ):<p className="text-center text-stone-500 text-sm font-semibold pt-7">ホストが開始するまでお待ちください。</p>}
       </section>

@@ -10,14 +10,14 @@ export default function ResultScreen({
   const saved = useRef(false);
   const players = Object.values(playersData || {}).sort((a,b)=>(b.score||0)-(a.score||0));
   useEffect(()=>{
-    if (isMultiplayer || saved.current || !activeCategory) return;
+    if (saved.current || !activeCategory || new URLSearchParams(window.location.search).has('home-preview')) return;
     try {
       const existing = JSON.parse(localStorage.getItem('tracegram_learning_logs') || '[]');
       const list = Array.isArray(existing) ? existing : [];
       const log = {
         id:Date.now(),date:new Date().toISOString(),
         categoryTitle:activeCategory.title,categoryId:activeCategory.categoryId,
-        level:selectedLevel,score,correctCount:correctCount||0,
+        level:selectedLevel,score,correctCount:correctCount||0, multiplayer:!!isMultiplayer,
         firstTryCount:firstTryCount||0,wrongAttempts:wrongAttempts||0,
         totalCount:totalCount||0,
         mixConfig:activeCategory.mixConfig || null,

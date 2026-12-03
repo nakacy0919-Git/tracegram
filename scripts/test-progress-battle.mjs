@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {recordProblem,readProgress,courseProgress,aggregateProgress} from '../src/lib/learningProgress.mjs';
+import {makeBattleConfig,orderedBattleProblems,validScore} from '../src/lib/battleProtocol.mjs';
+const store=new Map(),storage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)};
+recordProblem('a',false,storage);recordProblem('a',true,storage);recordProblem('a',true,storage);recordProblem('b',true,storage);
+const course={categoryId:'unit',problems:[{id:'a',level:1},{id:'b',level:1},{id:'c',level:2}]};
+assert.deepEqual(courseProgress(course,readProgress(storage)),{total:3,solved:2,attempted:2,coverage:67,accuracy:50});
+assert.equal(aggregateProgress([course,course],readProgress(storage)).total,3);
+const config=makeBattleConfig(course,1,2,p=>p.level,()=>0);
+assert.deepEqual(orderedBattleProblems(course,config,p=>p.level).map(p=>p.id),config.problemIds);
+assert.equal(orderedBattleProblems(course,{...config,problemIds:['a','a']},p=>p.level),null);
+assert.equal(orderedBattleProblems(course,{...config,problemIds:['c']},p=>p.level),null);
+assert.equal(validScore({round:'A',score:10,combo:1,completed:1,finished:false},'B'),false);
+console.log('Learning progress and deterministic battle protocol checks passed.');

@@ -2,20 +2,20 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {ChevronLeft,ChevronRight} from 'lucide-react';
 
-export function lessonGridSize(width,height){
+export function lessonGridSize(width,height,minCardHeight=164){
   const columns=width>=1150?4:width>=800?3:width>=480?2:1;
-  const rows=Math.max(1,Math.min(4,Math.floor((height+10)/118)));
+  const rows=Math.max(1,Math.min(4,Math.floor((height+10)/(minCardHeight+10))));
   return {columns,rows,size:columns*rows};
 }
-export default function PagedLessonGrid({items,resetKey,label,renderItem}){
+export default function PagedLessonGrid({items,resetKey,label,renderItem,minCardHeight=164}){
   const box=useRef(null);
   const [dimensions,setDimensions]=useState({columns:3,rows:2,size:6});
   const [index,setIndex]=useState(0);
   useLayoutEffect(()=>{
     const el=box.current;if(!el)return;
-    const measure=()=>{const r=el.getBoundingClientRect();const next=lessonGridSize(r.width,r.height);setDimensions(old=>old.size===next.size&&old.columns===next.columns?old:next)};
+    const measure=()=>{const r=el.getBoundingClientRect();const next=lessonGridSize(r.width,r.height,minCardHeight);setDimensions(old=>old.size===next.size&&old.columns===next.columns?old:next)};
     measure();const ro=new ResizeObserver(measure);ro.observe(el);return()=>ro.disconnect();
-  },[]);
+  },[minCardHeight]);
   useEffect(()=>setIndex(0),[resetKey]);
   const pages=Math.max(1,Math.ceil(items.length/dimensions.size));
   const current=Math.min(index,pages-1);

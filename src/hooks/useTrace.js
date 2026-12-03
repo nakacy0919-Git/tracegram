@@ -2,6 +2,8 @@ import { playTraceSound } from '../lib/traceAudio';
 import { updateTokenSelection, sameSelectedIndices } from '../lib/traceSelection';
 import { useState, useEffect, useRef } from 'react';
 import { getProblemLevel } from '../data/mockData';
+import { recordProblem } from '../lib/learningProgress.mjs';
+import { orderedBattleProblems } from '../lib/battleProtocol.mjs';
 
 const SESSION_KEY = 'tracegram_active_session';
 
@@ -36,6 +38,7 @@ export function useTrace(categories) {
   const dragModeRef = useRef('select');
   const advanceTimerRef = useRef(null);
   const feedbackRef = useRef('idle');
+  const battleSessionRef=useRef(false);
 
   const updateSelection = (change) => {
     const next = change(selectedIndicesRef.current);
@@ -69,7 +72,7 @@ export function useTrace(categories) {
   };
 
 
-  const startGame = (level, questionCount = 10, categoryOverride = null) => {
+  const startGame = (level, questionCount = 10, categoryOverride = null, battleConfig = null) => {
     const course = categoryOverride || activeCategory;
     if (!course?.problems || !Array.isArray(course.problems)) return false;
     let extracted = level === 'all' ? [...course.problems] :
@@ -83,7 +86,9 @@ export function useTrace(categories) {
       [problems[i], problems[j]] = [problems[j], problems[i]];
     }
     const limit = Number.parseInt(questionCount, 10);
-    const finalProblems = Number.isInteger(limit) && limit > 0 ? problems.slice(0, limit) : problems;
+    const finalProblems = battleConfig ? orderedBattleProblems(course,battleConfig,getProblemLevel) : Number.isInteger(limit) && limit > 0 ? problems.slice(0, limit) : problems;
+    if(!finalProblems?.length)return false;
+    battleSessionRef.current=!!battleConfig;
 
     clearAdvance();
     failedProblemIdsRef.current = new Set();
@@ -110,6 +115,7 @@ export function useTrace(categories) {
 
   const resumeGame = (course, saved) => {
     if (!course?.problems || !saved || saved.categoryId !== course.categoryId || !Array.isArray(saved.problemIds)) return false;
+    battleSessionRef.current=false;
     const byId = new Map(course.problems.map(p => [p.id, p]));
     const problems = saved.problemIds.map(id => byId.get(id)).filter(Boolean);
     if (problems.length !== saved.problemIds.length || !problems.length) return false;
@@ -139,7 +145,7 @@ export function useTrace(categories) {
 
   useEffect(() => {
     if (gameState !== 'game' || !activeCategory?.categoryId || !filteredProblems.length) return;
-    if (new URLSearchParams(window.location.search).has('home-preview')) return;
+    if (battleSessionRef.current || new URLSearchParams(window.location.search).has('home-preview')) return;
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify({
         categoryId: activeCategory.categoryId,
@@ -161,6 +167,7 @@ export function useTrace(categories) {
   }, [gameState, activeCategory, selectedLevel, filteredProblems, currentProblemIdx, score, combo, correctCount, firstTryCount, wrongAttempts, categoryStats]);
 
   const backToMain = () => {
+    clearAdvance(); draggingRef.current=false; feedbackRef.current='idle';
     setActiveMain(null);
     setGameState('main_select');
   };
@@ -192,7 +199,7 @@ export function useTrace(categories) {
     if (currentProblemIdx + 1 < filteredProblems.length) {
       setCurrentProblemIdx(currentProblemIdx + 1);
     } else {
-      try { localStorage.removeItem(SESSION_KEY); } catch {}
+      if(!battleSessionRef.current)try { localStorage.removeItem(SESSION_KEY); } catch {}
       setGameState('result');
     }
   };
@@ -213,6 +220,7 @@ export function useTrace(categories) {
     const targets = activeProblem.targetIndices ||
       (activeProblem.targetIndex !== undefined ? [activeProblem.targetIndex] : []);
     const perfect = sameSelectedIndices(chosen, targets);
+    if(!new URLSearchParams(window.location.search).has('home-preview'))recordProblem(activeProblem.id,perfect);
 
     // Record a category's *first* response, not just the eventual retry result.
     // Mixed sessions use the originating grammar category for each question.

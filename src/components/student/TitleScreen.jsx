@@ -1,6 +1,6 @@
 "use client";
 import React from 'react';
-import { Users, ArrowLeft, LogIn, PencilLine } from 'lucide-react';
+import { Users, ArrowLeft, LogIn, PencilLine, Wifi } from 'lucide-react';
 
 export default function TitleScreen({
   onSinglePlayer, onCreateRoom, joinPin, setJoinPin, onJoinRoom,
@@ -17,7 +17,7 @@ export default function TitleScreen({
         <section className="tg-paper tg-margin tg-holes rounded-[22px] py-7 px-6 pl-12 md:px-10 md:pl-16">
           <span className="tg-tag">GROUP TRACE</span>
           <h1 className="tg-serif font-bold text-[#304235] text-2xl md:text-4xl mt-2">友達といっしょに、なぞる。</h1>
-          <p className="text-sm text-stone-600 mt-3 mb-7">同じ英文をなぞって競争。2〜4人で遊べます。</p>
+          <p className="text-sm text-stone-600 mt-3 mb-7">同じ英文・同じ問題順で競争。2〜4人で遊べます。</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <section className="rounded-xl border border-[#dce0d4] bg-[#fffef8] p-5 space-y-3">
               <div className="w-11 h-11 flex items-center justify-center rounded-full bg-[#e2ebe1] text-[#456951]"><PencilLine size={22}/></div>
@@ -43,6 +43,8 @@ export default function TitleScreen({
               </button>
             </section>
           </div>
+          <p className="mt-3 text-sm text-[#406b63] flex gap-2 items-center"><Wifi size={18}/> 同じWi-FiのiPad・PCでも、インターネットに接続した状態でルーム番号から参加できます。</p>
+          {connecting&&<p role="status" className="mt-2 text-sm font-semibold text-[#376b62]">接続確認中…</p>}
           {errorMessage && <p role="alert" className="bg-[#f7e6df] border border-[#e7c3b6] text-[#854a3d] p-3 rounded-xl mt-4 text-sm">{errorMessage}</p>}
         </section>
       </div>

@@ -4,6 +4,8 @@ import { useTrace } from '../hooks/useTrace';
 import { READING_ARTICLES } from '../data/readingCatalog';
 import { playCorrectChime } from '../lib/traceAudio';
 import { useMultiplayer } from '../hooks/useMultiplayer';
+import {getProblemLevel} from '../data/mockData';
+import {makeBattleConfig,orderedBattleProblems} from '../lib/battleProtocol.mjs';
 
 import TitleScreen from './student/TitleScreen';
 import LobbyScreen from './student/LobbyScreen';
@@ -25,14 +27,15 @@ export default function StudentMode({ categories, onTeacherOpen }) {
 
   const {
     isMultiplayer, isHost, roomId, connectionStatus, errorMessage,
-    playersData, myPeerId, battleConfig,
+    playersData, myPeerId, battleConfig, preparing,
     createRoom, joinRoom, syncMyScore, startBattle, exitMultiplayer
-  } = useMultiplayer();
+  } = useMultiplayer(config=>!!orderedBattleProblems(categories.find(c=>c.categoryId===config.categoryId),config,getProblemLevel));
 
   const [appScreen, setAppScreen] = useState('main'); 
   const [joinPin, setJoinPin] = useState('');
   const [battleSetup, setBattleSetup] = useState(null);
-  const [pendingBattle, setPendingBattle] = useState(null);
+  const activeRoundRef=useRef(null);
+  const [joinLinkChecked,setJoinLinkChecked]=useState(false);
 
   const [gameMode, setGameMode] = useState('flow');
 
@@ -69,35 +72,37 @@ export default function StudentMode({ categories, onTeacherOpen }) {
     if (feedbackState === 'correct') playCorrectChime();
   }, [feedbackState]);
 
-  useEffect(() => {
-    if (isMultiplayer) syncMyScore(score, combo);
-  }, [score, combo, isMultiplayer, syncMyScore]);
-
-  useEffect(() => {
-    if (battleConfig && processedBattleRef.current !== battleConfig) {
-      processedBattleRef.current = battleConfig; 
-      selectMainCategory(battleConfig.mainId);
-      selectSubCategory(battleConfig.subCategory);
-      setPendingBattle(battleConfig.level);
+  useEffect(()=>{
+    if(joinLinkChecked)return;setJoinLinkChecked(true);
+    const pin=new URLSearchParams(window.location.search).get('room');
+    if(/^\d{6}$/.test(pin||'')){setJoinPin(pin);setAppScreen('title')}
+  },[joinLinkChecked]);
+  useEffect(()=>{
+    if(battleConfig&&processedBattleRef.current!==battleConfig.round){
+      const course=categories.find(c=>c.categoryId===battleConfig.categoryId);
+      if(!course)return;
+      processedBattleRef.current=battleConfig.round;
+      activeRoundRef.current=battleConfig.round;
+      setGameMode('flow');
+      if(startGame(battleConfig.level,battleConfig.problemIds.length,course,battleConfig))setAppScreen('game');
     }
-  }, [battleConfig, selectMainCategory, selectSubCategory]);
-
-  useEffect(() => {
-    if (pendingBattle !== null && activeCategory?.categoryId === battleConfig?.subCategory?.categoryId) {
-      startGame(pendingBattle);
-      setPendingBattle(null);
-      setAppScreen('game');
+  },[battleConfig,categories,startGame]);
+  useEffect(()=>{
+    if(isMultiplayer&&activeRoundRef.current===battleConfig?.round&&['game','result'].includes(gameState)){
+      syncMyScore(score,combo,correctCount,gameState==='result');
     }
-  }, [activeCategory, pendingBattle, battleConfig, startGame]);
-
+  },[score,combo,correctCount,gameState,isMultiplayer,battleConfig,syncMyScore]);
+  useEffect(()=>{
+    if(connectionStatus==='error'&&appScreen!=='title'){activeRoundRef.current=null;backToMain();setAppScreen('title')}
+  },[connectionStatus,appScreen,backToMain]);
   useEffect(() => {
     if (appScreen === 'title' && connectionStatus === 'connected') {
-      setAppScreen(isHost ? 'main' : 'lobby');
+      if(isHost){setMenuViewMode('grammar');backToMain();setAppScreen('main')}else setAppScreen('lobby');
     }
   }, [appScreen, connectionStatus, isHost]);
 
   const handleExitToTitle = () => {
-    exitMultiplayer();
+    exitMultiplayer();activeRoundRef.current=null;processedBattleRef.current=null;setBattleSetup(null);backToMain();
     setAppScreen('main');
     setMenuViewMode('home');
     setGameState('main_select');
@@ -106,7 +111,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
   if (appScreen === 'title') {
     return (
       <TitleScreen 
-         onSinglePlayer={() => setAppScreen('main')}
+         onSinglePlayer={handleExitToTitle}
         onCreateRoom={() => createRoom()}
         joinPin={joinPin}
         setJoinPin={setJoinPin}
@@ -125,12 +130,14 @@ export default function StudentMode({ categories, onTeacherOpen }) {
         myPeerId={myPeerId}
         isHost={isHost}
         onExit={handleExitToTitle}
-        onStartBattle={() => {
-          if (Object.values(playersData).length >= 2) {
-            startBattle(battleSetup);
-            startGame(battleSetup.level, battleSetup.questionCount || 10, battleSetup.subCategory);
-            setAppScreen('game');
-          }
+        preparing={preparing}
+        errorMessage={errorMessage}
+        battleSetup={battleSetup}
+        onChooseLesson={()=>{backToMain();setMenuViewMode('grammar');setAppScreen('main')}}
+        onStartBattle={()=>{
+          if(!battleSetup||Object.values(playersData).length<2)return;
+          const config=makeBattleConfig(battleSetup.subCategory,battleSetup.level,battleSetup.questionCount,getProblemLevel);
+          startBattle(config);
         }}
       />
     );
@@ -200,7 +207,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
         wrongAttempts={wrongAttempts}
         categoryStats={categoryStats}
         totalCount={filteredProblems?.length || 0}
-        onBackToLobby={() => setAppScreen('lobby')}
+        onBackToLobby={() => {backToMain();setAppScreen('lobby')}}
         onBackToLevelSelect={() => {
           if (activeCategory?.categoryId === 'grammar_mix') { backToMain(); setMenuViewMode('mix'); }
           else backToLevelSelect();
@@ -233,7 +240,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
       handlePointerUp={handlePointerUp}
       submitAnswer={submitAnswer}
       onExit={() => {
-        if (isMultiplayer) setAppScreen('lobby');
+        if (isMultiplayer) {syncMyScore(score,combo,correctCount,true);backToMain();setAppScreen('lobby');}
         else if (activeCategory?.categoryId === 'grammar_mix') { backToMain(); setMenuViewMode('mix'); }
         else backToLevelSelect();
       }}

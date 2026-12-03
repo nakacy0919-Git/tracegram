@@ -1,10 +1,11 @@
 "use client";
 import React, { useMemo, useEffect, useState } from 'react';
 import PagedLessonGrid from './PagedLessonGrid';
+import {readProgress,courseProgress,aggregateProgress} from '../../lib/learningProgress.mjs';
 import './lesson-menu.css';
 import {
   ArrowLeft, ArrowRight, BookOpen, PencilLine, Search, ChevronRight, Play,
-  RotateCcw, Users, NotebookPen, ListFilter, CircleHelp, Settings2, Shuffle
+  RotateCcw, Users, NotebookPen, ListFilter, CircleHelp, Settings2, Shuffle, BarChart3, Trophy, Zap, UserRound, Target, Puzzle, Layers, Sparkles, Swords, CheckCircle2, CalendarDays
 } from 'lucide-react';
 import { CATALOG_GROUPS, getProblemLevel } from '../../data/mockData';
 import { READING_ARTICLES } from '../../data/readingCatalog';
@@ -23,6 +24,7 @@ function storage(key, fallback) {
 const norm = (text) => String(text ?? '').normalize('NFKC').toLowerCase().trim();
 const levelNames = { 1:'初級', 2:'中級', 3:'上級' };
 const groupsLabel = new Map(CATALOG_GROUPS.map(group=>[group.id,group.title]));
+const groupVisual={BASIC:{icon:Sparkles,label:'基礎',color:'rose'},SUBJECT:{icon:UserRound,label:'主語 S',color:'violet'},VERB:{icon:Zap,label:'動詞 V',color:'amber'},OBJECT:{icon:Target,label:'目的語 O',color:'blue'},COMPLEMENT:{icon:Puzzle,label:'補語 C',color:'emerald'},MODIFIER:{icon:Layers,label:'修飾語 M',color:'cyan'},CUSTOM:{icon:NotebookPen,label:'自作教材',color:'teal'}};
 const gameModes = [
   { id:'flow', title:'一筆フロー', detail:'指を離すと判定' },
   { id:'normal', title:'通常トレース', detail:'選んでから判定' },
@@ -74,7 +76,7 @@ export default function MenuScreen({
   setAppScreen, selectSubCategory, startGame, resumeGame, backToMain, setBattleSetup,
   menuViewMode, setMenuViewMode, selectedArticle, setSelectedArticle
 }) {
-  const page = ['grammar','reading','logic','review','mix'].includes(menuViewMode) ? menuViewMode : 'home';
+  const page = ['grammar','reading','logic','review','mix','records'].includes(menuViewMode) ? menuViewMode : 'home';
   const [query,setQuery] = useState('');
   const [group,setGroup] = useState('ALL');
   const [level,setLevel] = useState(1);
@@ -82,8 +84,13 @@ export default function MenuScreen({
   const [last,setLast] = useState(null);
   const [session,setSession] = useState(null);
   const [mistakes,setMistakes] = useState({});
+  const [progress,setProgress]=useState({});
+  const [logs,setLogs]=useState([]);
+  const [recordTab,setRecordTab]=useState('courses');
 
   useEffect(()=>{
+    setProgress(readProgress());
+    const history=storage('tracegram_learning_logs',[]);setLogs(Array.isArray(history)?history.slice().reverse():[]);
     setLast(storage(KEY_LAST,null));
     setSession(storage(KEY_SESSION,null));
     const saved=storage(KEY_MISTAKES,{});
@@ -91,6 +98,7 @@ export default function MenuScreen({
   },[gameState]);
 
   const categories = useMemo(()=>availableCategories.filter(c=>Array.isArray(c.problems)&&c.problems.length>0),[availableCategories]);
+  const overall=useMemo(()=>aggregateProgress(categories,progress),[categories,progress]);
   const byId = useMemo(()=>new Map(categories.map(c=>[c.categoryId,c])),[categories]);
   const problemMap = useMemo(()=>{
     const m=new Map();
@@ -105,6 +113,7 @@ export default function MenuScreen({
   const topics=CATALOG_GROUPS.filter(g=>categories.some(c=>(c.groupId||'CUSTOM')===g.id));
 
   const filtered=categories.filter(c=>{
+    if(isMultiplayer&&(c.groupId==='CUSTOM'||c.categoryId==='review'))return false;
     if (group!=='ALL' && (c.groupId||'CUSTOM')!==group) return false;
     if (!norm(query)) return true;
     return norm([c.title,c.description,c.categoryId,...c.problems.flatMap(p=>p.grammarPoints||[])].join(' ')).includes(norm(query));
@@ -126,6 +135,7 @@ export default function MenuScreen({
   function launch(lvl,qty,course=activeCategory) {
     if (!course) return;
     if (isMultiplayer && isHost) {
+      if(course.groupId==='CUSTOM'||course.categoryId==='review')return;
       setBattleSetup({mainId:course.groupId||'CUSTOM',subCategory:course,level:lvl,questionCount:qty});
       setAppScreen('lobby');
       return;
@@ -245,14 +255,16 @@ export default function MenuScreen({
 
       {page==='grammar' && <section className="tg-paper tl-panel">
         <div className="flex justify-between items-start gap-3">
-          <NotebookHeading label="GRAMMAR NOTE" title="文法をなぞる" description="学びたい項目を選んでください。"/>
+          <NotebookHeading label="GRAMMAR NOTE" title={isMultiplayer?'対戦する文法を選ぶ':'文法をなぞる'} description="学びたい項目を選んでください。"/>
+          {!isMultiplayer&&<button type="button" className="tl-overall" onClick={()=>navigate('records')}><Trophy size={23}/><span><small>全体の進捗</small><strong>{overall.solved} / {overall.total}問</strong></span><span className="tl-overall-pct">{overall.coverage}%</span></button>}
           <Back onClick={()=>navigate('home')}>ホーム</Back>
         </div>
         <div className="tl-tools" aria-label="文法の出題形式">
-          <button type="button" role="tab" aria-selected="true" className="tg-pill is-active">単元別</button>
+          <button type="button" className="tg-pill is-active inline-flex items-center gap-2"><BookOpen size={16}/>単元別</button>
           {!isMultiplayer && <button type="button" role="tab" aria-selected="false" onClick={()=>navigate('mix')} className="tg-pill inline-flex gap-1.5 items-center"><Shuffle size={16}/> Grammar Mix</button>}
-          <button type="button" onClick={()=>navigate('review')} className="tg-pill inline-flex items-center gap-2"><RotateCcw size={16}/> まちがいノート ({missed.length})</button>
-          <button type="button" onClick={()=>isMultiplayer && isHost?navigate('grammar'):setAppScreen('title')} className="tg-pill inline-flex items-center gap-2"><Users size={16}/> みんなで対戦</button>
+          {!isMultiplayer&&<button type="button" onClick={()=>navigate('review')} className="tg-pill inline-flex items-center gap-2"><RotateCcw size={16}/> まちがいノート ({missed.length})</button>}
+          <button type="button" onClick={()=>isMultiplayer && isHost?navigate('grammar'):setAppScreen('title')} className="tg-pill tl-battle-button inline-flex items-center gap-2"><Swords size={18}/> {isMultiplayer?'対戦教材を選ぶ':'みんなで対戦'}</button>
+          {!isMultiplayer&&<button type="button" className="tg-pill tl-record-button inline-flex items-center gap-2" onClick={()=>navigate('records')}><BarChart3 size={18}/> 学習記録</button>}
         {recent && !isMultiplayer && <button type="button"
           onClick={()=>{
             setGameMode(['flow','normal','bug_slash'].includes(last.mode)?last.mode:'flow');
@@ -276,19 +288,19 @@ export default function MenuScreen({
         <SearchBox value={query} onChange={setQuery} placeholder="教材を検索（例：受動態・関係詞）"/>
         <div className="tl-filters-groups" aria-label="文法分類">
           <button className="tg-pill whitespace-nowrap" type="button" aria-pressed={group==='ALL'} onClick={()=>setGroup('ALL')}>すべて</button>
-          {topics.map(g=><button key={g.id} type="button" aria-pressed={group===g.id} onClick={()=>setGroup(g.id)}
-            className="tg-pill whitespace-nowrap">{g.title}</button>)}
+          {topics.filter(g=>!isMultiplayer||g.id!=='CUSTOM').map(g=>{const v=groupVisual[g.id];const Icon=v.icon;return <button key={g.id} type="button" aria-pressed={group===g.id} onClick={()=>setGroup(g.id)} className={'tg-pill tl-group-pill tl-tone-'+v.color}><Icon size={15}/>{g.title}</button>})}
         </div>
         </div>
-        <PagedLessonGrid items={filtered} resetKey={group+'|'+query} label="文法教材" renderItem={(course,i)=>(
-          <button type="button" key={course.categoryId} className="tl-card" onClick={()=>choose(course)}>
-            <span className="tl-card-top"><span className="tl-number">{String(i+1).padStart(2,'0')}</span><span className="tl-count">{course.problems.length}問</span></span>
+        <PagedLessonGrid items={filtered} resetKey={group+'|'+query} label="文法教材" renderItem={(course,i)=>{
+          const v=groupVisual[course.groupId]||groupVisual.CUSTOM,Icon=v.icon,p=courseProgress(course,progress);
+          return <button type="button" key={course.categoryId} className={'tl-card tl-rich-card tl-tone-'+v.color} onClick={()=>choose(course)} title={course.description}>
+            <span className="tl-rich-top"><span className="tl-topic-icon"><Icon size={21}/></span><span className="tl-topic-label">{v.label} · {String(i+1).padStart(2,'0')}</span><span className="tl-count">{course.problems.length}問</span></span>
             <strong>{course.title.replace(/^Sub-\d+:\s*/, '')}</strong>
             <span className="tl-card-description">{course.description}</span>
-            <ChevronRight className="tl-card-arrow" size={17}/>
+            <span className="tl-progress-row"><span>{p.solved}/{p.total}問クリア</span><span>{p.coverage===100?<CheckCircle2 size={15}/>:p.coverage+'%'}</span></span>
+            <span className="tl-progress-track" role="progressbar" aria-label="単元の達成率" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.coverage}><span style={{width:p.coverage+'%'}}/></span>
           </button>
-        )}/>
-      </section>}
+        }}/>      </section>}
 
       {page==='mix' && <GrammarMixSetup categories={categories} onLaunch={launchMix}
         onBack={()=>navigate('grammar')} isMultiplayer={isMultiplayer} />}
@@ -325,6 +337,18 @@ export default function MenuScreen({
         </div>}
       </section>}
 
+      {page==='records'&&<section className="tg-paper tl-panel tl-records">
+        <div className="flex justify-between items-start gap-3"><NotebookHeading label="MY LEARNING NOTE" title="学習の記録" description="この端末の文法学習の記録です。"/><Back onClick={()=>navigate('grammar')}>文法へ</Back></div>
+        <div className="tl-stat-grid">
+          <div><Trophy/><span>クリアした英文</span><strong>{overall.solved}<small> / {overall.total}問</small></strong></div>
+          <div><Target/><span>全体の達成率</span><strong>{overall.coverage}%</strong></div>
+          <div><Zap/><span>初回正答率（記録開始後）</span><strong>{overall.accuracy===null?'—':overall.accuracy+'%'}</strong></div>
+          <div><CalendarDays/><span>完了した学習回数（保存分）</span><strong>{logs.length}<small> 回</small></strong></div>
+        </div>
+        <div className="tl-tools"><button type="button" className="tg-pill" aria-pressed={recordTab==='courses'} onClick={()=>setRecordTab('courses')}>単元別の進捗</button><button type="button" className="tg-pill" aria-pressed={recordTab==='history'} onClick={()=>setRecordTab('history')}>学習履歴</button></div>
+        {recordTab==='courses'?<PagedLessonGrid items={categories} resetKey="record-courses" label="単元別進捗" minCardHeight={136} renderItem={course=>{const p=courseProgress(course,progress),v=groupVisual[course.groupId]||groupVisual.CUSTOM,Icon=v.icon;return <button type="button" key={course.categoryId} className={'tl-card tl-rich-card tl-tone-'+v.color} onClick={()=>choose(course)}><span className="tl-rich-top"><span className="tl-topic-icon"><Icon size={20}/></span><span className="tl-topic-label">{v.label}</span></span><strong>{course.title.replace(/^Sub-\d+:\s*/,'')}</strong><span className="tl-progress-row"><span>{p.solved}/{p.total}問・初回 {p.accuracy===null?'—':p.accuracy+'%'}</span><span>{p.coverage}%</span></span><span className="tl-progress-track"><span style={{width:p.coverage+'%'}}/></span></button>}}/>:<PagedLessonGrid items={logs} resetKey="record-history" label="学習履歴" minCardHeight={130} renderItem={(l,i)=><article className="tl-card tl-history-card" key={String(l.id)+'-'+i}><span className="tl-topic-label">{new Date(l.date).toLocaleDateString('ja-JP')}</span><strong>{l.categoryTitle}</strong><span className="tl-card-description">{l.correctCount||0}/{l.totalCount||0}問正解 · {l.totalCount?Math.round(100*(l.firstTryCount||0)/l.totalCount):0}% 初回正答</span><span className="tl-topic-label">{Number(l.score||0).toLocaleString()} pt</span></article>}/>}
+        <p className="tl-record-note">単元の達成率は今回の更新以降に正解した異なる英文数で計算します。以前の履歴は学習履歴に残ります。</p>
+      </section>}
       {page==='review' && <section className="tg-paper tl-panel tl-review">
         <div className="flex justify-between items-start gap-3">
           <NotebookHeading label="REVIEW NOTE" title="まちがいノート"/>
