@@ -2,6 +2,7 @@
 import React, { useMemo, useEffect, useState } from 'react';
 import PagedLessonGrid from './PagedLessonGrid';
 import {readProgress,courseProgress,aggregateProgress} from '../../lib/learningProgress.mjs';
+import {getCoursePreview,ROLE_LABELS} from '../../lib/coursePreviews.mjs';
 import './lesson-menu.css';
 import {
   ArrowLeft, ArrowRight, BookOpen, PencilLine, Search, ChevronRight, Play,
@@ -31,6 +32,14 @@ const gameModes = [
   { id:'bug_slash', title:'バグ・スラッシュ', detail:'余分な単語を見つける' },
 ];
 
+function CourseExample({course}) {
+  const preview=getCoursePreview(course);
+  if(!preview)return <span className="tl-card-description">{course.description}</span>;
+  return <span className="tl-example">
+    <span className="tl-example-caption"><span>例文</span><span>{preview.focus}</span></span>
+    <span className="tl-example-sentence" lang="en">{preview.parts.map(([phrase,role],i)=><React.Fragment key={i}>{i>0?' ':''}<span className={role?'tl-example-mark tl-role-'+role:undefined}>{phrase}{role&&<span className="tl-role-label" aria-label={ROLE_LABELS[role]||'対象'}>{ROLE_LABELS[role]||'✓'}</span>}</span></React.Fragment>)}</span>
+  </span>;
+}
 function Back({onClick,children='戻る'}) {
   return <button type="button" onClick={onClick}
     className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600 hover:text-[#376252] py-2">
@@ -291,12 +300,12 @@ export default function MenuScreen({
           {topics.filter(g=>!isMultiplayer||g.id!=='CUSTOM').map(g=>{const v=groupVisual[g.id];const Icon=v.icon;return <button key={g.id} type="button" aria-pressed={group===g.id} onClick={()=>setGroup(g.id)} className={'tg-pill tl-group-pill tl-tone-'+v.color}><Icon size={15}/>{g.title}</button>})}
         </div>
         </div>
-        <PagedLessonGrid items={filtered} resetKey={group+'|'+query} label="文法教材" renderItem={(course,i)=>{
+        <PagedLessonGrid items={filtered} resetKey={group+'|'+query} label="文法教材" compact minCardHeight={190} renderItem={(course,i)=>{
           const v=groupVisual[course.groupId]||groupVisual.CUSTOM,Icon=v.icon,p=courseProgress(course,progress);
-          return <button type="button" key={course.categoryId} className={'tl-card tl-rich-card tl-tone-'+v.color} onClick={()=>choose(course)} title={course.description}>
+          return <button type="button" key={course.categoryId} className={'tl-card tl-rich-card tl-example-card tl-tone-'+v.color} onClick={()=>choose(course)} title={course.description}>
             <span className="tl-rich-top"><span className="tl-topic-icon"><Icon size={21}/></span><span className="tl-topic-label">{v.label} · {String(i+1).padStart(2,'0')}</span><span className="tl-count">{course.problems.length}問</span></span>
             <strong>{course.title.replace(/^Sub-\d+:\s*/, '')}</strong>
-            <span className="tl-card-description">{course.description}</span>
+            <CourseExample course={course}/>
             <span className="tl-progress-row"><span>{p.solved}/{p.total}問クリア</span><span>{p.coverage===100?<CheckCircle2 size={15}/>:p.coverage+'%'}</span></span>
             <span className="tl-progress-track" role="progressbar" aria-label="単元の達成率" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.coverage}><span style={{width:p.coverage+'%'}}/></span>
           </button>
