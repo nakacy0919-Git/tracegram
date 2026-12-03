@@ -283,42 +283,19 @@ export default function GameScreen({
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.97, y: 10, opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="tg-recovery-modal tg-paper tg-note rounded-[22px] shadow-[0_18px_70px_rgba(17,37,25,.30)] w-full max-w-[980px] min-w-0 max-h-[calc(100dvh-28px)] overflow-hidden flex flex-col border border-[#d4e2d5]"
+              className="tg-recovery-modal tg-recovery-compact tg-paper tg-note rounded-[22px] shadow-[0_18px_70px_rgba(17,37,25,.30)] w-full max-w-[980px] min-w-0 overflow-hidden flex flex-col border border-[#d4e2d5]"
             >
-              <div className="w-full min-w-0 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-5 md:px-7 md:py-5 flex flex-col gap-3 md:gap-4">
-                <div className="w-full rounded-[17px] bg-gradient-to-r from-[#eef6ee] via-[#f6faf4] to-[#eaf4ec] px-4 py-3 md:py-4 border border-[#d4e6d7] text-center">
-                  {isMultiplayer&&<p className="tb-recovery-points">ミス：最大 −200 pt · 音読一致率100%で +300 pt（各問題1回）</p>}
-                  <h2 id="tg-recovery-title" className="text-[#58816c] font-bold text-xs md:text-sm tracking-wide mb-2">
-                    正しい構造はこちら
-                  </h2>
-                  <div className="w-full leading-[2rem] md:leading-[2.4rem]">
-                    {activeProblem.tokens.map((token, idx) => {
-                      const isTarget = (activeProblem.targetIndices ||
-                        (activeProblem.targetIndex !== undefined ? [activeProblem.targetIndex] : [])).includes(idx);
-                      return (
-                        <span key={`ans-${idx}`}
-                          className={`inline-block text-lg md:text-2xl font-semibold px-1 mx-0.5 ${isTarget ?
-                            'bg-[#d4e9d9] text-[#365b43] border-b-[3px] border-[#81b298]' :
-                            'text-[#748678]'}`}>
-                          {token}
-                        </span>
-                      );
-                    })}
-                  </div>
-                  {activeProblem.translation && (
-                    <p className="text-[#647a76] font-medium mt-2 text-sm md:text-base">
-                      {activeProblem.translation}
-                    </p>
-                  )}
-                </div>
-                <PronunciationMission
-                  key={activeProblem.id || currentProblemIdx}
-                  targetSentence={activeProblem.tokens.join(' ')}
-                  onComplete={onReadingComplete||onRetryTrace}
-                  onFallback={onRetryTrace}
-                  onSkip={onRetryTrace}
-                />
-              </div>
+              <PronunciationMission
+                key={activeProblem.id || currentProblemIdx}
+                targetSentence={activeProblem.tokens.join(' ')}
+                answerTokens={activeProblem.tokens}
+                targetIndices={targets}
+                translation={activeProblem.translation}
+                battle={isMultiplayer}
+                onComplete={onReadingComplete||onRetryTrace}
+                onFallback={onRetryTrace}
+                onSkip={onRetryTrace}
+              />
             </motion.div>
           </motion.div>
         )}

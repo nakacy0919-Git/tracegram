@@ -80,16 +80,19 @@ assert.doesNotMatch(css, /#334d47\s+0%,\s*#1d302d/, 'old forest-green splash bac
 assert.match(css, /\.tg-home-paper\s*\{/, 'landing page echoes the opening paper palette');
 
 
-// Reading recovery must be a wide, scrollable dialog on tablets with an
+// Reading recovery must fit the tablet viewport with fixed controls and an
 // actual gauge, a dedicated transcript field, and icon-only example audio.
 const oral = read('src/components/student/PronunciationMission.jsx');
 assert.match(game, /max-w-\[980px\]/, 'recovery dialog uses the available width on iPad/PC');
-assert.match(game, /overflow-y-auto overscroll-contain/, 'recovery dialog scrolls on short landscape screens');
+assert.match(game, /tg-recovery-compact/, 'recovery uses compact viewport layout');
+assert.doesNotMatch(game.slice(game.indexOf("{feedbackState === 'wrong' && (")),/overflow-y-auto overscroll-contain/,'recovery modal does not require outer scrolling');
+assert.match(css,/\.rm-mission\{[^}]*grid-template-rows:auto auto minmax\(0,1fr\) auto auto/,'middle panels shrink while footer stays visible');
+assert.match(css,/\.rm-actions\{[^}]*grid-row:5/,'controls remain in dedicated bottom row');
 assert.match(oral, /function AccuracyGauge\(/, 'accuracy uses a dedicated semi-circle SVG gauge');
 assert.match(oral, /strokeDasharray/, 'meter fill uses the actual accuracy value');
 assert.match(oral, /文字起こし・認識結果/, 'separate speech transcription pane exists');
-assert.match(oral, /md:grid-cols-\[minmax\(0,0\.95fr\)_minmax\(0,1\.05fr\)\]/,
-  'accuracy and transcription split into two columns on iPad');
+assert.match(css,/\.rm-panels\{[^}]*grid-template-columns:minmax\(0,\.85fr\) minmax\(0,1\.15fr\)/,'accuracy and transcription split into two columns on iPad');
+assert.match(oral,/answerTokens\?answerTokens\.map/,'correct answer and reading text share one panel');
 assert.match(oral, /aria-label="お手本音声を聞く"/, 'speaker icon-only button stays accessible');
 assert.doesNotMatch(oral, /ゆっくり再生|setSlow|rate = slow/, 'unwanted slow playback controls are gone');
 assert.match(oral, /onSkip/, 'the skip route still allows retrying the original tracing question');

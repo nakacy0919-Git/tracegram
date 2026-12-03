@@ -31,7 +31,7 @@ function AccuracyGauge({ accuracy, id }) {
   const fill = passed ? '#6fae97' : '#c49b72';
 
   return (
-    <div className="relative mx-auto w-full max-w-[305px]" role="img"
+    <div className="rm-gauge relative mx-auto w-full max-w-[305px]" role="img"
       aria-label={value == null ? '単語一致度：判定前' : `単語一致度：${value}パーセント`}>
       <svg viewBox="0 0 320 200" className="w-full h-auto overflow-visible" aria-hidden="true">
         <defs>
@@ -72,7 +72,7 @@ function AccuracyGauge({ accuracy, id }) {
   );
 }
 
-export default function PronunciationMission({ targetSentence, onComplete, onFallback, onSkip }) {
+export default function PronunciationMission({ targetSentence, answerTokens, targetIndices=[], translation, battle=false, onComplete, onFallback, onSkip }) {
   const [isRecording, setIsRecording] = useState(false);
   const [supported, setSupported] = useState(true);
   const [transcript, setTranscript] = useState('');
@@ -183,71 +183,36 @@ export default function PronunciationMission({ targetSentence, onComplete, onFal
   const passed = accuracy !== null && accuracy >= 80;
 
   return (
-    <section className="w-full min-w-0 flex flex-col gap-4 md:gap-5 text-[#30483c]"
-      aria-label="リーディング・リカバリー">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center justify-center size-9 rounded-xl bg-[#e4f0e9] text-[#548674]">
-          <Mic size={19}/>
-        </span>
-        <div className="min-w-0">
-          <h3 className="font-bold text-[18px] md:text-xl tracking-tight">リーディング・リカバリー</h3>
-          <p className="text-xs md:text-sm text-[#718577] mt-0.5">
-            英文を音読して、同じ問題のトレースに再挑戦
-          </p>
+    <section className="rm-mission" aria-label="リーディング・リカバリー">
+      <header className="rm-heading">
+        <span className="rm-heading-icon"><Mic size={20}/></span>
+        <div><h3 id="tg-recovery-title">リーディング・リカバリー</h3><p>音読して、同じ英文に再挑戦</p></div>
+        {battle&&<span className="rm-bonus">ミス −最大200 pt · 音読100% ＋300 pt（1問1回）</span>}
+      </header>
+      <div className="rm-answer">
+        <button type="button" onClick={playExample} aria-label="お手本音声を聞く" title="お手本音声を聞く" className="rm-speaker"><Volume2 size={24}/></button>
+        <div className="rm-answer-copy">
+          <span className="rm-answer-label">{answerTokens?'正しい構造 · 音読する英文':'音読する英文'}</span>
+          <p className="rm-sentence">{answerTokens?answerTokens.map((token,i)=><React.Fragment key={i}>{i>0?' ':''}<span className={targetIndices.includes(i)?'rm-target':''}>{token}</span></React.Fragment>):targetSentence}</p>
+          {translation&&<p className="rm-translation">{translation}</p>}
         </div>
       </div>
-
-      <div className="flex items-center w-full min-w-0 gap-2 rounded-[17px] border border-[#d5e6da] bg-gradient-to-r from-[#eaf4eb] via-[#f6faf4] to-[#eef6ef] p-2 md:p-2.5 shadow-[inset_0_1px_1px_rgba(255,255,255,.9)]">
-        <button type="button" onClick={playExample} aria-label="お手本音声を聞く"
-          title="お手本音声を聞く"
-          className="flex shrink-0 items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-xl border border-[#b7d6c4] bg-white/90 text-[#51866d] hover:bg-[#e8f2ea] active:scale-95 transition-transform shadow-sm">
-          <Volume2 size={25}/>
-        </button>
-        <p className="flex-1 min-w-0 px-2 md:px-4 text-lg md:text-2xl font-semibold text-[#304b3b] leading-snug select-text">
-          {targetSentence}
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-3 md:gap-5 items-stretch">
-        <div className="rounded-[18px] border border-[#d6e6da] bg-gradient-to-b from-[#fbfdf9] via-[#f2f8f1] to-[#edf5ee] px-3 py-3 md:px-5 md:py-5 flex flex-col items-center justify-center min-w-0">
-          <div className="flex items-center justify-between gap-2 w-full">
-            <span className="text-sm font-bold text-[#527b68]">単語一致度</span>
-            <span className="text-[11px] md:text-xs font-semibold text-[#6f927d] rounded-full border border-[#c9dfcd] bg-white/75 px-3 py-1">
-              目標 80%以上
-            </span>
-          </div>
+      <div className="rm-panels">
+        <div className="rm-accuracy">
+          <div className="rm-panel-title"><span>単語一致度</span><span className="rm-goal">目標 80%以上</span></div>
           <AccuracyGauge accuracy={accuracy} id={idRef.current}/>
-          <p className="text-center text-[11px] md:text-xs text-[#7d9182] leading-relaxed">
-            音声認識による単語の一致度
-          </p>
+          <p className="rm-note">音声認識による単語の一致度</p>
         </div>
-
-        <div className="rounded-[18px] border border-[#d6e6da] bg-[#fffefa] p-3 md:p-5 min-w-0 flex flex-col">
-          <div className="flex items-center gap-2 text-[#527b68] text-sm font-bold mb-3">
-            <Mic size={17}/> 文字起こし・認識結果
+        <div className="rm-transcript">
+          <div className="rm-panel-title"><span><Mic size={16}/> 文字起こし・認識結果</span>{isRecording&&<span className="rm-recording"><i/>録音中</span>}</div>
+          <div role="status" aria-live="polite" className="rm-transcript-text">
+            <p className={transcript?'rm-spoken':'rm-placeholder'}>{transcript || (isRecording?'音声を認識しています…':'音読した英文がここに表示されます')}</p>
           </div>
-          <div role="status" aria-live="polite"
-            className="flex-1 min-h-[105px] md:min-h-[150px] rounded-[15px] border border-[#e0e8df] bg-gradient-to-br from-[#f1f6ef] to-[#fafcf8] px-4 py-4 md:px-5 md:py-5">
-            <p className={`break-words whitespace-pre-wrap text-base md:text-xl leading-relaxed ${transcript ? 'font-semibold text-[#314f3e]' : 'text-[#9aa99b] text-sm md:text-base'}`}>
-              {transcript || (isRecording ? '音声を認識しています…' : '音読した英文がここに表示されます')}
-            </p>
-          </div>
-          <p className="text-[11px] text-[#849588] mt-3">※ 発音そのものの採点ではなく、認識された単語の一致度です。</p>
+          <p className="rm-note">※ 発音の音響評価ではなく、単語一致率です。</p>
         </div>
       </div>
-
-      {!supported && (
-        <p role="alert" className="flex items-center gap-2 text-sm font-semibold text-[#a0784e] bg-[#faf3e9] border border-[#eadbc4] rounded-xl px-4 py-3">
-          <AlertCircle size={19} className="shrink-0"/> このブラウザでは音声認識を利用できません。
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="flex items-center gap-2 text-sm font-semibold text-[#a0784e] bg-[#faf3e9] border border-[#eadbc4] rounded-xl px-4 py-3">
-          <AlertCircle size={19} className="shrink-0"/> {error}
-        </p>
-      )}
-
-      <div className="flex flex-col sm:flex-row sm:justify-center sm:items-center gap-2 md:gap-3">
+      {(!supported||error)&&<p role="alert" className="rm-alert"><AlertCircle size={17}/><span>{error||'このブラウザでは音声認識を利用できません。'}</span></p>}
+      <div className="rm-actions">
         {accuracy === null ? (
           <button type="button" onClick={toggleRecording} disabled={!supported}
             className={`min-h-[52px] inline-flex flex-1 sm:flex-none items-center justify-center gap-2.5 px-6 md:px-10 py-3 rounded-xl font-bold text-base md:text-lg transition-colors shadow-[0_3px_0_rgba(51,85,68,.20)] ${isRecording ? 'bg-[#b78175] text-white hover:bg-[#a86e63]' : 'bg-[#548675] text-white hover:bg-[#447967] disabled:opacity-50'}`}>
@@ -269,7 +234,7 @@ export default function PronunciationMission({ targetSentence, onComplete, onFal
           <button type="button" onClick={skipOralPractice}
             className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#cbded0] bg-[#fffefa] text-[#5f8270] hover:bg-[#eef5ef] px-5 py-3 text-sm font-semibold transition-colors"
             aria-label="音読をスキップし、同じ英文のトレースに戻る">
-            Skip <ArrowRight size={16}/> <span className="font-normal">音読をとばして再挑戦</span>
+            Skip <ArrowRight size={16}/> <span>音読をとばして再挑戦</span>
           </button>
         )}
       </div>
