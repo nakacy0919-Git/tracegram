@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "npm run prepare:home-image && npm run prepare:friends && next dev",
-    "build": "npm run prepare:home-image && npm run check:data && npm run check:mix && npm run check:layout && npm run check:battle && npm run check:previews && npm run check:topics && npm run check:scoring && npm run prepare:friends && npm run check:results && next build",
+    "build": "npm run prepare:home-image && npm run check:data && npm run check:mix && npm run check:layout && npm run check:battle && npm run check:previews && npm run check:topics && npm run check:scoring && npm run prepare:friends && npm run check:results && npm run check:theater && next build",
     "check:data": "node scripts/validate-grammar-data.mjs",
     "check:mix": "node scripts/test-grammar-mix.mjs",
     "check:layout": "node scripts/test-ipad-layout.mjs",
@@ -16,7 +16,8 @@
     "check:topics": "node scripts/test-grammar-topics.mjs",
     "check:scoring": "node scripts/test-battle-scoring.mjs",
     "prepare:friends": "node scripts/prepare-friends.mjs",
-    "check:results": "node scripts/test-battle-results.mjs"
+    "check:results": "node scripts/test-battle-results.mjs",
+    "check:theater": "node scripts/test-host-theater.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.40.0",

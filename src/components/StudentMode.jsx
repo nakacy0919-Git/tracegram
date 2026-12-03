@@ -13,6 +13,7 @@ import MenuScreen from './student/MenuScreen';
 import ResultScreen from './student/ResultScreen';
 import GameScreen from './student/GameScreen';
 import SummaryScreen from './student/SummaryScreen';
+import HostTheater from './student/HostTheater';
 
 export default function StudentMode({ categories, onTeacherOpen }) {
   const {
@@ -27,7 +28,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
 
   const {
     isMultiplayer, isHost, roomId, connectionStatus, errorMessage,
-    playersData, myPeerId, battleConfig, battlePhase, preparing, friend, chooseFriend,
+    playersData, myPeerId, battleConfig, battlePhase, isTheater, preparing, friend, chooseFriend,
     createRoom, joinRoom, syncMyScore, startBattle, exitMultiplayer
   } = useMultiplayer(config=>!!orderedBattleProblems(categories.find(c=>c.categoryId===config.categoryId),config,getProblemLevel));
 
@@ -82,15 +83,17 @@ export default function StudentMode({ categories, onTeacherOpen }) {
       const course=categories.find(c=>c.categoryId===battleConfig.categoryId);
       if(!course)return;
       processedBattleRef.current=battleConfig.round;
+      if(isHost&&isTheater){setActiveRound(null);setAppScreen('theater');return;}
       setGameMode('flow');
       if(startGame(battleConfig.level,battleConfig.problemIds.length,course,battleConfig)){setActiveRound(battleConfig.round);setAppScreen('game');}
     }
-  },[battleConfig,categories,startGame]);
+  },[battleConfig,categories,startGame,isHost,isTheater]);
+  const liveStatus=gameState==='result'?'finished':feedbackState==='correct'?'correct':feedbackState==='wrong'?'wrong':selectedIndices.length>0?'tracing':pointEvent?.kind==='reading'?'reading':'answering';
   useEffect(()=>{
-    if(isMultiplayer&&activeRound&&activeRound===battleConfig?.round&&['game','result'].includes(gameState)){
-      syncMyScore(score,combo,correctCount,gameState==='result',firstTryCount,wrongAttempts);
+    if(isMultiplayer&&!(isHost&&isTheater)&&activeRound&&activeRound===battleConfig?.round&&['game','result'].includes(gameState)){
+      syncMyScore(score,combo,correctCount,gameState==='result',firstTryCount,wrongAttempts,liveStatus,currentProblemIdx);
     }
-  },[score,combo,correctCount,firstTryCount,wrongAttempts,gameState,isMultiplayer,battleConfig,activeRound,syncMyScore]);
+  },[score,combo,correctCount,firstTryCount,wrongAttempts,gameState,isMultiplayer,isHost,isTheater,battleConfig,activeRound,syncMyScore,liveStatus,currentProblemIdx]);
   useEffect(()=>{
     if(connectionStatus==='error'&&appScreen!=='title'){setActiveRound(null);backToMain();setAppScreen('title')}
   },[connectionStatus,appScreen,backToMain]);
@@ -111,7 +114,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
     return (
       <TitleScreen friend={friend} onChooseFriend={chooseFriend} 
          onSinglePlayer={handleExitToTitle}
-        onCreateRoom={() => {unlockTraceAudio();createRoom()}}
+        onCreateRoom={(mode) => {unlockTraceAudio();createRoom(mode)}}
         joinPin={joinPin}
         setJoinPin={setJoinPin}
         onJoinRoom={(pin) => {unlockTraceAudio();joinRoom(pin)}}
@@ -123,7 +126,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
 
   if (appScreen === 'lobby') {
     return (
-      <LobbyScreen friend={friend} onChooseFriend={chooseFriend} 
+      <LobbyScreen friend={friend} onChooseFriend={chooseFriend} isTheater={isTheater} 
         roomId={roomId}
         playersData={playersData}
         myPeerId={myPeerId}
@@ -140,6 +143,12 @@ export default function StudentMode({ categories, onTeacherOpen }) {
         }}
       />
     );
+  }
+
+  if(appScreen==='theater'&&isHost&&isTheater&&battleConfig){
+    const course=categories.find(c=>c.categoryId===battleConfig.categoryId);
+    const problems=orderedBattleProblems(course,battleConfig,getProblemLevel)||[];
+    return <HostTheater key={battleConfig.round} roomId={roomId} players={playersData} phase={battlePhase} problems={problems} title={course?.title||'Tracegram'} errorMessage={errorMessage} onLobby={()=>{backToMain();setAppScreen('lobby')}} onExit={handleExitToTitle}/>;
   }
 
   // 🌟 長文・要約トレース画面
@@ -241,7 +250,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
       handlePointerUp={handlePointerUp}
       submitAnswer={submitAnswer}
       onExit={() => {
-        if (isMultiplayer) {syncMyScore(score,combo,correctCount,true,firstTryCount,wrongAttempts);backToMain();setAppScreen('lobby');}
+        if (isMultiplayer) {syncMyScore(score,combo,correctCount,true,firstTryCount,wrongAttempts,'finished',currentProblemIdx);backToMain();setAppScreen('lobby');}
         else if (activeCategory?.categoryId === 'grammar_mix') { backToMain(); setMenuViewMode('mix'); }
         else backToLevelSelect();
       }}

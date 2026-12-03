@@ -2,7 +2,7 @@
 import React,{useState} from 'react';
 import {FriendAvatar} from './FriendPicker';
 import {FRIENDS,friendById} from '../../lib/tracegramFriends.mjs';
-import { Users, ArrowLeft, LogIn, PencilLine, Wifi, ChevronLeft, ChevronRight, Check, Sparkles } from 'lucide-react';
+import { Users, ArrowLeft, LogIn, PencilLine, Wifi, ChevronLeft, ChevronRight, Check, Sparkles, MonitorPlay } from 'lucide-react';
 
 export default function TitleScreen({
   onSinglePlayer, onCreateRoom, joinPin, setJoinPin, onJoinRoom,
@@ -38,11 +38,12 @@ export default function TitleScreen({
             <section className="rounded-xl border border-[#dce0d4] bg-[#fffef8] p-5 space-y-3">
               <div className="w-11 h-11 flex items-center justify-center rounded-full bg-[#e2ebe1] text-[#456951]"><PencilLine size={22}/></div>
               <h2 className="font-semibold text-xl text-[#2e4435]">ルームを作る</h2>
-              <p className="text-stone-500 text-sm min-h-[40px]">教材を選んで、ルーム番号を友達に伝えます。</p>
+              <p className="text-stone-500 text-sm">自分も参加して友達と対戦します。</p>
               <button type="button" onClick={()=>begin('create')} disabled={connecting}
                 className="tg-primary w-full rounded-xl py-3.5 font-semibold flex justify-center items-center gap-2">
                 <Users size={18}/> 相棒を選んで作成
               </button>
+              <button type="button" onClick={()=>onCreateRoom('theater')} disabled={connecting} className="th-create"><MonitorPlay size={25}/><span><small>HOST THEATER</small><strong>実況・観戦ルームを作る</strong><span>先生は観戦専用・生徒2〜4人</span></span><ChevronRight size={20}/></button>
             </section>
             <section className="rounded-xl border border-[#dce0d4] bg-[#fffef8] p-5 space-y-3">
               <div className="w-11 h-11 flex items-center justify-center rounded-full bg-[#e2ebe1] text-[#456951]"><LogIn size={22}/></div>
