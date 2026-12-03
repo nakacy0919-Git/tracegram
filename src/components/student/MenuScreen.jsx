@@ -290,6 +290,7 @@ export default function MenuScreen({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <HomeTile number="01" icon={PencilLine} title="文法をなぞる" detail="文型・主語・動詞・関係詞" onClick={()=>navigate('grammar')}/>
           <HomeTile number="02" icon={BookOpen} title="長文をなぞる" detail="読解・構造・要約・語彙" onClick={()=>navigate('reading')}/>
+          {!isMultiplayer && <HomeTile number="03" icon={NotebookPen} title="Logic Trace" detail="論理の誤りをなぞる・理由を選ぶ（24教材）" onClick={()=>window.location.assign('/logic-trace.html')}/>} 
         </div>
         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-2 text-sm">
           <button type="button" onClick={()=>navigate('mix')} className="tg-pill flex items-center gap-2"><Shuffle size={17}/> Grammar Mix</button>
