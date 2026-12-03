@@ -27,7 +27,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
 
   const {
     isMultiplayer, isHost, roomId, connectionStatus, errorMessage,
-    playersData, myPeerId, battleConfig, preparing,
+    playersData, myPeerId, battleConfig, preparing, friend, chooseFriend,
     createRoom, joinRoom, syncMyScore, startBattle, exitMultiplayer
   } = useMultiplayer(config=>!!orderedBattleProblems(categories.find(c=>c.categoryId===config.categoryId),config,getProblemLevel));
 
@@ -109,7 +109,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
 
   if (appScreen === 'title') {
     return (
-      <TitleScreen 
+      <TitleScreen friend={friend} onChooseFriend={chooseFriend} 
          onSinglePlayer={handleExitToTitle}
         onCreateRoom={() => {unlockTraceAudio();createRoom()}}
         joinPin={joinPin}
@@ -123,7 +123,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
 
   if (appScreen === 'lobby') {
     return (
-      <LobbyScreen 
+      <LobbyScreen friend={friend} onChooseFriend={chooseFriend} 
         roomId={roomId}
         playersData={playersData}
         myPeerId={myPeerId}

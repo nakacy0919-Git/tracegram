@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {validScore} from '../lib/battleProtocol.mjs';
+import {DEFAULT_FRIEND,readFriend,saveFriend,validFriend} from '../lib/tracegramFriends.mjs';
 const errors={missing:'ルームが見つかりません。ホストの番号を確認してください。',pin:'6桁のルーム番号を確認してください。',full:'このルームは満員です。',started:'対戦中です。終了後に参加してください。',host_offline:'ホストとの接続が切れました。ルームを作り直してください。',session:'参加情報が失効しました。もう一度参加してください。',not_ready:'参加者が2人以上そろい、前の対戦が終了してから開始してください。',config:'教材情報が一致しません。全端末でページを再読み込みしてください。',capacity:'対戦ルームが混み合っています。少し時間をおいて再試行してください。',unavailable:'対戦サーバーに接続できません。インターネット接続を確認してください。'};
 const terminal=new Set(['missing','host_offline','session']);
 async function call(body){
@@ -12,6 +13,9 @@ export function useMultiplayer(validateConfig){
   const [connectionStatus,setConnectionStatus]=useState('idle'),[errorMessage,setErrorMessage]=useState('');
   const [playersData,setPlayersData]=useState({}),[battleConfig,setBattleConfig]=useState(null),[preparing,setPreparing]=useState(false);
   const [myPeerId,setMyPeerId]=useState('');
+  const [friend,setFriend]=useState(DEFAULT_FRIEND),friendRef=useRef(DEFAULT_FRIEND);
+  useEffect(()=>{const id=readFriend();friendRef.current=id;setFriend(id)},[]);
+  const chooseFriend=useCallback(id=>{if(!validFriend(id)||!saveFriend(id))return;friendRef.current=id;setFriend(id)},[]);
   const session=useRef(null),epoch=useRef(0),timer=useRef(null),lastVersion=useRef(0),lastRound=useRef(null),readyRound=useRef(null),phase=useRef('waiting'),pendingScore=useRef(null),seq=useRef(0),failures=useRef(0),validate=useRef(validateConfig),busy=useRef(false);
   validate.current=validateConfig;
   const reset=()=>{clearTimeout(timer.current);epoch.current++;session.current=null;lastVersion.current=0;lastRound.current=null;readyRound.current=null;phase.current='waiting';pendingScore.current=null;seq.current=0;failures.current=0;busy.current=false;setIsMultiplayer(false);setIsHost(false);setRoomId('');setMyPeerId('');setPlayersData({});setBattleConfig(null);setPreparing(false)};
@@ -31,7 +35,7 @@ export function useMultiplayer(validateConfig){
     if(current!==epoch.current||!session.current)return;
     if(busy.current){timer.current=setTimeout(()=>tick(current),350);return}
     busy.current=true;const s=session.current;const score=pendingScore.current;
-    let data=await call({...s,...(score||{action:'poll'})});
+    let data=await call({...s,...(score||{action:'poll',...(['waiting','finished'].includes(phase.current)?{avatar:friendRef.current}:{})})});
     if(current!==epoch.current)return;
     if(data.error){
       if(terminal.has(data.error)){fatal(data.error);return}
@@ -54,7 +58,7 @@ export function useMultiplayer(validateConfig){
     if(busy.current)return;
     const old=session.current;reset();if(old)void call({...old,action:'leave'});
     const current=epoch.current;busy.current=true;setConnectionStatus('connecting');setErrorMessage('');
-    const data=await call({action,room:pin});
+    const data=await call({action,room:pin,avatar:friendRef.current});
     if(current!==epoch.current){if(data?.token)void call({action:'leave',room:data.room,player:data.player,token:data.token});return}
     busy.current=false;
     if(data.error||!data.token){fatal(data.error||'unavailable');return}
@@ -80,5 +84,5 @@ export function useMultiplayer(validateConfig){
     if(validScore(next,round)){const old=pendingScore.current;if(old?.finished||old&&old.completed>completed)return;pendingScore.current=next}
   },[]);
   useEffect(()=>()=>{clearTimeout(timer.current);epoch.current++;session.current=null},[]);
-  return {isMultiplayer,isHost,roomId,connectionStatus,errorMessage,playersData,myPeerId,battleConfig,preparing,createRoom,joinRoom,syncMyScore,startBattle,exitMultiplayer};
+  return {isMultiplayer,isHost,roomId,connectionStatus,errorMessage,playersData,myPeerId,battleConfig,preparing,friend,chooseFriend,createRoom,joinRoom,syncMyScore,startBattle,exitMultiplayer};
 }

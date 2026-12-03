@@ -1,8 +1,9 @@
 "use client";
 import React from 'react';
+import FriendPicker,{FriendAvatar} from './FriendPicker';
 import { ArrowLeft, Users, UserPlus, Play, Copy, Wifi, Swords } from 'lucide-react';
 
-export default function LobbyScreen({roomId,playersData,myPeerId,isHost,onExit,onStartBattle,onChooseLesson,preparing,errorMessage,battleSetup}) {
+export default function LobbyScreen({roomId,playersData,myPeerId,isHost,onExit,onStartBattle,onChooseLesson,preparing,errorMessage,battleSetup,friend,onChooseFriend}) {
   const players=Object.values(playersData||{}).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const online=players.filter(p=>p.online!==false);
   const ready=online.length>=2&&!!battleSetup&&!preparing;
@@ -14,19 +15,19 @@ export default function LobbyScreen({roomId,playersData,myPeerId,isHost,onExit,o
         className="inline-flex gap-2 items-center text-[#516e5e] text-sm font-semibold mb-5 py-2">
         <ArrowLeft size={18}/> 学習ホームへ
       </button>
-      <section className="tg-paper tg-margin tg-holes rounded-[22px] p-5 pl-12 md:p-10 md:pl-16">
+      <section className="tg-paper tg-margin tg-holes rounded-[22px] p-5 pl-12 md:p-10 md:pl-16 tf-lobby">
         <span className="tg-tag">GROUP NOTE</span>
         <h1 className="tg-serif text-2xl md:text-3xl font-bold text-[#2e4637] mt-2">対戦ルーム</h1>
-        <div className="bg-[#edf2e7] border border-[#d2dfd0] rounded-xl p-4 my-6 text-center">
+        <div className="tf-room-row"><div className="bg-[#edf2e7] border border-[#d2dfd0] rounded-xl p-3 text-center tf-room-code">
           <p className="tg-tag mb-1">ROOM CODE</p>
           <p className="font-mono font-bold tracking-[.15em] text-3xl md:text-5xl text-[#315a41] tabular-nums">{roomId||'------'}</p>
           <p className="text-xs text-stone-500 mt-2">別のiPad・PCで最新版のTracegramを開き、この番号で参加</p><button type="button" onClick={copyInvite} className="tg-pill inline-flex gap-2 items-center mt-2"><Copy size={16}/>{copied?'招待リンクをコピー済み':'招待リンクをコピー'}</button>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        </div><FriendPicker value={friend} onChange={onChooseFriend} disabled={preparing}/></div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tf-lobby-players">
           {Array.from({length:4},(_,i)=>{
             const person=players[i];
             return <div key={person?.id||i} className={`min-h-[110px] border rounded-xl p-3 flex flex-col justify-center items-center gap-2 text-center ${person?'border-[#b8cfb8] bg-[#f5f8f0]':'border-dashed border-[#d9dbd0] bg-white/50'}`}>
-              {person?<Users size={22} className="text-[#4b7855]"/>:<UserPlus size={22} className="text-stone-300"/>}
+              {person?<FriendAvatar id={person.avatar} className="tf-lobby-avatar"/>:<UserPlus size={28} className="text-stone-300"/>}
               <span className="text-sm font-semibold text-[#3b513e] break-all line-clamp-2">{person?((person.id===myPeerId?'あなた':person.name)+(person.online===false?'（再接続中）':'')):'参加待ち'}</span>
             </div>;
           })}

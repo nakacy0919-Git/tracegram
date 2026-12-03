@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef } from 'react';
+import {FriendAvatar} from './FriendPicker';
 import {playBattleCue} from '../../lib/traceAudio';
 import { ArrowLeft, Home, NotebookPen, RotateCcw } from 'lucide-react';
 
@@ -57,7 +58,7 @@ export default function ResultScreen({
                 className={`rounded-xl px-4 py-3 border flex justify-between items-center gap-3 ${person.id===myPeerId?'bg-[#e9f0e6] border-[#afc5b2]':'bg-white/60 border-[#e5e5d9]'}`}>
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="tg-serif text-xl text-[#65816d] w-7">{index+1}.</span>
-                  <span className="font-semibold text-[#2c4134] truncate">{person.id===myPeerId?'あなた':person.name}</span>
+                  <FriendAvatar id={person.avatar} className="tf-result-avatar" decorative/><span className="font-semibold text-[#2c4134] truncate">{person.id===myPeerId?'あなた':person.name}</span>
                 </div>
                 <span className="tabular-nums font-bold text-[#355845] whitespace-nowrap">{Number(person.score||0).toLocaleString()} pt</span>
               </div>
