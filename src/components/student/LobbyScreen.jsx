@@ -4,7 +4,8 @@ import { ArrowLeft, Users, UserPlus, Play, Copy, Wifi, Swords } from 'lucide-rea
 
 export default function LobbyScreen({roomId,playersData,myPeerId,isHost,onExit,onStartBattle,onChooseLesson,preparing,errorMessage,battleSetup}) {
   const players=Object.values(playersData||{}).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  const ready=players.length>=2&&!!battleSetup&&!preparing;
+  const online=players.filter(p=>p.online!==false);
+  const ready=online.length>=2&&!!battleSetup&&!preparing;
   const [copied,setCopied]=React.useState(false);
   async function copyInvite(){try{await navigator.clipboard.writeText(window.location.origin+'/?room='+roomId);setCopied(true)}catch{setCopied(false)}}
   return <main className="tg-workspace tg-fluid-screen tl-secondary-screen tl-lobby">
@@ -19,18 +20,18 @@ export default function LobbyScreen({roomId,playersData,myPeerId,isHost,onExit,o
         <div className="bg-[#edf2e7] border border-[#d2dfd0] rounded-xl p-4 my-6 text-center">
           <p className="tg-tag mb-1">ROOM CODE</p>
           <p className="font-mono font-bold tracking-[.15em] text-3xl md:text-5xl text-[#315a41] tabular-nums">{roomId||'------'}</p>
-          <p className="text-xs text-stone-500 mt-2">別のiPad・PCでTracegramを開き、この番号で参加</p><button type="button" onClick={copyInvite} className="tg-pill inline-flex gap-2 items-center mt-2"><Copy size={16}/>{copied?'招待リンクをコピー済み':'招待リンクをコピー'}</button>
+          <p className="text-xs text-stone-500 mt-2">別のiPad・PCで最新版のTracegramを開き、この番号で参加</p><button type="button" onClick={copyInvite} className="tg-pill inline-flex gap-2 items-center mt-2"><Copy size={16}/>{copied?'招待リンクをコピー済み':'招待リンクをコピー'}</button>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {Array.from({length:4},(_,i)=>{
             const person=players[i];
             return <div key={person?.id||i} className={`min-h-[110px] border rounded-xl p-3 flex flex-col justify-center items-center gap-2 text-center ${person?'border-[#b8cfb8] bg-[#f5f8f0]':'border-dashed border-[#d9dbd0] bg-white/50'}`}>
               {person?<Users size={22} className="text-[#4b7855]"/>:<UserPlus size={22} className="text-stone-300"/>}
-              <span className="text-sm font-semibold text-[#3b513e] break-all line-clamp-2">{person?(person.id===myPeerId?'あなた':person.name):'参加待ち'}</span>
+              <span className="text-sm font-semibold text-[#3b513e] break-all line-clamp-2">{person?((person.id===myPeerId?'あなた':person.name)+(person.online===false?'（再接続中）':'')):'参加待ち'}</span>
             </div>;
           })}
         </div>
-        <p className="mt-3 text-sm text-[#376b62] flex gap-2 items-center"><Wifi size={17}/> 接続中：{players.length}/4人 {preparing?'・全端末の教材確認中':''}</p>
+        <p className="mt-3 text-sm text-[#376b62] flex gap-2 items-center"><Wifi size={17}/> 接続中：{online.length}/4人 {preparing?'・全端末の教材確認中':''}</p>
         {battleSetup&&isHost&&<p className="mt-2 text-sm font-bold text-[#395a73]"><Swords size={16} className="inline"/> {battleSetup.subCategory.title} · {battleSetup.questionCount==='all'?'全問':battleSetup.questionCount+'問'}</p>}
         {errorMessage&&<p role="alert" className="mt-2 text-sm text-[#9e4d38]">{errorMessage}</p>}
         {isHost&&<button type="button" disabled={preparing} onClick={onChooseLesson} className="tg-outline rounded-xl px-4 py-2 mt-3">対戦教材を選び直す</button>}

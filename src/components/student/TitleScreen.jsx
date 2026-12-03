@@ -43,7 +43,7 @@ export default function TitleScreen({
               </button>
             </section>
           </div>
-          <p className="mt-3 text-sm text-[#406b63] flex gap-2 items-center"><Wifi size={18}/> 同じWi-FiのiPad・PCでも、インターネットに接続した状態でルーム番号から参加できます。</p>
+          <p className="mt-3 text-sm text-[#406b63] flex gap-2 items-center"><Wifi size={18}/> 通常のHTTPS通信で接続します。別のiPad・PCからもルーム番号で参加できます（インターネット接続が必要）。</p>
           {connecting&&<p role="status" className="mt-2 text-sm font-semibold text-[#376b62]">接続確認中…</p>}
           {errorMessage && <p role="alert" className="bg-[#f7e6df] border border-[#e7c3b6] text-[#854a3d] p-3 rounded-xl mt-4 text-sm">{errorMessage}</p>}
         </section>

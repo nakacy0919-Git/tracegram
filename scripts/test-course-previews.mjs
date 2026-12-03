@@ -29,9 +29,9 @@ assert.equal(getCoursePreview({categoryId:'custom',problems:[{tokens:['She','run
 for(const [w,h] of [[1445,470],[1150,390],[950,340],[740,650],[330,320]]){
  const r=compactLessonGridSize(w,h);
  assert.ok(r.size===r.columns*r.rows);
- assert.ok(r.rowHeight*r.rows+(r.rows-1)*10<=h);
- assert.ok(r.rowHeight<=224);
- assert.ok(w<255||r.columns*255+(r.columns-1)*10<=w+10);
+ assert.ok(r.rowHeight*r.rows+(r.rows-1)*12<=h);
+ assert.ok(r.rowHeight<=205);
+ assert.ok(w<258||r.columns*258+(r.columns-1)*12<=w+12);
 }
 assert.equal(compactLessonGridSize(1445,470).columns,5);
 console.log('25 independent grammar card examples, semantic phrase colors and compact grid sizing verified.');

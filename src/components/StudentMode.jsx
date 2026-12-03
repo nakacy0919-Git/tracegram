@@ -34,7 +34,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
   const [appScreen, setAppScreen] = useState('main'); 
   const [joinPin, setJoinPin] = useState('');
   const [battleSetup, setBattleSetup] = useState(null);
-  const activeRoundRef=useRef(null);
+  const [activeRound,setActiveRound]=useState(null);
   const [joinLinkChecked,setJoinLinkChecked]=useState(false);
 
   const [gameMode, setGameMode] = useState('flow');
@@ -82,18 +82,17 @@ export default function StudentMode({ categories, onTeacherOpen }) {
       const course=categories.find(c=>c.categoryId===battleConfig.categoryId);
       if(!course)return;
       processedBattleRef.current=battleConfig.round;
-      activeRoundRef.current=battleConfig.round;
       setGameMode('flow');
-      if(startGame(battleConfig.level,battleConfig.problemIds.length,course,battleConfig))setAppScreen('game');
+      if(startGame(battleConfig.level,battleConfig.problemIds.length,course,battleConfig)){setActiveRound(battleConfig.round);setAppScreen('game');}
     }
   },[battleConfig,categories,startGame]);
   useEffect(()=>{
-    if(isMultiplayer&&activeRoundRef.current===battleConfig?.round&&['game','result'].includes(gameState)){
+    if(isMultiplayer&&activeRound&&activeRound===battleConfig?.round&&['game','result'].includes(gameState)){
       syncMyScore(score,combo,correctCount,gameState==='result');
     }
-  },[score,combo,correctCount,gameState,isMultiplayer,battleConfig,syncMyScore]);
+  },[score,combo,correctCount,gameState,isMultiplayer,battleConfig,activeRound,syncMyScore]);
   useEffect(()=>{
-    if(connectionStatus==='error'&&appScreen!=='title'){activeRoundRef.current=null;backToMain();setAppScreen('title')}
+    if(connectionStatus==='error'&&appScreen!=='title'){setActiveRound(null);backToMain();setAppScreen('title')}
   },[connectionStatus,appScreen,backToMain]);
   useEffect(() => {
     if (appScreen === 'title' && connectionStatus === 'connected') {
@@ -102,7 +101,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
   }, [appScreen, connectionStatus, isHost]);
 
   const handleExitToTitle = () => {
-    exitMultiplayer();activeRoundRef.current=null;processedBattleRef.current=null;setBattleSetup(null);backToMain();
+    exitMultiplayer();setActiveRound(null);processedBattleRef.current=null;setBattleSetup(null);backToMain();
     setAppScreen('main');
     setMenuViewMode('home');
     setGameState('main_select');
