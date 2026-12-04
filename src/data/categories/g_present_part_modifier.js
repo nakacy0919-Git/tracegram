@@ -176,24 +176,11 @@ export const g_present_part_modifierCategory = {
     },
     {
       id: "g_present_part_modifier-b-6",
-      tokens: [
-        "We",
-        "watched",
-        "a",
-        "bird",
-        "building",
-        "a",
-        "nest",
-        "."
-      ],
-      targetIndices: [
-        4,
-        5,
-        6
-      ],
+      tokens: ["A","bird","building","a","nest","caught","our","attention."],
+      targetIndices: [2,3,4],
       targetRole: "M (現在分詞の名詞修飾)",
       hint: "「現在分詞の名詞修飾」に当たる部分をなぞってください。",
-      translation: "巣を作っている鳥を見ました。",
+      translation: "巣を作っている鳥が私たちの注意を引きました。",
       modifiedIndices: [],
       grammarPoints: [
         "present_part_modifier",
@@ -207,7 +194,7 @@ export const g_present_part_modifierCategory = {
         "participial modifier"
       ],
       level: 1,
-      explanation: "対象：building a nest — 現在分詞の名詞修飾"
+      explanation: "building a nest は直前の bird を説明する現在分詞句です。"
     },
     {
       id: "g_present_part_modifier-b-7",
