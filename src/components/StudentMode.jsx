@@ -217,6 +217,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
         wrongAttempts={wrongAttempts}
         categoryStats={categoryStats}
         totalCount={filteredProblems?.length || 0}
+        filteredProblems={filteredProblems}
         onBackToLobby={() => {backToMain();setAppScreen('lobby')}}
         onBackToLevelSelect={() => {
           if (activeCategory?.categoryId === 'grammar_mix') { backToMain(); setMenuViewMode('mix'); }

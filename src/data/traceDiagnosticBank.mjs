@@ -914,7 +914,7 @@ export const DIAGNOSTIC_TRACE_BANK=[
       1
     ],
     "translation": "ノラは毎朝猫に餌をやります。",
-    "explanation": "毎日の習慣なので現在形を使い、主語が一人のときは動詞に s を付けます。"
+    "explanation": "毎日の習慣を現在形で表します。主語が三人称単数（Nora や Sam のような、話し手・聞き手以外の一人）のとき、動詞に s を付けます。"
   },
   {
     "id": "GDT-1-6",
@@ -2688,7 +2688,7 @@ export const ADDITIONAL_TRACE_PRACTICE=[
       "hint": "毎日の習慣を表す中心の動詞をなぞろう。",
       "plainInstruction": "毎日の習慣を表す中心の動詞をなぞろう。",
       "translation": "サムは毎晩植物に水をやります。",
-      "explanation": "毎日の習慣なので現在形を使い、主語が一人のときは動詞に s を付けます。",
+      "explanation": "毎日の習慣を現在形で表します。主語が三人称単数（Nora や Sam のような、話し手・聞き手以外の一人）のとき、動詞に s を付けます。",
       "level": 1,
       "grammarPoints": [
         "g_present_simple"

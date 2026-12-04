@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import { Mic, Square, ArrowRight, RefreshCw, Volume2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import GrammarHelp from './GrammarHelp';
 
 // 単語の重複・順序・抜けをすべて反映する単語単位の編集距離。
 // ブラウザの文字起こしから算出する一致度であり、発音の音響評価ではない。
@@ -67,7 +68,7 @@ function AccuracyGauge({ accuracy, id }) {
   );
 }
 
-export default function PronunciationMission({ targetSentence, answerTokens, targetIndices=[], translation, battle=false, onComplete, onFallback, onSkip }) {
+export default function PronunciationMission({ targetSentence, answerTokens, targetIndices=[], translation, battle=false, grammarProblem, grammarTopic, onComplete, onFallback, onSkip }) {
   const [isRecording, setIsRecording] = useState(false);
   const [supported, setSupported] = useState(true);
   const [transcript, setTranscript] = useState('');
@@ -191,6 +192,7 @@ export default function PronunciationMission({ targetSentence, answerTokens, tar
           <p className="rm-sentence">{answerTokens?answerTokens.map((token,i)=><React.Fragment key={i}>{i>0?' ':''}<span className={targetIndices.includes(i)?'rm-target':''}>{token}</span></React.Fragment>):targetSentence}</p>
           {translation&&<p className="rm-translation">{translation}</p>}
         </div>
+        {!battle&&grammarProblem&&<GrammarHelp topic={grammarTopic} problem={grammarProblem}/>}
       </div>
       <div className="rm-panels">
         <div className="rm-accuracy">

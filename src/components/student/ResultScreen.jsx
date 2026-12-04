@@ -2,13 +2,14 @@
 import React, { useEffect, useRef } from 'react';
 import {FriendAvatar} from './FriendPicker';
 import BattleResult from './BattleResult';
+import GrammarHelp from './GrammarHelp';
 import {playBattleCue} from '../../lib/traceAudio';
 import { ArrowLeft, Home, NotebookPen, RotateCcw } from 'lucide-react';
 
 export default function ResultScreen({
   isMultiplayer, playersData, myPeerId, score, activeCategory,
   selectedLevel, correctCount, firstTryCount = 0, wrongAttempts = 0, categoryStats = {},
-  totalCount, onBackToLobby, onBackToLevelSelect, onBackToHome, battlePhase, onExitBattle
+  totalCount, filteredProblems=[], onBackToLobby, onBackToLevelSelect, onBackToHome, battlePhase, onExitBattle
 }) {
   const saved = useRef(false);
 
@@ -98,6 +99,7 @@ export default function ResultScreen({
           </>
         )}
         <div className="flex flex-wrap gap-2 mt-8">
+          {!isMultiplayer&&filteredProblems.length>0&&<GrammarHelp topic={activeCategory?.categoryId} problems={filteredProblems} label="全問題の解説"/>}
           <button type="button" onClick={isMultiplayer?onBackToLobby:onBackToLevelSelect}
             className="tg-primary rounded-xl px-6 py-3.5 font-semibold flex items-center gap-2">
             <RotateCcw size={18}/> {isMultiplayer?'ロビーへ戻る':'もう一度なぞる'}

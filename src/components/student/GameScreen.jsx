@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, AlertTriangle, Volume2, VolumeX, Swords, Sparkles } from 'lucide-react'; 
 import PronunciationMission from './PronunciationMission';
 import SuccessFlash from './SuccessFlash';
+import GrammarHelp from './GrammarHelp';
 import BattleRank from './BattleRank'; 
 
 const playSlashSound = () => {
@@ -168,6 +169,7 @@ export default function GameScreen({
             </p>
             {isBugSlashed&&activeProblem.modifiedIndices?.length>0&&<p className="tg-game-focus-legend text-xs text-[#8a682c] mt-1">光っている語は目印です。答えの範囲をなぞろう。</p>}
           </div>
+          {!isMultiplayer&&isBugSlashed&&<GrammarHelp key={activeProblem.id} topic={activeProblem.sourceCategoryId||activeCategory.categoryId} problem={activeProblem} onlyTerms/>}
         </div>
         <motion.div 
           animate={shake ? { x: [-10, 10, -10, 10, 0] } : {}}
@@ -293,6 +295,8 @@ export default function GameScreen({
                 targetIndices={targets}
                 translation={activeProblem.translation}
                 battle={isMultiplayer}
+                grammarProblem={activeProblem}
+                grammarTopic={activeProblem.sourceCategoryId||activeCategory.categoryId}
                 onComplete={onReadingComplete||onRetryTrace}
                 onFallback={onRetryTrace}
                 onSkip={onRetryTrace}

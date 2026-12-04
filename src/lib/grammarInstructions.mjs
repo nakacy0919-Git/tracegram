@@ -47,5 +47,5 @@ export function prepareGrammarProblem(topic,p,fallback){
  // Preserve exact authored distinctions, but explain frequent technical terms.
  hint=hint.replace(/述語動詞/g,'文の中心となる動詞').replace(/先行詞/g,'説明される名詞').replace(/形容詞のカタマリ/g,'名詞を詳しく説明する部分').replace(/副詞のカタマリ/g,'時・場所・理由などを説明する部分').replace(/塊|カタマリ/g,'まとまり').replace(/光っている/g,marks.length?'光っている':'注目する');
  if(!hint)hint='指定された文法のまとまりをなぞろう。';
- return {...p,hint,modifiedIndices:marks};
+ return {...p,hint,grammarTopic:topic,modifiedIndices:marks};
 }
