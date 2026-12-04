@@ -125,3 +125,14 @@ assert.match(notebook,/ScreenPreview key=\{tab\}/);
 assert.match(notebookCss,/\.tn-about-inner\{[^}]*grid-template-rows:auto auto auto minmax\(0,1fr\) auto/);
 assert.match(notebookCss,/\.tn-preview-stage iframe\{[^}]*transform-origin:top left/);
 console.log('Home about dialog: redundant start removed, real learning previews scaled uniformly, responsive fixed controls passed.');
+
+const {missionCounts,resolveMissionCount}=await import('../src/lib/missionCounts.mjs');
+assert.deepEqual(missionCounts(3),['all']);
+assert.deepEqual(missionCounts(15),[5,10,'all']);
+assert.deepEqual(missionCounts(45),[5,10,20,'all']);
+assert.equal(resolveMissionCount(50,3),'all');
+assert.equal(resolveMissionCount(10,15),10);
+assert.equal(resolveMissionCount(10,10),'all');
+assert.match(menu,/tm-count-grid/);assert.match(menu,/tm-summary/);assert.match(menu,/launch\(chosen.value,actual\)/);
+assert.match(lessonCss,/grid-template-columns:repeat\(var\(--tm-count\),minmax\(0,1fr\)\)/);
+console.log('Guided lesson count cards: available pool, selection fallback and launch summary passed.');

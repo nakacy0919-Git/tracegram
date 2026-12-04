@@ -1,6 +1,8 @@
 "use client";
 import React, { useMemo, useEffect, useState } from 'react';
 import PagedLessonGrid from './PagedLessonGrid';
+import {playBattleCue} from '../../lib/traceAudio';
+import {missionCounts,resolveMissionCount,missionCountLabel} from '../../lib/missionCounts.mjs';
 import {readProgress,courseProgress,aggregateProgress} from '../../lib/learningProgress.mjs';
 import {getCoursePreview,ROLE_LABELS} from '../../lib/coursePreviews.mjs';
 import './lesson-menu.css';
@@ -8,7 +10,7 @@ import {GRAMMAR_TOPICS,GRAMMAR_STRANDS,matchesGrammar,grammarRank} from '../../l
 import GrammarDetailSearch from './GrammarDetailSearch';
 import {
   ArrowLeft, ArrowRight, BookOpen, PencilLine, Search, ChevronRight, Play,
-  RotateCcw, Users, NotebookPen, ListFilter, CircleHelp, Settings2, Shuffle, BarChart3, Trophy, Zap, UserRound, Target, Puzzle, Layers, Sparkles, Swords, CheckCircle2, CalendarDays
+  RotateCcw, Users, NotebookPen, ListFilter, CircleHelp, Settings2, Shuffle, BarChart3, Trophy, Zap, UserRound, Target, Puzzle, Layers, Sparkles, Swords, CheckCircle2, CalendarDays, Sprout, Rocket, Flag, Check, Clock3
 } from 'lucide-react';
 import { CATALOG_GROUPS, getProblemLevel } from '../../data/mockData';
 import { READING_ARTICLES } from '../../data/readingCatalog';
@@ -190,53 +192,28 @@ export default function MenuScreen({
         activeCategory.problems.filter(p=>getProblemLevel(p)===l).length
     }));
     const chosen=options.find(o=>o.value===level && o.amount>0)||options.find(o=>o.amount>0);
+    const available=Math.min(chosen?.amount||0,isMultiplayer?300:Infinity);
+    const quantities=missionCounts(available);
+    const selectedCount=resolveMissionCount(count,available);
+    const actual=selectedCount==='all'?available:selectedCount;
+    const selectedLevelLabel=chosen?.value==='all'?'復習':levelNames[chosen?.value]||'—';
+    const LevelIcons={1:Sprout,2:BookOpen,3:Rocket,all:RotateCcw};
     return <main className={wrap}>
-      <div className="tl-level-wrap">
+      <div className="tl-level-wrap tm-setup-wrap">
         <Back onClick={()=>{backToMain();setMenuViewMode(isReview?'review':'grammar');}}>教材一覧</Back>
-        <section className="tg-paper tl-level-panel">
-          <div className="tg-tag mb-2">LESSON · {groupsLabel.get(activeCategory.groupId)||'MY NOTE'}</div>
-          <h1 className="tg-serif font-bold text-2xl md:text-3xl leading-snug text-[#2b3c30]">{activeCategory.title}</h1>
-          <p className="mt-2 text-sm text-stone-600 leading-relaxed">{activeCategory.description}</p>
-          <div className="h-px bg-[#d9dfd3] my-3"/>
-
-          <h2 className="font-semibold text-[#31463b] text-sm mb-3">1. 難易度</h2>
-          <div className="grid grid-cols-3 gap-2">
-            {options.map(o=>(
-              <button type="button" key={o.value} disabled={!o.amount} aria-pressed={chosen?.value===o.value}
-                onClick={()=>setLevel(o.value)}
-                className={`rounded-xl border p-3 text-left transition-colors ${chosen?.value===o.value?'border-[#557b68] bg-[#e8f0e5] text-[#2c5140]':'bg-white/70 border-[#dddcd1] text-stone-600'} disabled:opacity-35 disabled:cursor-not-allowed`}>
-                <span className="block font-bold">{o.value==='all'?'復習':levelNames[o.value]}</span>
-                <span className="block text-xs mt-1">{o.amount} 問</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3 mt-3 flex-wrap">
-            <label htmlFor="question-count" className="font-semibold text-[#31463b] text-sm">2. 出題数</label>
-            <div id="question-count" className="tl-counts" role="group" aria-label="出題数">{[5,10,20,50,'all'].map(q=><button key={q} type="button" aria-pressed={count===q} onClick={()=>setCount(q)} className="tg-pill">{q==='all'?'すべて':q+'問'}</button>)}</div>
-          </div>
-          <details className="border-t border-[#e1e2d6] mt-3 pt-3 group">
-            <summary className="cursor-pointer flex items-center gap-2 text-sm text-stone-600 hover:text-[#3e6558] font-semibold select-none">
-              <Settings2 size={16}/> プレイ方法を変更する
-              <span className="font-normal text-xs text-stone-400">（現在：{gameModes.find(m=>m.id===gameMode)?.title}）</span>
-            </summary>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
-              {gameModes.map(m=>(
-                <button key={m.id} type="button" aria-pressed={gameMode===m.id}
-                  className={`rounded-xl border p-3 text-left ${gameMode===m.id?'bg-[#e8f0e5] border-[#658874]':'bg-white/70 border-[#dddcd1]'}`}
-                  onClick={()=>setGameMode(m.id)}>
-                  <span className="block text-sm font-bold">{m.title}</span>
-                  <span className="text-[11px] text-stone-500">{m.detail}</span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-xs text-stone-500">離れた単語を選ぶときは、複数回なぞってから判定できます。</p>
-          </details>
-          <button type="button" disabled={!chosen?.amount}
-            onClick={()=>launch(chosen.value,count)}
-            className="tg-primary mt-4 w-full py-3 rounded-2xl flex items-center justify-center gap-3 text-lg font-bold">
-            <PencilLine size={23}/> {isMultiplayer && isHost?'この教材で対戦する':'この英文をなぞる'} <ArrowRight size={20}/>
-          </button>
+        <section className="tg-paper tl-level-panel tm-setup">
+          <header className="tm-heading"><div><span className="tg-tag">LESSON · {groupsLabel.get(activeCategory.groupId)||'MY NOTE'}</span>
+          <h1 className="tg-serif">{activeCategory.title}</h1><p>{activeCategory.description}</p></div><span className="tm-heading-icon"><PencilLine size={32}/></span></header>
+          <section className="tm-stage"><h2><span>01</span> 難易度を選ぶ</h2>
+          <div className="tm-levels" role="group" aria-label="難易度">
+            {options.map(o=>{const Icon=LevelIcons[o.value]||BookOpen;const on=chosen?.value===o.value;return <button type="button" key={o.value} disabled={!o.amount} aria-pressed={on} className={'tm-choice tm-level tm-tone-'+o.value} onClick={()=>{playBattleCue('select');setLevel(o.value);setCount(10)}}><span className="tm-icon"><Icon size={26}/></span><span className="tm-copy"><strong>{o.value==='all'?'復習':levelNames[o.value]+'編'}</strong><small>{o.value===1?'基礎を固める':o.value===2?'理解を深める':o.value===3?'応用に挑戦':'もう一度確認'}</small><span className="tm-available">{o.amount}問収録</span></span>{on&&<Check className="tm-check" size={17}/>}</button>})}
+          </div></section>
+          <section className="tm-stage"><h2><span>02</span> 問題数を選ぶ <small>{available}問から出題</small></h2>
+          <div id="question-count" className="tm-count-grid" role="group" aria-label="出題数" style={{'--tm-count':Math.max(1,quantities.length)}}>
+            {quantities.map(q=>{const n=q==='all'?available:q,meta=missionCountLabel(q,n),Icon=q==='all'?Flag:n<=5?Zap:n<=10?Target:n<=20?BookOpen:Rocket;return <button key={q} type="button" aria-pressed={selectedCount===q} onClick={()=>{playBattleCue('select');setCount(q)}} className={'tm-choice tm-count-card tm-qty-'+(q==='all'?'all':n)}><span className="tm-count-top"><Icon size={21}/>{n===10&&<span className="tm-recommend">おすすめ</span>}{selectedCount===q&&<Check className="tm-check" size={17}/>}</span><strong className="tm-quantity">{n}<small>問</small></strong><span className="tm-count-name">{meta.title}</span><small className="tm-count-desc">{meta.detail}</small></button>})}
+          </div></section>
+          <div className="tm-mode"><label htmlFor="tm-mode"><Settings2 size={17}/> プレイ方法</label><select id="tm-mode" value={isMultiplayer?'flow':gameMode} disabled={isMultiplayer} onChange={e=>{playBattleCue('select');setGameMode(e.target.value)}}>{gameModes.map(m=><option key={m.id} value={m.id}>{m.title} · {m.detail}</option>)}</select></div>
+          <footer className="tm-footer"><div className="tm-summary" aria-live="polite"><small>YOUR MISSION</small><strong>{selectedLevelLabel} · {actual||0}問</strong><span>{activeCategory.title}</span></div><button type="button" disabled={!chosen?.amount||!actual} onClick={()=>{playBattleCue('missionStart');launch(chosen.value,actual)}} className="tm-start"><Play size={21} fill="currentColor"/><span>{isMultiplayer&&isHost?'この教材で対戦する':'ミッション開始'}</span><ArrowRight size={20}/></button></footer>
         </section>
       </div>
     </main>;

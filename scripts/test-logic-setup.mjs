@@ -62,3 +62,6 @@ assert(audioTest.CUES.start.notes.length>audioTest.CUES.select.notes.length);
 audioTest.toggleSound();const before=played.length;audioTest.playTone('start');assert.equal(played.length,before);assert.equal(prefs.get('tracegram_logic_sound'),'off');assert.equal(buttons.get('setup-sound').textContent,buttons.get('sound-toggle').textContent);
 audioTest.toggleSound();assert(played.length>before);assert.equal(prefs.get('tracegram_logic_sound'),'on');
 console.log('Logic Quest v0.9.2: selection chimes, mission start melody, shared mute and mock Web Audio playback passed.');
+
+assert.match(script,/lq-count-rec/);assert.match(script,/lq-count-check/);assert.match(script,/YOUR MISSION/);assert(Array.from(lengthOptions(24)).includes(20));assert(!Array.from(lengthOptions(9)).includes(10));
+console.log('Logic Quest guided count cards and expanded safe count options passed.');

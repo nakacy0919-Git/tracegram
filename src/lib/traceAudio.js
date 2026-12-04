@@ -80,9 +80,11 @@ export function playBattleCue(kind){
   reading:[587.33,739.99,880,1174.66],
   climb:[523.25,783.99,1046.50],
   start:[392,523.25,659.25],
+  select:[659.25,987.77],
+  missionStart:[523.25,659.25,783.99,1046.50,1318.51],
   finish:[523.25,659.25,783.99,1046.50,1318.51],
   winner:[523.25,659.25,783.99,1046.50,783.99,1046.50,1318.51]
  };
  try{const ctx=getAudio();if(!ctx)return;const notes=phrases[kind];if(!notes)return;
- notes.forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+i*.085;osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(kind==='wrong'?.035:.055,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,at+.23);osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.25);osc.onended=()=>{osc.disconnect();gain.disconnect()}})}catch{}
+ notes.forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+i*.085;osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(kind==='wrong'?.035:kind==='select'?.028:kind==='missionStart'?.043:.055,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,at+.23);osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.25);osc.onended=()=>{osc.disconnect();gain.disconnect()}})}catch{}
 }
