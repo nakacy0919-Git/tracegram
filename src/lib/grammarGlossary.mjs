@@ -799,10 +799,90 @@ export const GRAMMAR_GLOSSARY={
     "example": "She read the letter.",
     "translation": "彼女は手紙を読みました。",
     "point": "the letter が直接目的語。"
+  },
+  "third_person_singular": {
+    "id": "third_person_singular",
+    "term": "三人称単数",
+    "definition": "話し手 I と聞き手 you 以外の一人・一つを指す主語。一般動詞の現在形では通常 s や es が付く。",
+    "example": "My brother plays tennis.",
+    "translation": "兄はテニスをします。",
+    "point": "My brother は三人称単数なので plays。"
+  },
+  "tense_agreement": {
+    "id": "tense_agreement",
+    "term": "時制の一致",
+    "definition": "過去の発言などを間接話法で伝えるとき、文中の時制を発言時との関係に合わせること。",
+    "example": "He said he was tired.",
+    "translation": "彼は疲れていると言いました。",
+    "point": "said に合わせて am が was に変わることがある。"
+  },
+  "perfect_infinitive": {
+    "id": "perfect_infinitive",
+    "term": "完了不定詞",
+    "definition": "to have＋過去分詞で、主な動詞の時点より前に起きたことなどを表す。",
+    "example": "She seems to have left.",
+    "translation": "彼女はもう出発したようです。",
+    "point": "出発は今そう見える時点より前のこと。"
+  },
+  "bare_infinitive": {
+    "id": "bare_infinitive",
+    "term": "原形不定詞",
+    "definition": "to を付けずに使う動詞の原形。make、let や一部の知覚動詞などの後に現れる。",
+    "example": "Let him speak.",
+    "translation": "彼に話させてください。",
+    "point": "speak は to のない原形。"
+  },
+  "subject_case": {
+    "id": "subject_case",
+    "term": "主格",
+    "definition": "代名詞などが主語として働くときの形。",
+    "example": "She smiles.",
+    "translation": "彼女はほほえみます。",
+    "point": "She が主格。"
+  },
+  "object_case": {
+    "id": "object_case",
+    "term": "目的格",
+    "definition": "代名詞などが動詞や前置詞の目的語になるときの形。",
+    "example": "I spoke to him.",
+    "translation": "彼に話しかけました。",
+    "point": "him が目的格。"
+  },
+  "possessive_case": {
+    "id": "possessive_case",
+    "term": "所有格",
+    "definition": "人や物の所属・関係などを示す形。",
+    "example": "Her bag is red.",
+    "translation": "彼女のかばんは赤いです。",
+    "point": "Her が bag の持ち主を表す。"
+  },
+  "counterfactual": {
+    "id": "counterfactual",
+    "term": "反実仮想",
+    "definition": "実際の事実とは異なる状況を想像すること。",
+    "example": "If I knew the answer, I would tell you.",
+    "translation": "答えを知っていれば教えるのに。",
+    "point": "実際には答えを知らないという想定。"
+  },
+  "concession": {
+    "id": "concession",
+    "term": "譲歩",
+    "definition": "ある事情があっても、別の出来事が成り立つと伝えること。",
+    "example": "Although it was cold, we went out.",
+    "translation": "寒かったにもかかわらず外出しました。",
+    "point": "Although it was cold が譲歩。"
+  },
+  "correlative_comparison": {
+    "id": "correlative_comparison",
+    "term": "相関比較",
+    "definition": "the 比較級 ..., the 比較級 ... で、一方の変化に応じてもう一方も変化することを表す。",
+    "example": "The harder you work, the more you learn.",
+    "translation": "努力するほど多く学びます。",
+    "point": "二つの比較表現が対応する。"
   }
 };
 
-const aliases={'非制限用法':'g_relative_nonrestrictive','制限用法':'restrictive','形式主語':'subj_it','形式目的語':'obj_it','真主語':'formal_it_subject','真の主語':'formal_it_subject','真目的語':'formal_it_object','真の目的語':'formal_it_object','関係代名詞':'relative_pronoun','関係副詞':'g_relative_adverb','先行詞':'antecedent','過去分詞':'past_participle','現在分詞':'present_participle','分詞構文':'participle_clause','独立分詞構文':'g_participial_clause','完了分詞構文':'g_participial_clause','動名詞':'g_gerund','完了動名詞':'g_gerund_advanced','不定詞':'infinitive','to不定詞':'infinitive','名詞的用法':'g_inf_noun','形容詞的用法':'g_inf_adj','副詞的用法':'g_inf_adv','主語':'subject','目的語':'object','補語':'complement','修飾語':'basic_remove_m','助動詞':'g_modal_basic','受動態':'verb_passive','過去形':'g_past_simple','現在形':'g_present_simple','現在完了':'g_present_perfect','過去完了':'g_past_future_perfect','仮定法過去完了':'g_subjunctive_perfect','仮定法過去':'g_subjunctive_past','原形':'base_form','間接目的語':'indirect_object','直接目的語':'direct_object','名詞節':'subj_clause','副詞節':'adverbial_clause','間接疑問文':'g_noun_clause','前置詞句':'g_prepositions','同格':'g_apposition','倒置':'g_emphasis_inversion','強調構文':'g_emphasis_inversion','比較級':'g_comparison_degree','最上級':'g_comparison_degree','自動詞':'g_intransitive','他動詞':'g_transitive','形容詞':'g_adjectives_adverbs','副詞':'g_adjectives_adverbs','冠詞':'g_articles_nouns','疑問詞':'g_questions','等位接続詞':'g_conjunction_coord','従属接続詞':'g_conjunction_sub','第4文型':'obj_svoo','第5文型':'comp_svoc','第2文型':'comp_svc','群動詞':'verb_phrasal','節':'clause','句':'phrase'};
+const aliases={...{"三人称単数":"third_person_singular","時制の一致":"tense_agreement","完了不定詞":"perfect_infinitive","原形不定詞":"bare_infinitive","主格":"subject_case","目的格":"object_case","所有格":"possessive_case","反実仮想":"counterfactual","譲歩":"concession","相関比較":"correlative_comparison"},'非制限用法':'g_relative_nonrestrictive','制限用法':'restrictive','形式主語':'subj_it','形式目的語':'obj_it','真主語':'formal_it_subject','真の主語':'formal_it_subject','真目的語':'formal_it_object','真の目的語':'formal_it_object','関係代名詞':'relative_pronoun','関係副詞':'g_relative_adverb','先行詞':'antecedent','過去分詞':'past_participle','現在分詞':'present_participle','分詞構文':'participle_clause','独立分詞構文':'g_participial_clause','完了分詞構文':'g_participial_clause','動名詞':'g_gerund','完了動名詞':'g_gerund_advanced','不定詞':'infinitive','to不定詞':'infinitive','名詞的用法':'g_inf_noun','形容詞的用法':'g_inf_adj','副詞的用法':'g_inf_adv','主語':'subject','目的語':'object','補語':'complement','修飾語':'basic_remove_m','助動詞':'g_modal_basic','受動態':'verb_passive','過去形':'g_past_simple','現在形':'g_present_simple','現在完了':'g_present_perfect','過去完了':'g_past_future_perfect','仮定法過去完了':'g_subjunctive_perfect','仮定法過去':'g_subjunctive_past','原形':'base_form','間接目的語':'indirect_object','直接目的語':'direct_object','名詞節':'subj_clause','副詞節':'adverbial_clause','間接疑問文':'g_noun_clause','前置詞句':'g_prepositions','同格':'g_apposition','倒置':'g_emphasis_inversion','強調構文':'g_emphasis_inversion','比較級':'g_comparison_degree','最上級':'g_comparison_degree','自動詞':'g_intransitive','他動詞':'g_transitive','形容詞':'g_adjectives_adverbs','副詞':'g_adjectives_adverbs','冠詞':'g_articles_nouns','疑問詞':'g_questions','等位接続詞':'g_conjunction_coord','従属接続詞':'g_conjunction_sub','第4文型':'obj_svoo','第5文型':'comp_svoc','第2文型':'comp_svc','群動詞':'verb_phrasal','節':'clause','句':'phrase'};
 export function splitGrammarTerms(text){
  const keys=Object.keys(aliases).sort((a,b)=>b.length-a.length);
  const re=new RegExp(keys.join('|'),'g');const out=[];let at=0;
