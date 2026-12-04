@@ -20,7 +20,7 @@ export const DIAGNOSTIC_TRACE_BANK=[
       2
     ],
     "translation": "靴がぬれています。",
-    "explanation": "複数主語には are を使います。"
+    "explanation": "My shoes は複数なので、今の状態を表す be動詞 are を使います。wet は靴の状態を表す語です。"
   },
   {
     "id": "GDT-1-2",
@@ -890,6 +890,907 @@ export const DIAGNOSTIC_TRACE_BANK=[
     ],
     "translation": "腕時計を修理してもらいました。",
     "explanation": "have＋目的語＋過去分詞で何かをしてもらうことを表します。"
+  },
+  {
+    "id": "GDT-1-5",
+    "stage": 1,
+    "topic": "g_present_simple",
+    "type": "trace",
+    "prompt": "Nora feeds her cat every morning.",
+    "instruction": "毎日の習慣を表す中心の動詞をなぞろう。",
+    "tokens": [
+      "Nora",
+      "feeds",
+      "her",
+      "cat",
+      "every",
+      "morning."
+    ],
+    "targetIndices": [
+      1
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      1
+    ],
+    "translation": "ノラは毎朝猫に餌をやります。",
+    "explanation": "毎日の習慣なので現在形を使い、主語が一人のときは動詞に s を付けます。"
+  },
+  {
+    "id": "GDT-1-6",
+    "stage": 1,
+    "topic": "g_past_simple",
+    "type": "trace",
+    "prompt": "We found a shell yesterday.",
+    "instruction": "過去に起きた動作を表す動詞をなぞろう。",
+    "tokens": [
+      "We",
+      "found",
+      "a",
+      "shell",
+      "yesterday."
+    ],
+    "targetIndices": [
+      1
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      1
+    ],
+    "translation": "昨日貝殻を見つけました。",
+    "explanation": "過去の時を示す語があり、動詞も過去形です。"
+  },
+  {
+    "id": "GDT-1-7",
+    "stage": 1,
+    "topic": "g_negative",
+    "type": "trace",
+    "prompt": "Mina does not drink coffee.",
+    "instruction": "「〜しない」を表す do の仲間から動詞までなぞろう。",
+    "tokens": [
+      "Mina",
+      "does",
+      "not",
+      "drink",
+      "coffee."
+    ],
+    "targetIndices": [
+      1,
+      2,
+      3
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "translation": "ミナはコーヒーを飲みません。",
+    "explanation": "do の仲間と not、その後の動詞の原形が否定のまとまりを作ります。"
+  },
+  {
+    "id": "GDT-1-8",
+    "stage": 1,
+    "topic": "g_questions",
+    "type": "trace",
+    "prompt": "What time does the shop close?",
+    "instruction": "「何時に」を尋ねる疑問詞のまとまりをなぞろう。",
+    "tokens": [
+      "What",
+      "time",
+      "does",
+      "the",
+      "shop",
+      "close?"
+    ],
+    "targetIndices": [
+      0,
+      1
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      0,
+      1
+    ],
+    "translation": "その店は何時に閉まりますか。",
+    "explanation": "What time の2語で時刻を尋ねます。"
+  },
+  {
+    "id": "GDT-2-5",
+    "stage": 2,
+    "topic": "g_future_forms",
+    "type": "trace",
+    "prompt": "We are going to visit the zoo tomorrow.",
+    "instruction": "これからする予定を表す be going to とその後の動詞をなぞろう。",
+    "tokens": [
+      "We",
+      "are",
+      "going",
+      "to",
+      "visit",
+      "the",
+      "zoo",
+      "tomorrow."
+    ],
+    "targetIndices": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "translation": "明日動物園を訪れる予定です。",
+    "explanation": "be going to の後に動詞の原形を置いて予定を表します。"
+  },
+  {
+    "id": "GDT-2-6",
+    "stage": 2,
+    "topic": "g_modal_basic",
+    "type": "trace",
+    "prompt": "This robot can carry heavy boxes.",
+    "instruction": "「〜できる」を表す助動詞と動詞をなぞろう。",
+    "tokens": [
+      "This",
+      "robot",
+      "can",
+      "carry",
+      "heavy",
+      "boxes."
+    ],
+    "targetIndices": [
+      2,
+      3
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      2,
+      3
+    ],
+    "translation": "このロボットは重い箱を運べます。",
+    "explanation": "can は能力を表し、その後に動詞の原形を置きます。"
+  },
+  {
+    "id": "GDT-2-7",
+    "stage": 2,
+    "topic": "g_comparison_equal",
+    "type": "trace",
+    "prompt": "The blue rope is as long as the red one.",
+    "instruction": "「同じくらい〜」を表す2つの as と間の形容詞をなぞろう。",
+    "tokens": [
+      "The",
+      "blue",
+      "rope",
+      "is",
+      "as",
+      "long",
+      "as",
+      "the",
+      "red",
+      "one."
+    ],
+    "targetIndices": [
+      4,
+      5,
+      6
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      4,
+      5,
+      6
+    ],
+    "translation": "青いロープは赤いものと同じくらい長いです。",
+    "explanation": "as＋形容詞の原級＋as で同程度の比較を表します。比較する相手は含めません。"
+  },
+  {
+    "id": "GDT-2-8",
+    "stage": 2,
+    "topic": "g_conjunction_sub",
+    "type": "trace",
+    "prompt": "I closed the window because the room was cold .",
+    "instruction": "「なぜ？」に答える because から始まる部分をなぞろう。",
+    "tokens": [
+      "I",
+      "closed",
+      "the",
+      "window",
+      "because",
+      "the",
+      "room",
+      "was",
+      "cold",
+      "."
+    ],
+    "targetIndices": [
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "translation": "部屋が寒かったので窓を閉めました。",
+    "explanation": "because が理由を示し、その後の主語と動詞も理由の内容に含まれます。"
+  },
+  {
+    "id": "GDT-3-5",
+    "stage": 3,
+    "topic": "g_present_perfect",
+    "type": "trace",
+    "prompt": "I have visited that island twice.",
+    "instruction": "今までの経験を表す have と過去分詞をなぞろう。",
+    "tokens": [
+      "I",
+      "have",
+      "visited",
+      "that",
+      "island",
+      "twice."
+    ],
+    "targetIndices": [
+      1,
+      2
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      1,
+      2
+    ],
+    "translation": "その島を2回訪れたことがあります。",
+    "explanation": "have＋過去分詞で今までの経験を表します。回数や時を示す語は選びません。"
+  },
+  {
+    "id": "GDT-3-6",
+    "stage": 3,
+    "topic": "verb_passive",
+    "type": "trace",
+    "prompt": "The gate was locked at six.",
+    "instruction": "「〜された」を表す be動詞と過去分詞をなぞろう。",
+    "tokens": [
+      "The",
+      "gate",
+      "was",
+      "locked",
+      "at",
+      "six."
+    ],
+    "targetIndices": [
+      2,
+      3
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      2,
+      3
+    ],
+    "translation": "門は6時に施錠されました。",
+    "explanation": "主語は動作をする側ではなく受ける側なので be＋過去分詞を使います。"
+  },
+  {
+    "id": "GDT-3-7",
+    "stage": 3,
+    "topic": "g_relative_object",
+    "type": "trace",
+    "prompt": "The scarf my aunt knitted is warm.",
+    "instruction": "光っている物を「誰がどうしたものか」と説明する部分全体をなぞろう。",
+    "tokens": [
+      "The",
+      "scarf",
+      "my",
+      "aunt",
+      "knitted",
+      "is",
+      "warm."
+    ],
+    "targetIndices": [
+      2,
+      3,
+      4
+    ],
+    "modifiedIndices": [
+      1
+    ],
+    "answer": [
+      2,
+      3,
+      4
+    ],
+    "translation": "おばが編んだマフラーは暖かいです。",
+    "explanation": "目的格の関係代名詞が省略されていても、その後の主語と動詞を含む節が名詞を説明します。"
+  },
+  {
+    "id": "GDT-3-8",
+    "stage": 3,
+    "topic": "g_wh_inf",
+    "type": "trace",
+    "prompt": "I know where to park the car .",
+    "instruction": "「どこで〜すればよいか」のまとまりをなぞろう。",
+    "tokens": [
+      "I",
+      "know",
+      "where",
+      "to",
+      "park",
+      "the",
+      "car",
+      "."
+    ],
+    "targetIndices": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "translation": "どこに車を止めればよいか知っています。",
+    "explanation": "疑問詞 where と to不定詞がまとまりになり、know の内容を表します。"
+  },
+  {
+    "id": "GDT-4-5",
+    "stage": 4,
+    "topic": "g_relative_nonrestrictive",
+    "type": "trace",
+    "prompt": "My uncle, who lives in Sendai, visits us every summer.",
+    "instruction": "光っている名詞に追加情報を伝える、コンマの後のまとまりをなぞろう。",
+    "tokens": [
+      "My",
+      "uncle,",
+      "who",
+      "lives",
+      "in",
+      "Sendai,",
+      "visits",
+      "us",
+      "every",
+      "summer."
+    ],
+    "targetIndices": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "modifiedIndices": [
+      1
+    ],
+    "answer": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "translation": "おじは仙台に住んでいて、毎夏私たちを訪ねます。",
+    "explanation": "コンマで区切られた関係詞節は、すでに話題になっている人について補足情報を伝えます。"
+  },
+  {
+    "id": "GDT-4-6",
+    "stage": 4,
+    "topic": "g_past_future_perfect",
+    "type": "trace",
+    "prompt": "The guests had left before I arrived.",
+    "instruction": "ある過去の出来事より前に完了した動作を表す had と過去分詞をなぞろう。",
+    "tokens": [
+      "The",
+      "guests",
+      "had",
+      "left",
+      "before",
+      "I",
+      "arrived."
+    ],
+    "targetIndices": [
+      2,
+      3
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      2,
+      3
+    ],
+    "translation": "私が到着する前に客たちは帰っていました。",
+    "explanation": "過去の到着よりさらに前に起きたことを had＋過去分詞で表します。"
+  },
+  {
+    "id": "GDT-4-7",
+    "stage": 4,
+    "topic": "obj_svoo",
+    "type": "trace",
+    "prompt": "Lena sent her cousin a postcard.",
+    "instruction": "「誰に」に当たる受け取る相手をなぞろう。",
+    "tokens": [
+      "Lena",
+      "sent",
+      "her",
+      "cousin",
+      "a",
+      "postcard."
+    ],
+    "targetIndices": [
+      2,
+      3
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      2,
+      3
+    ],
+    "translation": "レナはいとこに絵はがきを送りました。",
+    "explanation": "動詞の後に受け取る相手と物が並ぶ第4文型です。受け取る相手だけを選びます。"
+  },
+  {
+    "id": "GDT-4-8",
+    "stage": 4,
+    "topic": "g_svoc_inf",
+    "type": "trace",
+    "prompt": "The coach asked us to stay calm .",
+    "instruction": "光っている人が「何をするように」言われたかを表す to からのまとまりをなぞろう。",
+    "tokens": [
+      "The",
+      "coach",
+      "asked",
+      "us",
+      "to",
+      "stay",
+      "calm",
+      "."
+    ],
+    "targetIndices": [
+      4,
+      5,
+      6
+    ],
+    "modifiedIndices": [
+      3
+    ],
+    "answer": [
+      4,
+      5,
+      6
+    ],
+    "translation": "コーチは私たちに落ち着いているよう頼みました。",
+    "explanation": "ask や tell の後の人と to不定詞を組み合わせると、依頼や指示の内容を表せます。"
+  },
+  {
+    "id": "GDT-5-5",
+    "stage": 5,
+    "topic": "g_relative_possessive",
+    "type": "trace",
+    "prompt": "The artist whose studio is nearby paints landscapes.",
+    "instruction": "光っている人の持ち物や家族について説明する whose からのまとまりをなぞろう。",
+    "tokens": [
+      "The",
+      "artist",
+      "whose",
+      "studio",
+      "is",
+      "nearby",
+      "paints",
+      "landscapes."
+    ],
+    "targetIndices": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "modifiedIndices": [
+      1
+    ],
+    "answer": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "translation": "アトリエが近くにある画家は風景画を描きます。",
+    "explanation": "whose は直前の名詞との所有・関係を示し、その後の名詞と動詞までが説明の範囲です。"
+  },
+  {
+    "id": "GDT-5-6",
+    "stage": 5,
+    "topic": "g_comparison_advanced",
+    "type": "trace",
+    "prompt": "This garden is twice as wide as ours.",
+    "instruction": "「〜の2倍の大きさ」を表す倍数と as から2つ目の as までなぞろう。",
+    "tokens": [
+      "This",
+      "garden",
+      "is",
+      "twice",
+      "as",
+      "wide",
+      "as",
+      "ours."
+    ],
+    "targetIndices": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "translation": "この庭は私たちの庭の2倍の幅です。",
+    "explanation": "倍数＋as＋原級＋as で比を表します。比較対象は含めません。"
+  },
+  {
+    "id": "GDT-5-7",
+    "stage": 5,
+    "topic": "g_gerund_advanced",
+    "type": "trace",
+    "prompt": "He admitted having copied the answer .",
+    "instruction": "光っている動詞に続く「以前に〜したこと」を表す having からのまとまりをなぞろう。",
+    "tokens": [
+      "He",
+      "admitted",
+      "having",
+      "copied",
+      "the",
+      "answer",
+      "."
+    ],
+    "targetIndices": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "modifiedIndices": [
+      1
+    ],
+    "answer": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "translation": "彼は答えを写したことを認めました。",
+    "explanation": "having＋過去分詞は主節の動詞より前の行為を表す完了動名詞です。"
+  },
+  {
+    "id": "GDT-5-8",
+    "stage": 5,
+    "topic": "g_subjunctive_past",
+    "type": "trace",
+    "prompt": "If I knew the password, I could open the file.",
+    "instruction": "現実とは違う「もし今〜なら」の条件全体を if からなぞろう。",
+    "tokens": [
+      "If",
+      "I",
+      "knew",
+      "the",
+      "password,",
+      "I",
+      "could",
+      "open",
+      "the",
+      "file."
+    ],
+    "targetIndices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "translation": "パスワードを知っていればファイルを開けるのに。",
+    "explanation": "現在の事実と異なる仮定を if＋過去形で表します。"
+  },
+  {
+    "id": "GDT-6-5",
+    "stage": 6,
+    "topic": "g_emphasis_inversion",
+    "type": "trace",
+    "prompt": "It was last Monday that we met her.",
+    "instruction": "「〜こそ」と特に強調されている時の表現だけをなぞろう。",
+    "tokens": [
+      "It",
+      "was",
+      "last",
+      "Monday",
+      "that",
+      "we",
+      "met",
+      "her."
+    ],
+    "targetIndices": [
+      2,
+      3
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      2,
+      3
+    ],
+    "translation": "私たちが彼女に会ったのは先週の月曜日でした。",
+    "explanation": "It was A that ... の A に置かれた部分が強調されています。"
+  },
+  {
+    "id": "GDT-6-6",
+    "stage": 6,
+    "topic": "g_apposition",
+    "type": "trace",
+    "prompt": "The hope that peace would return united the community.",
+    "instruction": "光っている名詞が「具体的にどんな内容か」を説明する that のまとまりをなぞろう。",
+    "tokens": [
+      "The",
+      "hope",
+      "that",
+      "peace",
+      "would",
+      "return",
+      "united",
+      "the",
+      "community."
+    ],
+    "targetIndices": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "modifiedIndices": [
+      1
+    ],
+    "answer": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "translation": "平和が戻るという希望が地域を団結させました。",
+    "explanation": "同格の that は名詞の具体的な内容を表し、後ろに文として必要な主語と動詞がそろいます。"
+  },
+  {
+    "id": "GDT-6-7",
+    "stage": 6,
+    "topic": "g_wish_asif",
+    "type": "trace",
+    "prompt": "I wish I had brought my camera .",
+    "instruction": "過去のことへの「〜していればよかった」という願いの内容をなぞろう。",
+    "tokens": [
+      "I",
+      "wish",
+      "I",
+      "had",
+      "brought",
+      "my",
+      "camera",
+      "."
+    ],
+    "targetIndices": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "translation": "カメラを持ってきていればよかった。",
+    "explanation": "wish の後の過去完了は、実現しなかった過去のことへの後悔を表します。"
+  },
+  {
+    "id": "GDT-6-8",
+    "stage": 6,
+    "topic": "g_relative_compound",
+    "type": "trace",
+    "prompt": "Wherever you go, keep your ticket with you.",
+    "instruction": "「どこへ行っても」に当たる条件全体をなぞろう。",
+    "tokens": [
+      "Wherever",
+      "you",
+      "go,",
+      "keep",
+      "your",
+      "ticket",
+      "with",
+      "you."
+    ],
+    "targetIndices": [
+      0,
+      1,
+      2
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "translation": "どこへ行っても切符を持っていてください。",
+    "explanation": "wherever は場所について例外のない条件を表します。"
+  },
+  {
+    "id": "GDT-7-5",
+    "stage": 7,
+    "topic": "g_participial_clause",
+    "type": "trace",
+    "prompt": "The rain having stopped, we continued our hike.",
+    "instruction": "主な出来事とは別の主語を持つ、文頭の分詞構文全体をなぞろう。",
+    "tokens": [
+      "The",
+      "rain",
+      "having",
+      "stopped,",
+      "we",
+      "continued",
+      "our",
+      "hike."
+    ],
+    "targetIndices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "translation": "雨がやんだのでハイキングを続けました。",
+    "explanation": "独立分詞構文は主節とは異なる主語を持ち、having＋過去分詞は先に終わった出来事を表します。"
+  },
+  {
+    "id": "GDT-7-6",
+    "stage": 7,
+    "topic": "g_conjunction_advanced",
+    "type": "trace",
+    "prompt": "You may borrow the bike as long as you return it tonight .",
+    "instruction": "「〜という条件で」を表す as long as から始まる部分をなぞろう。",
+    "tokens": [
+      "You",
+      "may",
+      "borrow",
+      "the",
+      "bike",
+      "as",
+      "long",
+      "as",
+      "you",
+      "return",
+      "it",
+      "tonight",
+      "."
+    ],
+    "targetIndices": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "modifiedIndices": [],
+    "answer": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "translation": "今夜返すなら自転車を借りてよいです。",
+    "explanation": "as long as は条件を示す接続表現で、後の節までが条件の内容です。"
+  },
+  {
+    "id": "GDT-7-7",
+    "stage": 7,
+    "topic": "obj_it",
+    "type": "trace",
+    "prompt": "They found it difficult to reach an agreement .",
+    "instruction": "光っている it に対応する「何を難しいと感じたか」の内容をなぞろう。",
+    "tokens": [
+      "They",
+      "found",
+      "it",
+      "difficult",
+      "to",
+      "reach",
+      "an",
+      "agreement",
+      "."
+    ],
+    "targetIndices": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "modifiedIndices": [
+      2
+    ],
+    "answer": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "translation": "彼らは合意に達するのが難しいと感じました。",
+    "explanation": "形式目的語 it が先に置かれ、本当の内容は後ろの不定詞句です。"
+  },
+  {
+    "id": "GDT-7-8",
+    "stage": 7,
+    "topic": "g_seem",
+    "type": "trace",
+    "prompt": "The children seem to be enjoying the trip .",
+    "instruction": "光っている動詞に続く「今〜しているようだ」の内容をなぞろう。",
+    "tokens": [
+      "The",
+      "children",
+      "seem",
+      "to",
+      "be",
+      "enjoying",
+      "the",
+      "trip",
+      "."
+    ],
+    "targetIndices": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "modifiedIndices": [
+      2
+    ],
+    "answer": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "translation": "子どもたちは旅行を楽しんでいるようです。",
+    "explanation": "seem＋to be＋ing形で、今進行しているように見える動作を表します。"
   }
 ];
 export const ADDITIONAL_TRACE_PRACTICE=[
@@ -911,7 +1812,7 @@ export const ADDITIONAL_TRACE_PRACTICE=[
       "hint": "今の状態を表す be動詞を1語なぞろう。",
       "plainInstruction": "今の状態を表す be動詞を1語なぞろう。",
       "translation": "窓が開いています。",
-      "explanation": "複数主語には are を使います。",
+      "explanation": "The windows は複数なので、今の状態を表す be動詞 are を使います。open は窓の状態を表す語です。",
       "level": 1,
       "grammarPoints": [
         "g_be_verb"
@@ -1764,6 +2665,891 @@ export const ADDITIONAL_TRACE_PRACTICE=[
       "level": 3,
       "grammarPoints": [
         "g_perception_part"
+      ]
+    }
+  },
+  {
+    "topic": "g_present_simple",
+    "problem": {
+      "id": "newtrace-g_present_simple-b-215",
+      "tokens": [
+        "Sam",
+        "waters",
+        "the",
+        "plants",
+        "every",
+        "evening."
+      ],
+      "targetIndices": [
+        1
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "毎日の習慣を表す中心の動詞をなぞろう。",
+      "plainInstruction": "毎日の習慣を表す中心の動詞をなぞろう。",
+      "translation": "サムは毎晩植物に水をやります。",
+      "explanation": "毎日の習慣なので現在形を使い、主語が一人のときは動詞に s を付けます。",
+      "level": 1,
+      "grammarPoints": [
+        "g_present_simple"
+      ]
+    }
+  },
+  {
+    "topic": "g_past_simple",
+    "problem": {
+      "id": "newtrace-g_past_simple-b-216",
+      "tokens": [
+        "They",
+        "chose",
+        "a",
+        "new",
+        "song",
+        "last",
+        "week."
+      ],
+      "targetIndices": [
+        1
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "過去に起きた動作を表す動詞をなぞろう。",
+      "plainInstruction": "過去に起きた動作を表す動詞をなぞろう。",
+      "translation": "彼らは先週新しい曲を選びました。",
+      "explanation": "過去の時を示す語があり、動詞も過去形です。",
+      "level": 1,
+      "grammarPoints": [
+        "g_past_simple"
+      ]
+    }
+  },
+  {
+    "topic": "g_negative",
+    "problem": {
+      "id": "newtrace-g_negative-b-217",
+      "tokens": [
+        "Tom",
+        "did",
+        "not",
+        "open",
+        "the",
+        "box."
+      ],
+      "targetIndices": [
+        1,
+        2,
+        3
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「〜しない」を表す do の仲間から動詞までなぞろう。",
+      "plainInstruction": "「〜しない」を表す do の仲間から動詞までなぞろう。",
+      "translation": "トムは箱を開けませんでした。",
+      "explanation": "do の仲間と not、その後の動詞の原形が否定のまとまりを作ります。",
+      "level": 1,
+      "grammarPoints": [
+        "g_negative"
+      ]
+    }
+  },
+  {
+    "topic": "g_questions",
+    "problem": {
+      "id": "newtrace-g_questions-b-218",
+      "tokens": [
+        "What",
+        "time",
+        "did",
+        "you",
+        "leave",
+        "home?"
+      ],
+      "targetIndices": [
+        0,
+        1
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「何時に」を尋ねる疑問詞のまとまりをなぞろう。",
+      "plainInstruction": "「何時に」を尋ねる疑問詞のまとまりをなぞろう。",
+      "translation": "何時に家を出ましたか。",
+      "explanation": "What time の2語で時刻を尋ねます。",
+      "level": 1,
+      "grammarPoints": [
+        "g_questions"
+      ]
+    }
+  },
+  {
+    "topic": "g_future_forms",
+    "problem": {
+      "id": "newtrace-g_future_forms-b-225",
+      "tokens": [
+        "She",
+        "is",
+        "going",
+        "to",
+        "bake",
+        "bread",
+        "this",
+        "weekend."
+      ],
+      "targetIndices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "これからする予定を表す be going to とその後の動詞をなぞろう。",
+      "plainInstruction": "これからする予定を表す be going to とその後の動詞をなぞろう。",
+      "translation": "彼女は今週末パンを焼く予定です。",
+      "explanation": "be going to の後に動詞の原形を置いて予定を表します。",
+      "level": 1,
+      "grammarPoints": [
+        "g_future_forms"
+      ]
+    }
+  },
+  {
+    "topic": "g_modal_basic",
+    "problem": {
+      "id": "newtrace-g_modal_basic-b-226",
+      "tokens": [
+        "My",
+        "cousin",
+        "can",
+        "repair",
+        "computers."
+      ],
+      "targetIndices": [
+        2,
+        3
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「〜できる」を表す助動詞と動詞をなぞろう。",
+      "plainInstruction": "「〜できる」を表す助動詞と動詞をなぞろう。",
+      "translation": "私のいとこはコンピューターを修理できます。",
+      "explanation": "can は能力を表し、その後に動詞の原形を置きます。",
+      "level": 1,
+      "grammarPoints": [
+        "g_modal_basic"
+      ]
+    }
+  },
+  {
+    "topic": "g_comparison_equal",
+    "problem": {
+      "id": "newtrace-g_comparison_equal-b-227",
+      "tokens": [
+        "This",
+        "tower",
+        "is",
+        "as",
+        "tall",
+        "as",
+        "that",
+        "building."
+      ],
+      "targetIndices": [
+        3,
+        4,
+        5
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「同じくらい〜」を表す2つの as と間の形容詞をなぞろう。",
+      "plainInstruction": "「同じくらい〜」を表す2つの as と間の形容詞をなぞろう。",
+      "translation": "この塔はあの建物と同じくらい高いです。",
+      "explanation": "as＋形容詞の原級＋as で同程度の比較を表します。比較する相手は含めません。",
+      "level": 1,
+      "grammarPoints": [
+        "g_comparison_equal"
+      ]
+    }
+  },
+  {
+    "topic": "g_conjunction_sub",
+    "problem": {
+      "id": "newtrace-g_conjunction_sub-b-228",
+      "tokens": [
+        "We",
+        "stayed",
+        "inside",
+        "because",
+        "it",
+        "was",
+        "raining",
+        "."
+      ],
+      "targetIndices": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「なぜ？」に答える because から始まる部分をなぞろう。",
+      "plainInstruction": "「なぜ？」に答える because から始まる部分をなぞろう。",
+      "translation": "雨が降っていたので屋内にいました。",
+      "explanation": "because が理由を示し、その後の主語と動詞も理由の内容に含まれます。",
+      "level": 1,
+      "grammarPoints": [
+        "g_conjunction_sub"
+      ]
+    }
+  },
+  {
+    "topic": "g_present_perfect",
+    "problem": {
+      "id": "newtrace-g_present_perfect-b-235",
+      "tokens": [
+        "We",
+        "have",
+        "tried",
+        "this",
+        "game",
+        "before."
+      ],
+      "targetIndices": [
+        1,
+        2
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "今までの経験を表す have と過去分詞をなぞろう。",
+      "plainInstruction": "今までの経験を表す have と過去分詞をなぞろう。",
+      "translation": "以前このゲームを試したことがあります。",
+      "explanation": "have＋過去分詞で今までの経験を表します。回数や時を示す語は選びません。",
+      "level": 1,
+      "grammarPoints": [
+        "g_present_perfect"
+      ]
+    }
+  },
+  {
+    "topic": "verb_passive",
+    "problem": {
+      "id": "newtrace-verb_passive-b-236",
+      "tokens": [
+        "The",
+        "room",
+        "was",
+        "decorated",
+        "for",
+        "the",
+        "party."
+      ],
+      "targetIndices": [
+        2,
+        3
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「〜された」を表す be動詞と過去分詞をなぞろう。",
+      "plainInstruction": "「〜された」を表す be動詞と過去分詞をなぞろう。",
+      "translation": "部屋はパーティーのために飾られました。",
+      "explanation": "主語は動作をする側ではなく受ける側なので be＋過去分詞を使います。",
+      "level": 1,
+      "grammarPoints": [
+        "verb_passive"
+      ]
+    }
+  },
+  {
+    "topic": "g_relative_object",
+    "problem": {
+      "id": "newtrace-g_relative_object-b-237",
+      "tokens": [
+        "The",
+        "bread",
+        "my",
+        "father",
+        "baked",
+        "smells",
+        "wonderful."
+      ],
+      "targetIndices": [
+        2,
+        3,
+        4
+      ],
+      "modifiedIndices": [
+        1
+      ],
+      "targetRole": "TRACE",
+      "hint": "光っている物を「誰がどうしたものか」と説明する部分全体をなぞろう。",
+      "plainInstruction": "光っている物を「誰がどうしたものか」と説明する部分全体をなぞろう。",
+      "translation": "父が焼いたパンはいい匂いがします。",
+      "explanation": "目的格の関係代名詞が省略されていても、その後の主語と動詞を含む節が名詞を説明します。",
+      "level": 1,
+      "grammarPoints": [
+        "g_relative_object"
+      ]
+    }
+  },
+  {
+    "topic": "g_wh_inf",
+    "problem": {
+      "id": "newtrace-g_wh_inf-b-238",
+      "tokens": [
+        "She",
+        "knows",
+        "where",
+        "to",
+        "buy",
+        "fresh",
+        "bread",
+        "."
+      ],
+      "targetIndices": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「どこで〜すればよいか」のまとまりをなぞろう。",
+      "plainInstruction": "「どこで〜すればよいか」のまとまりをなぞろう。",
+      "translation": "どこで焼きたてのパンを買えばよいか知っています。",
+      "explanation": "疑問詞 where と to不定詞がまとまりになり、know の内容を表します。",
+      "level": 1,
+      "grammarPoints": [
+        "g_wh_inf"
+      ]
+    }
+  },
+  {
+    "topic": "g_relative_nonrestrictive",
+    "problem": {
+      "id": "newtrace-g_relative_nonrestrictive-i-245",
+      "tokens": [
+        "Our",
+        "guide,",
+        "who",
+        "speaks",
+        "three",
+        "languages,",
+        "helped",
+        "us."
+      ],
+      "targetIndices": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "modifiedIndices": [
+        1
+      ],
+      "targetRole": "TRACE",
+      "hint": "光っている名詞に追加情報を伝える、コンマの後のまとまりをなぞろう。",
+      "plainInstruction": "光っている名詞に追加情報を伝える、コンマの後のまとまりをなぞろう。",
+      "translation": "ガイドは3言語を話し、私たちを助けてくれました。",
+      "explanation": "コンマで区切られた関係詞節は、すでに話題になっている人について補足情報を伝えます。",
+      "level": 2,
+      "grammarPoints": [
+        "g_relative_nonrestrictive"
+      ]
+    }
+  },
+  {
+    "topic": "g_past_future_perfect",
+    "problem": {
+      "id": "newtrace-g_past_future_perfect-i-246",
+      "tokens": [
+        "The",
+        "show",
+        "had",
+        "ended",
+        "before",
+        "we",
+        "reached",
+        "the",
+        "hall."
+      ],
+      "targetIndices": [
+        2,
+        3
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "ある過去の出来事より前に完了した動作を表す had と過去分詞をなぞろう。",
+      "plainInstruction": "ある過去の出来事より前に完了した動作を表す had と過去分詞をなぞろう。",
+      "translation": "私たちがホールに着く前に公演は終わっていました。",
+      "explanation": "過去の到着よりさらに前に起きたことを had＋過去分詞で表します。",
+      "level": 2,
+      "grammarPoints": [
+        "g_past_future_perfect"
+      ]
+    }
+  },
+  {
+    "topic": "obj_svoo",
+    "problem": {
+      "id": "newtrace-obj_svoo-i-247",
+      "tokens": [
+        "Owen",
+        "showed",
+        "his",
+        "neighbor",
+        "a",
+        "photograph."
+      ],
+      "targetIndices": [
+        2,
+        3
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「誰に」に当たる受け取る相手をなぞろう。",
+      "plainInstruction": "「誰に」に当たる受け取る相手をなぞろう。",
+      "translation": "オーウェンは近所の人に写真を見せました。",
+      "explanation": "動詞の後に受け取る相手と物が並ぶ第4文型です。受け取る相手だけを選びます。",
+      "level": 2,
+      "grammarPoints": [
+        "obj_svoo"
+      ]
+    }
+  },
+  {
+    "topic": "g_svoc_inf",
+    "problem": {
+      "id": "newtrace-g_svoc_inf-i-248",
+      "tokens": [
+        "The",
+        "nurse",
+        "told",
+        "me",
+        "to",
+        "sit",
+        "here",
+        "."
+      ],
+      "targetIndices": [
+        4,
+        5,
+        6
+      ],
+      "modifiedIndices": [
+        3
+      ],
+      "targetRole": "TRACE",
+      "hint": "光っている人が「何をするように」言われたかを表す to からのまとまりをなぞろう。",
+      "plainInstruction": "光っている人が「何をするように」言われたかを表す to からのまとまりをなぞろう。",
+      "translation": "看護師は私にここに座るよう言いました。",
+      "explanation": "ask や tell の後の人と to不定詞を組み合わせると、依頼や指示の内容を表せます。",
+      "level": 2,
+      "grammarPoints": [
+        "g_svoc_inf"
+      ]
+    }
+  },
+  {
+    "topic": "g_relative_possessive",
+    "problem": {
+      "id": "newtrace-g_relative_possessive-i-255",
+      "tokens": [
+        "The",
+        "student",
+        "whose",
+        "sister",
+        "lives",
+        "abroad",
+        "studies",
+        "French."
+      ],
+      "targetIndices": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "modifiedIndices": [
+        1
+      ],
+      "targetRole": "TRACE",
+      "hint": "光っている人の持ち物や家族について説明する whose からのまとまりをなぞろう。",
+      "plainInstruction": "光っている人の持ち物や家族について説明する whose からのまとまりをなぞろう。",
+      "translation": "姉妹が海外に住む生徒はフランス語を学びます。",
+      "explanation": "whose は直前の名詞との所有・関係を示し、その後の名詞と動詞までが説明の範囲です。",
+      "level": 2,
+      "grammarPoints": [
+        "g_relative_possessive"
+      ]
+    }
+  },
+  {
+    "topic": "g_comparison_advanced",
+    "problem": {
+      "id": "newtrace-g_comparison_advanced-i-256",
+      "tokens": [
+        "The",
+        "new",
+        "screen",
+        "is",
+        "twice",
+        "as",
+        "large",
+        "as",
+        "the",
+        "old",
+        "one."
+      ],
+      "targetIndices": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「〜の2倍の大きさ」を表す倍数と as から2つ目の as までなぞろう。",
+      "plainInstruction": "「〜の2倍の大きさ」を表す倍数と as から2つ目の as までなぞろう。",
+      "translation": "新しい画面は古いものの2倍の大きさです。",
+      "explanation": "倍数＋as＋原級＋as で比を表します。比較対象は含めません。",
+      "level": 2,
+      "grammarPoints": [
+        "g_comparison_advanced"
+      ]
+    }
+  },
+  {
+    "topic": "g_gerund_advanced",
+    "problem": {
+      "id": "newtrace-g_gerund_advanced-i-257",
+      "tokens": [
+        "She",
+        "denied",
+        "having",
+        "taken",
+        "the",
+        "key",
+        "."
+      ],
+      "targetIndices": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "modifiedIndices": [
+        1
+      ],
+      "targetRole": "TRACE",
+      "hint": "光っている動詞に続く「以前に〜したこと」を表す having からのまとまりをなぞろう。",
+      "plainInstruction": "光っている動詞に続く「以前に〜したこと」を表す having からのまとまりをなぞろう。",
+      "translation": "彼女は鍵を取ったことを否定しました。",
+      "explanation": "having＋過去分詞は主節の動詞より前の行為を表す完了動名詞です。",
+      "level": 2,
+      "grammarPoints": [
+        "g_gerund_advanced"
+      ]
+    }
+  },
+  {
+    "topic": "g_subjunctive_past",
+    "problem": {
+      "id": "newtrace-g_subjunctive_past-i-258",
+      "tokens": [
+        "If",
+        "we",
+        "lived",
+        "closer,",
+        "we",
+        "could",
+        "meet",
+        "more",
+        "often."
+      ],
+      "targetIndices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "現実とは違う「もし今〜なら」の条件全体を if からなぞろう。",
+      "plainInstruction": "現実とは違う「もし今〜なら」の条件全体を if からなぞろう。",
+      "translation": "もっと近くに住んでいれば頻繁に会えるのに。",
+      "explanation": "現在の事実と異なる仮定を if＋過去形で表します。",
+      "level": 2,
+      "grammarPoints": [
+        "g_subjunctive_past"
+      ]
+    }
+  },
+  {
+    "topic": "g_emphasis_inversion",
+    "problem": {
+      "id": "newtrace-g_emphasis_inversion-a-265",
+      "tokens": [
+        "It",
+        "was",
+        "at",
+        "noon",
+        "that",
+        "the",
+        "lights",
+        "went",
+        "out."
+      ],
+      "targetIndices": [
+        2,
+        3
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「〜こそ」と特に強調されている時の表現だけをなぞろう。",
+      "plainInstruction": "「〜こそ」と特に強調されている時の表現だけをなぞろう。",
+      "translation": "明かりが消えたのは正午でした。",
+      "explanation": "It was A that ... の A に置かれた部分が強調されています。",
+      "level": 3,
+      "grammarPoints": [
+        "g_emphasis_inversion"
+      ]
+    }
+  },
+  {
+    "topic": "g_apposition",
+    "problem": {
+      "id": "newtrace-g_apposition-a-266",
+      "tokens": [
+        "The",
+        "belief",
+        "that",
+        "practice",
+        "matters",
+        "motivated",
+        "the",
+        "team."
+      ],
+      "targetIndices": [
+        2,
+        3,
+        4
+      ],
+      "modifiedIndices": [
+        1
+      ],
+      "targetRole": "TRACE",
+      "hint": "光っている名詞が「具体的にどんな内容か」を説明する that のまとまりをなぞろう。",
+      "plainInstruction": "光っている名詞が「具体的にどんな内容か」を説明する that のまとまりをなぞろう。",
+      "translation": "練習が大切だという信念がチームを励ましました。",
+      "explanation": "同格の that は名詞の具体的な内容を表し、後ろに文として必要な主語と動詞がそろいます。",
+      "level": 3,
+      "grammarPoints": [
+        "g_apposition"
+      ]
+    }
+  },
+  {
+    "topic": "g_wish_asif",
+    "problem": {
+      "id": "newtrace-g_wish_asif-a-267",
+      "tokens": [
+        "She",
+        "wishes",
+        "she",
+        "had",
+        "saved",
+        "the",
+        "receipt",
+        "."
+      ],
+      "targetIndices": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "過去のことへの「〜していればよかった」という願いの内容をなぞろう。",
+      "plainInstruction": "過去のことへの「〜していればよかった」という願いの内容をなぞろう。",
+      "translation": "彼女はレシートを取っておけばよかったと思っています。",
+      "explanation": "wish の後の過去完了は、実現しなかった過去のことへの後悔を表します。",
+      "level": 3,
+      "grammarPoints": [
+        "g_wish_asif"
+      ]
+    }
+  },
+  {
+    "topic": "g_relative_compound",
+    "problem": {
+      "id": "newtrace-g_relative_compound-a-268",
+      "tokens": [
+        "Wherever",
+        "we",
+        "travel,",
+        "we",
+        "try",
+        "local",
+        "food."
+      ],
+      "targetIndices": [
+        0,
+        1,
+        2
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「どこへ行っても」に当たる条件全体をなぞろう。",
+      "plainInstruction": "「どこへ行っても」に当たる条件全体をなぞろう。",
+      "translation": "どこへ旅行しても地元の料理を試します。",
+      "explanation": "wherever は場所について例外のない条件を表します。",
+      "level": 3,
+      "grammarPoints": [
+        "g_relative_compound"
+      ]
+    }
+  },
+  {
+    "topic": "g_participial_clause",
+    "problem": {
+      "id": "newtrace-g_participial_clause-a-275",
+      "tokens": [
+        "The",
+        "meeting",
+        "having",
+        "ended,",
+        "we",
+        "returned",
+        "to",
+        "our",
+        "desks."
+      ],
+      "targetIndices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "主な出来事とは別の主語を持つ、文頭の分詞構文全体をなぞろう。",
+      "plainInstruction": "主な出来事とは別の主語を持つ、文頭の分詞構文全体をなぞろう。",
+      "translation": "会議が終わったので席に戻りました。",
+      "explanation": "独立分詞構文は主節とは異なる主語を持ち、having＋過去分詞は先に終わった出来事を表します。",
+      "level": 3,
+      "grammarPoints": [
+        "g_participial_clause"
+      ]
+    }
+  },
+  {
+    "topic": "g_conjunction_advanced",
+    "problem": {
+      "id": "newtrace-g_conjunction_advanced-a-276",
+      "tokens": [
+        "You",
+        "can",
+        "join",
+        "us",
+        "as",
+        "long",
+        "as",
+        "you",
+        "arrive",
+        "on",
+        "time",
+        "."
+      ],
+      "targetIndices": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "modifiedIndices": [],
+      "targetRole": "TRACE",
+      "hint": "「〜という条件で」を表す as long as から始まる部分をなぞろう。",
+      "plainInstruction": "「〜という条件で」を表す as long as から始まる部分をなぞろう。",
+      "translation": "時間通りに来るなら参加できます。",
+      "explanation": "as long as は条件を示す接続表現で、後の節までが条件の内容です。",
+      "level": 3,
+      "grammarPoints": [
+        "g_conjunction_advanced"
+      ]
+    }
+  },
+  {
+    "topic": "obj_it",
+    "problem": {
+      "id": "newtrace-obj_it-a-277",
+      "tokens": [
+        "We",
+        "found",
+        "it",
+        "difficult",
+        "to",
+        "compare",
+        "the",
+        "results",
+        "."
+      ],
+      "targetIndices": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "modifiedIndices": [
+        2
+      ],
+      "targetRole": "TRACE",
+      "hint": "光っている it に対応する「何を難しいと感じたか」の内容をなぞろう。",
+      "plainInstruction": "光っている it に対応する「何を難しいと感じたか」の内容をなぞろう。",
+      "translation": "結果を比較するのが難しいと感じました。",
+      "explanation": "形式目的語 it が先に置かれ、本当の内容は後ろの不定詞句です。",
+      "level": 3,
+      "grammarPoints": [
+        "obj_it"
+      ]
+    }
+  },
+  {
+    "topic": "g_seem",
+    "problem": {
+      "id": "newtrace-g_seem-a-278",
+      "tokens": [
+        "The",
+        "team",
+        "seems",
+        "to",
+        "be",
+        "making",
+        "progress",
+        "."
+      ],
+      "targetIndices": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "modifiedIndices": [
+        2
+      ],
+      "targetRole": "TRACE",
+      "hint": "光っている動詞に続く「今〜しているようだ」の内容をなぞろう。",
+      "plainInstruction": "光っている動詞に続く「今〜しているようだ」の内容をなぞろう。",
+      "translation": "チームは進歩しているようです。",
+      "explanation": "seem＋to be＋ing形で、今進行しているように見える動作を表します。",
+      "level": 3,
+      "grammarPoints": [
+        "g_seem"
       ]
     }
   }
