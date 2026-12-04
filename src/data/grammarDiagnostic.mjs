@@ -206,6 +206,62 @@ export const DIAGNOSTIC_BANK=[
     "explanation": "名詞 books の前には所有格 our を置きます。"
   },
   {
+    "id": "GD-1-13",
+    "stage": 1,
+    "topic": "g_present_progressive",
+    "prompt": "Listen! The birds ___ outside.",
+    "answer": "are singing",
+    "options": [
+      "are singing",
+      "singing",
+      "is singing",
+      "sang"
+    ],
+    "explanation": "今まさに進行している動作を are＋現在分詞で表します。"
+  },
+  {
+    "id": "GD-1-14",
+    "stage": 1,
+    "topic": "g_prepositions",
+    "prompt": "The class starts ___ nine o'clock.",
+    "answer": "at",
+    "options": [
+      "at",
+      "in",
+      "on",
+      "from"
+    ],
+    "explanation": "時刻を示す前置詞は at です。"
+  },
+  {
+    "id": "GD-1-15",
+    "stage": 1,
+    "topic": "g_articles_nouns",
+    "prompt": "I have two ___ in my bag.",
+    "answer": "notebooks",
+    "options": [
+      "notebooks",
+      "notebook",
+      "notebookes",
+      "a notebook"
+    ],
+    "explanation": "two の後には可算名詞の複数形を置きます。"
+  },
+  {
+    "id": "GD-1-16",
+    "stage": 1,
+    "topic": "g_imperative",
+    "prompt": "___ quiet in the library, please.",
+    "answer": "Be",
+    "options": [
+      "Be",
+      "Are",
+      "Is",
+      "Being"
+    ],
+    "explanation": "命令文は動詞の原形から始めます。"
+  },
+  {
     "id": "GD-2-01",
     "stage": 2,
     "topic": "g_future_forms",
@@ -372,6 +428,62 @@ export const DIAGNOSTIC_BANK=[
       "and"
     ],
     "explanation": "before が「食べる前に」という時を表します。"
+  },
+  {
+    "id": "GD-2-13",
+    "stage": 2,
+    "topic": "g_past_progressive",
+    "prompt": "At eight last night, I ___ dinner.",
+    "answer": "was cooking",
+    "options": [
+      "was cooking",
+      "am cooking",
+      "were cooking",
+      "cooking"
+    ],
+    "explanation": "過去の特定時点に進行中だった動作は was＋現在分詞で表します。"
+  },
+  {
+    "id": "GD-2-14",
+    "stage": 2,
+    "topic": "g_comparison_equal",
+    "prompt": "My bicycle is as ___ as yours.",
+    "answer": "old",
+    "options": [
+      "old",
+      "older",
+      "oldest",
+      "more old"
+    ],
+    "explanation": "as ... as の間には原級を置きます。"
+  },
+  {
+    "id": "GD-2-15",
+    "stage": 2,
+    "topic": "g_inf_adj",
+    "prompt": "I need something ___ for lunch.",
+    "answer": "to eat",
+    "options": [
+      "to eat",
+      "eat",
+      "ate",
+      "eats"
+    ],
+    "explanation": "to eat は something を後ろから修飾する形容詞的用法です。"
+  },
+  {
+    "id": "GD-2-16",
+    "stage": 2,
+    "topic": "g_there_it",
+    "prompt": "There ___ three chairs in this room.",
+    "answer": "are",
+    "options": [
+      "are",
+      "is",
+      "am",
+      "be"
+    ],
+    "explanation": "there 構文では後続の複数名詞に合わせ are を使います。"
   },
   {
     "id": "GD-3-01",
@@ -542,6 +654,62 @@ export const DIAGNOSTIC_BANK=[
     "explanation": "現在の事実と異なる願望は wish＋仮定法過去です。"
   },
   {
+    "id": "GD-3-13",
+    "stage": 3,
+    "topic": "g_wh_inf",
+    "prompt": "Please show me ___ this machine.",
+    "answer": "how to use",
+    "options": [
+      "how to use",
+      "how use",
+      "how using",
+      "how used"
+    ],
+    "explanation": "疑問詞＋to不定詞で「どのように使うか」を表します。"
+  },
+  {
+    "id": "GD-3-14",
+    "stage": 3,
+    "topic": "g_svoc_inf",
+    "prompt": "My mother told me ___ the window.",
+    "answer": "to close",
+    "options": [
+      "to close",
+      "closed",
+      "closes",
+      "to closing"
+    ],
+    "explanation": "tell＋目的語＋to不定詞の形です。"
+  },
+  {
+    "id": "GD-3-15",
+    "stage": 3,
+    "topic": "comp_svoc",
+    "prompt": "Which part describes the object? — The news made us happy.",
+    "answer": "happy",
+    "options": [
+      "happy",
+      "The news",
+      "made",
+      "us"
+    ],
+    "explanation": "happy は目的語 us の状態を示す補語です。"
+  },
+  {
+    "id": "GD-3-16",
+    "stage": 3,
+    "topic": "g_present_perfect",
+    "prompt": "We ___ each other since 2020.",
+    "answer": "have known",
+    "options": [
+      "have known",
+      "are knowing",
+      "have knew",
+      "know since"
+    ],
+    "explanation": "過去から現在まで続く状態には現在完了を用います。"
+  },
+  {
     "id": "GD-4-01",
     "stage": 4,
     "topic": "basic_5patterns",
@@ -708,6 +876,62 @@ export const DIAGNOSTIC_BANK=[
       "laughs"
     ],
     "explanation": "make＋目的語＋原形不定詞の使役構文です。"
+  },
+  {
+    "id": "GD-4-13",
+    "stage": 4,
+    "topic": "g_conjunction_coord",
+    "prompt": "I wanted to join them, ___ I was too busy.",
+    "answer": "but",
+    "options": [
+      "but",
+      "or",
+      "so",
+      "unless"
+    ],
+    "explanation": "参加したかったが忙しかった、という対比を but で表します。"
+  },
+  {
+    "id": "GD-4-14",
+    "stage": 4,
+    "topic": "g_adjectives_adverbs",
+    "prompt": "She answered the question ___.",
+    "answer": "carefully",
+    "options": [
+      "carefully",
+      "careful",
+      "care",
+      "carefulness"
+    ],
+    "explanation": "動詞 answered を修飾する副詞 carefully が適切です。"
+  },
+  {
+    "id": "GD-4-15",
+    "stage": 4,
+    "topic": "subj_it",
+    "prompt": "Which part is the real subject? — It is easy to read this book.",
+    "answer": "to read this book",
+    "options": [
+      "to read this book",
+      "It",
+      "easy",
+      "is"
+    ],
+    "explanation": "形式主語 It に対応する真主語は to read this book です。"
+  },
+  {
+    "id": "GD-4-16",
+    "stage": 4,
+    "topic": "mod_adv",
+    "prompt": "Which part tells when? — We played tennis after school.",
+    "answer": "after school",
+    "options": [
+      "after school",
+      "We",
+      "played",
+      "tennis"
+    ],
+    "explanation": "after school は時を示す副詞句です。"
   },
   {
     "id": "GD-5-01",
@@ -878,6 +1102,62 @@ export const DIAGNOSTIC_BANK=[
     "explanation": "過去の反実仮想を表す仮定法過去完了です。"
   },
   {
+    "id": "GD-5-13",
+    "stage": 5,
+    "topic": "g_relative_adverb",
+    "prompt": "That was the day ___ we first met.",
+    "answer": "when",
+    "options": [
+      "when",
+      "who",
+      "what",
+      "which"
+    ],
+    "explanation": "day を先行詞とし節内の時を表す関係副詞 when です。"
+  },
+  {
+    "id": "GD-5-14",
+    "stage": 5,
+    "topic": "g_inf_advanced",
+    "prompt": "He is believed ___ in Canada now.",
+    "answer": "to be living",
+    "options": [
+      "to be living",
+      "to living",
+      "living to",
+      "be living"
+    ],
+    "explanation": "be believed to ... で「〜だと考えられている」を表します。"
+  },
+  {
+    "id": "GD-5-15",
+    "stage": 5,
+    "topic": "g_modal_perfect",
+    "prompt": "She can't ___ seen us. We were behind the wall.",
+    "answer": "have",
+    "options": [
+      "have",
+      "be",
+      "has",
+      "having"
+    ],
+    "explanation": "can't have＋過去分詞は過去の可能性を強く否定します。"
+  },
+  {
+    "id": "GD-5-16",
+    "stage": 5,
+    "topic": "g_comparison_advanced",
+    "prompt": "This is by far ___ interesting book I have read.",
+    "answer": "the most",
+    "options": [
+      "the most",
+      "more",
+      "much",
+      "as"
+    ],
+    "explanation": "by far は最上級を強調します。"
+  },
+  {
     "id": "GD-6-01",
     "stage": 6,
     "topic": "g_emphasis_inversion",
@@ -983,9 +1263,9 @@ export const DIAGNOSTIC_BANK=[
     "answer": "knew",
     "options": [
       "knew",
-      "has known",
+      "know",
       "will know",
-      "knows"
+      "knowing"
     ],
     "explanation": "現在の事実に反する as if 節では仮定法過去が適切です。"
   },
@@ -1046,6 +1326,62 @@ export const DIAGNOSTIC_BANK=[
     "explanation": "間接話法の疑問文は平叙文の語順になります。"
   },
   {
+    "id": "GD-6-13",
+    "stage": 6,
+    "topic": "g_emphasis_inversion",
+    "prompt": "Only after the meeting ___ the truth.",
+    "answer": "did I learn",
+    "options": [
+      "did I learn",
+      "I learned",
+      "I did learned",
+      "learned I"
+    ],
+    "explanation": "Only＋副詞句が文頭に出ると主節で倒置が起こります。"
+  },
+  {
+    "id": "GD-6-14",
+    "stage": 6,
+    "topic": "g_noun_clause",
+    "prompt": "It depends on ___ the weather improves.",
+    "answer": "whether",
+    "options": [
+      "whether",
+      "that",
+      "what",
+      "which"
+    ],
+    "explanation": "前置詞 on の後の「〜かどうか」は whether 節で表します。"
+  },
+  {
+    "id": "GD-6-15",
+    "stage": 6,
+    "topic": "g_relative_nonrestrictive",
+    "prompt": "He missed the bus, ___ made him late.",
+    "answer": "which",
+    "options": [
+      "which",
+      "that",
+      "what",
+      "where"
+    ],
+    "explanation": "which が前の節全体を受ける非制限用法です。"
+  },
+  {
+    "id": "GD-6-16",
+    "stage": 6,
+    "topic": "g_subjunctive_perfect",
+    "prompt": "If I had accepted that job, I ___ abroad now.",
+    "answer": "would be living",
+    "options": [
+      "would be living",
+      "will live",
+      "would have lived yesterday",
+      "had lived"
+    ],
+    "explanation": "過去の反実仮想の現在の結果を would be living で表します。"
+  },
+  {
     "id": "GD-7-01",
     "stage": 7,
     "topic": "g_participial_clause",
@@ -1055,7 +1391,7 @@ export const DIAGNOSTIC_BANK=[
       "Having finished",
       "Having finish",
       "To having finished",
-      "Finished by"
+      "Having been finished"
     ],
     "explanation": "主節より前に完了した動作は having＋過去分詞で示せます。"
   },
@@ -1212,5 +1548,61 @@ export const DIAGNOSTIC_BANK=[
       "did you"
     ],
     "explanation": "否定文の付加疑問には肯定形 have you を使います。"
+  },
+  {
+    "id": "GD-7-13",
+    "stage": 7,
+    "topic": "g_participial_clause",
+    "prompt": "___ what to say, I remained silent.",
+    "answer": "Not knowing",
+    "options": [
+      "Not knowing",
+      "Knowing not to",
+      "Not knew",
+      "Not know"
+    ],
+    "explanation": "分詞構文の否定は分詞の前に not を置きます。"
+  },
+  {
+    "id": "GD-7-14",
+    "stage": 7,
+    "topic": "g_conjunction_advanced",
+    "prompt": "We will miss the last train ___ we leave now.",
+    "answer": "unless",
+    "options": [
+      "unless",
+      "although",
+      "because",
+      "whereas"
+    ],
+    "explanation": "unless は「〜しない限り」という条件を表します。"
+  },
+  {
+    "id": "GD-7-15",
+    "stage": 7,
+    "topic": "basic_5patterns",
+    "prompt": "Which part is the object (O)? — The new policy reduced traffic in the city.",
+    "answer": "traffic",
+    "options": [
+      "traffic",
+      "The new policy",
+      "reduced",
+      "in the city"
+    ],
+    "explanation": "他動詞 reduced の目的語は traffic です。"
+  },
+  {
+    "id": "GD-7-16",
+    "stage": 7,
+    "topic": "g_relative_compound",
+    "prompt": "You may take ___ of these two books you prefer.",
+    "answer": "whichever",
+    "options": [
+      "whichever",
+      "whoever",
+      "wherever",
+      "however"
+    ],
+    "explanation": "限定された選択肢の中から「どちらでも」を表す whichever が適切です。"
   }
 ];
