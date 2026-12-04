@@ -125,7 +125,7 @@ export default function GameScreen({
   if (!activeProblem) return null;
 
   const cleanHint = (activeProblem.hint || '指定された文法のまとまりをなぞってください').replace(/【.*?】/, '').trim();
-  const roleInitial = (activeProblem.targetRole || '?').charAt(0).toUpperCase();
+  const roleInitial = /^[SVOCM]/.test(activeProblem.targetRole||'')&&activeProblem.targetRole!=='TRACE'?(activeProblem.targetRole||'').charAt(0).toUpperCase():'✎';
   const sortedPlayers = Object.values(playersData || {}).sort((a, b) => b.score - a.score);
   const targets = [...(activeProblem.targetIndices || (activeProblem.targetIndex !== undefined ? [activeProblem.targetIndex] : []))].sort((a,b)=>a-b);
   const requiresMultiStroke = targets.some((index, i) => i > 0 && index !== targets[i - 1] + 1);
@@ -166,6 +166,7 @@ export default function GameScreen({
               {gameMode === 'flow' ? (requiresMultiStroke ? '必要な単語を選び、判定を押す' : '単語をなぞり、指を離すと判定') :
                 (gameMode === 'bug_slash' && !isBugSlashed ? '不要な単語をタップ' : 'なぞってから判定する')}
             </p>
+            {isBugSlashed&&activeProblem.modifiedIndices?.length>0&&<p className="tg-game-focus-legend text-xs text-[#8a682c] mt-1">光っている語は目印です。答えの範囲をなぞろう。</p>}
           </div>
         </div>
         <motion.div 
@@ -184,7 +185,7 @@ export default function GameScreen({
                     
                     const isSelected = isBugSlashed && selectedIndices.includes(idx);
                     const isGlowing = isBugSlashed &&
-                      (activeProblem.modifiedIndices
+                      !targets.includes(idx) && (activeProblem.modifiedIndices
                         ? activeProblem.modifiedIndices.includes(idx)
                         : activeProblem.modifiedIndex === idx);
                     const previousSelected = isSelected && selectedIndices.includes(idx - 1);

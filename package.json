@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "npm run prepare:home-image && npm run prepare:friends && next dev",
-    "build": "npm run prepare:home-image && npm run check:data && npm run check:mix && npm run check:layout && npm run check:battle && npm run check:previews && npm run check:topics && npm run check:scoring && npm run prepare:friends && npm run check:results && npm run check:theater && npm run check:logic-setup && npm run check:diagnostic && next build",
+    "build": "npm run prepare:home-image && npm run check:data && npm run check:mix && npm run check:layout && npm run check:battle && npm run check:previews && npm run check:topics && npm run check:scoring && npm run prepare:friends && npm run check:results && npm run check:theater && npm run check:logic-setup && npm run check:diagnostic && npm run check:instructions && next build",
     "check:data": "node scripts/validate-grammar-data.mjs",
     "check:mix": "node scripts/test-grammar-mix.mjs",
     "check:layout": "node scripts/test-ipad-layout.mjs",
@@ -19,7 +19,8 @@
     "check:results": "node scripts/test-battle-results.mjs",
     "check:theater": "node scripts/test-host-theater.mjs",
     "check:logic-setup": "node scripts/test-logic-setup.mjs",
-    "check:diagnostic": "node scripts/test-grammar-diagnostic.mjs"
+    "check:diagnostic": "node scripts/test-grammar-diagnostic.mjs",
+    "check:instructions": "node scripts/test-grammar-instructions.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.40.0",

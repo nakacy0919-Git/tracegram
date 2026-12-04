@@ -685,7 +685,7 @@ export const DIAGNOSTIC_BANK=[
     "id": "GD-3-15",
     "stage": 3,
     "topic": "comp_svoc",
-    "prompt": "Which part describes the object? — The news made us happy.",
+    "prompt": "The news made us happy.",
     "answer": "happy",
     "options": [
       "happy",
@@ -693,7 +693,8 @@ export const DIAGNOSTIC_BANK=[
       "made",
       "us"
     ],
-    "explanation": "happy は目的語 us の状態を示す補語です。"
+    "explanation": "happy は目的語 us の状態を示す補語です。",
+    "instruction": "目的語がどんな状態になったかを説明する部分を選ぼう。"
   },
   {
     "id": "GD-3-16",
@@ -713,7 +714,7 @@ export const DIAGNOSTIC_BANK=[
     "id": "GD-4-01",
     "stage": 4,
     "topic": "basic_5patterns",
-    "prompt": "Which part is the complement (C)? — The soup tastes delicious.",
+    "prompt": "The soup tastes delicious.",
     "answer": "delicious",
     "options": [
       "delicious",
@@ -721,13 +722,14 @@ export const DIAGNOSTIC_BANK=[
       "tastes",
       "The"
     ],
-    "explanation": "delicious は主語の状態を説明する補語です。"
+    "explanation": "delicious は主語の状態を説明する補語です。",
+    "instruction": "主語がどんな状態かを表す部分（補語）を選ぼう。"
   },
   {
     "id": "GD-4-02",
     "stage": 4,
     "topic": "obj_svoo",
-    "prompt": "Which part is the indirect object (O1)? — Ella gave her brother a watch.",
+    "prompt": "Ella gave her brother a watch.",
     "answer": "her brother",
     "options": [
       "her brother",
@@ -735,7 +737,8 @@ export const DIAGNOSTIC_BANK=[
       "gave",
       "a watch"
     ],
-    "explanation": "第4文型の間接目的語は受け取る相手です。"
+    "explanation": "第4文型の間接目的語は受け取る相手です。",
+    "instruction": "「誰に」に当たる受け取る相手を選ぼう。"
   },
   {
     "id": "GD-4-03",
@@ -909,7 +912,7 @@ export const DIAGNOSTIC_BANK=[
     "id": "GD-4-15",
     "stage": 4,
     "topic": "subj_it",
-    "prompt": "Which part is the real subject? — It is easy to read this book.",
+    "prompt": "It is easy to read this book.",
     "answer": "to read this book",
     "options": [
       "to read this book",
@@ -917,13 +920,14 @@ export const DIAGNOSTIC_BANK=[
       "easy",
       "is"
     ],
-    "explanation": "形式主語 It に対応する真主語は to read this book です。"
+    "explanation": "形式主語 It に対応する真主語は to read this book です。",
+    "instruction": "it が表す本当の主語を選ぼう。"
   },
   {
     "id": "GD-4-16",
     "stage": 4,
     "topic": "mod_adv",
-    "prompt": "Which part tells when? — We played tennis after school.",
+    "prompt": "We played tennis after school.",
     "answer": "after school",
     "options": [
       "after school",
@@ -931,7 +935,8 @@ export const DIAGNOSTIC_BANK=[
       "played",
       "tennis"
     ],
-    "explanation": "after school は時を示す副詞句です。"
+    "explanation": "after school は時を示す副詞句です。",
+    "instruction": "「いつ」に当たる部分を選ぼう。"
   },
   {
     "id": "GD-5-01",
@@ -1441,7 +1446,7 @@ export const DIAGNOSTIC_BANK=[
     "id": "GD-7-05",
     "stage": 7,
     "topic": "obj_it",
-    "prompt": "Which part is the real object? — I found it difficult to explain the rule.",
+    "prompt": "I found it difficult to explain the rule.",
     "answer": "to explain the rule",
     "options": [
       "to explain the rule",
@@ -1449,13 +1454,14 @@ export const DIAGNOSTIC_BANK=[
       "difficult",
       "I"
     ],
-    "explanation": "形式目的語 it に対応する真の目的語は to不定詞句です。"
+    "explanation": "形式目的語 it に対応する真の目的語は to不定詞句です。",
+    "instruction": "it が表している本当の内容（真の目的語）を選ぼう。"
   },
   {
     "id": "GD-7-06",
     "stage": 7,
     "topic": "subj_clause",
-    "prompt": "Which part is the subject? — What matters most is your effort.",
+    "prompt": "What matters most is your effort.",
     "answer": "What matters most",
     "options": [
       "What matters most",
@@ -1463,7 +1469,8 @@ export const DIAGNOSTIC_BANK=[
       "your effort",
       "most is"
     ],
-    "explanation": "what節全体が主語になっています。"
+    "explanation": "what節全体が主語になっています。",
+    "instruction": "「誰が・何が」に当たる主語全体を選ぼう。"
   },
   {
     "id": "GD-7-07",
@@ -1581,7 +1588,7 @@ export const DIAGNOSTIC_BANK=[
     "id": "GD-7-15",
     "stage": 7,
     "topic": "basic_5patterns",
-    "prompt": "Which part is the object (O)? — The new policy reduced traffic in the city.",
+    "prompt": "The new policy reduced traffic in the city.",
     "answer": "traffic",
     "options": [
       "traffic",
@@ -1589,7 +1596,8 @@ export const DIAGNOSTIC_BANK=[
       "reduced",
       "in the city"
     ],
-    "explanation": "他動詞 reduced の目的語は traffic です。"
+    "explanation": "他動詞 reduced の目的語は traffic です。",
+    "instruction": "動詞の「何を」に当たる部分を選ぼう。"
   },
   {
     "id": "GD-7-16",
