@@ -5,8 +5,11 @@ let b=applyMark(blankBoard(),[3,4,5,6,7],'blue');assert.equal(b.marks[5],'blue')
 b=addArrow(b,[3,4,5,6,7],[2],'black');assert.equal(b.arrows.length,1);
 assert.equal(addArrow(b,[2,3],[3],'black'),b);
 const rects=SAMPLE_BOARD.tokens.map((_,i)=>({left:30+i*50,right:70+i*50,top:90,bottom:130}));
-assert.equal(arrowPath(b.arrows[0],rects,700),'M 300 134 V 159 H 150 V 134');
-assert.match(arrowPath({...b.arrows[0],side:'above'},rects,700),/^M .* V .* H .* V /);
+assert.equal(arrowPath(b.arrows[0],rects,700),'M 300 134 V 164 H 150 V 134');
+assert.equal(arrowPath({...b.arrows[0],side:'above'},rects,700),'M 300 134 V 164 H 150 V 134');
+assert.equal(arrowPath({from:[2],to:[5],color:'black'},rects,700),'M 150 134 V 164 H 300 V 134');
+const wrap=rects.map((r,i)=>i>=5?{...r,left:r.left-250,right:r.right-250,top:r.top+160,bottom:r.bottom+160}:r);
+assert.match(arrowPath({from:[5,6],to:[2],color:'black'},wrap,700),/V 134$/);
 assert.equal(Object.keys(applyMark(b,[3],null).marks).length,4);
 assert.equal(sanitizeBoard({marks:{0:'blue',99:'red'},arrows:b.arrows},11).arrows.length,1);
 assert.equal(sanitizeBoard(b,2).arrows.length,0);

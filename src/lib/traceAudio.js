@@ -88,3 +88,23 @@ export function playBattleCue(kind){
  try{const ctx=getAudio();if(!ctx)return;const notes=phrases[kind];if(!notes)return;
  notes.forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+i*.085;osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(kind==='wrong'?.035:kind==='select'?.028:kind==='missionStart'?.043:.055,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,at+.23);osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.25);osc.onended=()=>{osc.disconnect();gain.disconnect()}})}catch{}
 }
+
+// Original, restrained teaching cues. Reuse the shared context and mute setting.
+const TEACHING_CUES={
+ tap:{notes:[660],duration:.09,volume:.022},
+ mark:{notes:[659.25,880],duration:.13,volume:.029},
+ anchor:{notes:[587.33,783.99],duration:.12,volume:.026},
+ arrow:{notes:[523.25,659.25,783.99],duration:.17,volume:.034},
+ erase:{notes:[493.88],duration:.11,volume:.024},
+ glow:{notes:[783.99,1046.5],duration:.15,volume:.028}
+};
+let teachingEpoch=0;
+let teachingVoices=[];
+export function stopTeachingSound(){teachingEpoch++;for(const voice of teachingVoices){try{voice.stop()}catch{}}teachingVoices=[]}
+export function playTeachingSound(kind='tap'){
+ try{const cue=TEACHING_CUES[kind],ctx=getAudio();if(!cue||!ctx)return;stopTeachingSound();const ticket=teachingEpoch;
+ const play=()=>{if(ticket!==teachingEpoch||isTraceMuted()||ctx.state!=='running')return;const start=ctx.currentTime+.008;
+ cue.notes.forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),at=start+i*.055;osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(cue.volume,at+.012);gain.gain.exponentialRampToValueAtTime(.0001,at+cue.duration);osc.connect(gain);gain.connect(ctx.destination);teachingVoices.push(osc);osc.onended=()=>{osc.disconnect();gain.disconnect();teachingVoices=teachingVoices.filter(v=>v!==osc)};osc.start(at);osc.stop(at+cue.duration+.01)})};
+ if(ctx.state==='running')play();else ctx.resume().then(play).catch(()=>{});
+ }catch{}
+}
