@@ -118,3 +118,43 @@ for(const rotation of [0,90,180,270])for(const noteRotation of [0,90]){
  assert(obstacles.every(o=>box.right<=o.left-9||box.left>=o.right+9||box.bottom<=o.top-9||box.top>=o.bottom+9));
 }
 console.log('Teaching canvas v6: rotated upright and rotated explanation labels clear every arrow segment.');
+
+// Classroom mixed annotation regressions: no doubled subject, no duplicate arrow,
+// persistent role offsets, actual rail obstacles, single connected line and head.
+let mixed=canvas.addRole(blankBoard(),[0,1,2,3,4],'S');
+mixed=canvas.addRole(mixed,[0,1,2,3,4,5,6,7],'S');
+mixed=canvas.addRole(mixed,[8],'V');
+mixed=canvas.addRole(mixed,[9,10],'C');
+assert.deepEqual(mixed.roles.map(r=>r.role),['S','V','C']);
+const oldDuplicates={...mixed,roles:[{role:'S',indices:[0,1]},...mixed.roles]};
+assert.equal(sanitizeBoard(oldDuplicates,11).roles.filter(r=>r.role==='S').length,1);
+assert.equal(canvas.addRole(mixed,[4,5],'M').roles.length,4); // nested different roles
+assert.equal(canvas.addRole(mixed,[11],'S').roles.length,4); // separate clause
+const near=canvas.rolePlacements(mixed.roles,rects,700,142,'jp',[{left:40,right:120,top:150,bottom:180}],500);
+assert(near[0].y>=186);assert.equal(near[1].y,142);assert.equal(near[2].y,142);
+const roleMoved=canvas.transformObject(mixed,{kind:'role',i:1},t=>canvas.moveTransform(t,-20,55,700,500));
+assert.equal(sanitizeBoard(roleMoved,11).roles[1].transform.dy,.11);
+assert(canvas.rolePlacements(roleMoved.roles,rects,700,142,'jp',[],500)[1].y>=197);
+assert.equal(canvas.sanitizeCanvasSettings({roleGap:100}).roleGap,80);
+const aBoard=addArrow(blankBoard(),[0,1],[3,4],'green','above','short');
+assert.equal(addArrow(aBoard,[0,1],[3,4],'green','above','short'),aBoard);
+for(const rotation of [0,90,180,270])for(const flip of [false,true])for(const side of ['above','below']){
+ const a={...aBoard.arrows[0],side,transform:{rotation,flip,dx:.15,dy:.25}};
+ const sh=arrowShape(a,rects,700);
+ const l=canvas.layoutEditableArrow(sh,arrowVertices(sh.path),annotationNotes([{...a,label:'具体的に説明'}],[],rects,700)[0],a,700,500);
+ const seg=canvas.arrowSegments(l.line);
+ for(let i=1;i<seg.length;i++){const u=seg[i-1],v=seg[i];assert(u.left<=v.left+v.width&&u.left+u.width>=v.left&&u.top<=v.top+v.height&&u.top+u.height>=v.top)}
+ assert(canvas.arrowHit(l,...l.line[1]));assert(canvas.arrowHeadGeometry(l.tip).clipPath.startsWith('polygon('));
+}
+const two=canvas.settleArrowNotes([original,{...original,label:{...original.label}}],700,500);
+const [n1,n2]=two.map(l=>canvas.editObjectBounds(l,'note'));
+assert(n1.right<=n2.left||n1.left>=n2.right||n1.bottom<=n2.top||n1.top>=n2.bottom);
+let lights=applyMark(blankBoard(),[0,1,2,3],'blue');
+lights=addEffect(lights,[0,1,2],'red','glow');
+lights=addEffect(lights,[1,2,3],'yellow','pulse');
+assert.deepEqual(lights.effects.map(e=>e.indices),[[0],[1,2,3]]);
+assert.equal(canvas.effectByToken(lights.effects)[1].mode,'pulse');
+assert.equal(applyMark(lights,[1,2],null).effects.flatMap(e=>e.indices).includes(1),false);
+assert.equal(eraseObjects(lights,['mark:0']).effects.length,0);
+assert.equal(canvas.toolSection('pen'),'pen');assert.equal(canvas.toolSection('effect'),'effect');assert.equal(canvas.toolSection('arrowLabel'),'notes');
+console.log('Teaching canvas v7: mixed annotation dedupe, compact/movable roles, connected arrow geometry, multi-note collision, effect precedence and erasure validated.');

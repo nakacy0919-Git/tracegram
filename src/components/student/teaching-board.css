@@ -168,3 +168,45 @@
 @media(max-width:650px){.tb-object-hint{display:none}.tb-root .tb-object-toolbar button{min-height:28px;font-size:10px;padding:3px 5px}.tb-root .tb-sidebar-wide .tb-colors{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tb-root .tb-paper,.tb-root .tb-paper *{-webkit-touch-callout:none}
 .tb-syntax-other b{font-size:14px;line-height:18px}
+
+/* The teaching canvas uses a single pixel-coordinate system. HTML rails avoid
+   iPad WebKit's stale SVG tiles and duplicate hit paths during compositing. */
+.tb-root .tb-words{will-change:auto}
+.tb-root .tb-paper{overflow:hidden}
+.tb-root .tb-arrow-layer{position:absolute;inset:0;z-index:3;pointer-events:none}
+.tb-arrow-object{position:absolute;inset:0;pointer-events:none}
+.tb-arrow-segment,.tb-arrow-tip{position:absolute;display:block;background:var(--arrow-color);pointer-events:none}
+.tb-arrow-segment{border-radius:3px}
+.tb-root .tb-label-overlay{z-index:4}
+.tb-root .tb-arrow-note,.tb-root .tb-syntax-role{pointer-events:auto;cursor:grab;touch-action:none}
+.tb-root .tb-pen-mode .tb-syntax-role{pointer-events:none}
+.tb-root .tb-syntax-role{padding-top:5px;gap:3px}
+.tb-root .tb-syntax-role b{font-size:18px;min-height:29px;padding:3px 7px}
+.tb-root .tb-syntax-role>span:last-child:not(.tb-role-rail){padding:3px 6px}
+.tb-root .tb-syntax-other b{font-size:14px}
+.tb-root .tb-object-slot{height:43px;flex:0 0 43px;display:flex;align-items:center;justify-content:center;min-width:0}
+.tb-object-slot>small{font-size:10px;color:#648477;text-align:center}
+.tb-root .tb-object-toolbar{flex-wrap:nowrap;max-width:100%;padding:4px 6px;gap:4px;overflow-x:auto;justify-content:flex-start}
+.tb-root .tb-object-toolbar button{min-height:29px;padding:3px 5px}
+.tb-nudge{display:flex;gap:2px;flex-shrink:0}
+.tb-root .tb-nudge button{min-width:24px;padding:2px 4px}
+.tb-object-wiggle,.tb-note-wiggle,.tb-role-wiggle{animation:tb-edit-wiggle .6s ease-in-out infinite}
+@keyframes tb-edit-wiggle{0%,100%{translate:-1px 0}50%{translate:1px 0}}
+.tb-root .tb-note-wiggle,.tb-root .tb-role-wiggle{outline:1px dashed #548f80;outline-offset:3px}
+.tb-root .tb-fill-layer{overflow:hidden}
+.tb-mark-fill{position:absolute;border-radius:5px;pointer-events:none}
+.tb-mark-light{position:absolute;inset:0;border-radius:inherit;background:var(--effect-fill);opacity:.6;box-shadow:0 0 12px var(--effect-ink)}
+.tb-word-effect{color:#203d3d!important;text-shadow:0 0 9px var(--effect-ink);z-index:1}
+.tb-mark-light.tb-light-breathe{animation:tb-fill-breathe 2.4s ease-in-out infinite}
+.tb-mark-light.tb-light-blink{animation:tb-fill-blink 1.6s ease-in-out infinite}
+.tb-word-effect.tb-light-breathe{animation:tb-text-breathe 2.4s ease-in-out infinite}
+.tb-word-effect.tb-light-blink{animation:tb-text-blink 1.6s ease-in-out infinite}
+@keyframes tb-fill-breathe{0%,100%{opacity:.15;box-shadow:0 0 2px var(--effect-ink)}50%{opacity:.8;box-shadow:0 0 20px var(--effect-ink)}}
+@keyframes tb-fill-blink{0%,100%{opacity:0;box-shadow:none}45%,65%{opacity:.88;box-shadow:0 0 18px var(--effect-ink)}}
+@keyframes tb-text-breathe{0%,100%{text-shadow:none}50%{text-shadow:0 0 8px var(--effect-ink),0 0 15px var(--effect-ink)}}
+@keyframes tb-text-blink{0%,100%{text-shadow:none}45%,65%{text-shadow:0 0 8px var(--effect-ink),0 0 14px var(--effect-ink)}}
+.tb-root .tb-sidebar-wide .tb-sidebar-scroll{display:flex}
+.tb-root .tb-sidebar-scroll{overflow-y:auto;overscroll-behavior:contain}
+.tb-root .tb-box-width button{min-width:0;white-space:normal}
+@media(max-width:850px){.tb-root .tb-object-hint{display:none}.tb-root .tb-object-toolbar>span:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){.tb-object-wiggle,.tb-note-wiggle,.tb-role-wiggle,.tb-mark-light,.tb-word-effect{animation:none!important}}

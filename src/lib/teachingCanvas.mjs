@@ -16,11 +16,12 @@ export const BOARD_FONTS=[
  ['rounded','Trebuchet（やわらかい）','"Trebuchet MS", Arial, sans-serif'],
  ['textbook','Times（教科書風）','"Times New Roman", Times, serif']
 ];
-export const defaultCanvasSettings={fontFace:'classic',spacing:.18,roleMode:'both',penWidth:3};
+export const defaultCanvasSettings={fontFace:'classic',spacing:.18,roleMode:'both',roleGap:12,penWidth:3};
 export function sanitizeCanvasSettings(s){
  return {fontFace:BOARD_FONTS.some(f=>f[0]===s?.fontFace)?s.fontFace:'classic',
  spacing:Number.isFinite(s?.spacing)?Math.min(.65,Math.max(.04,s.spacing)):.18,
  roleMode:['symbol','jp','both'].includes(s?.roleMode)?s.roleMode:'both',
+ roleGap:Number.isFinite(s?.roleGap)?clamp(s.roleGap,4,80):12,
  penWidth:[2,3,5,8].includes(s?.penWidth)?s.penWidth:3};
 }
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -28,15 +29,23 @@ export function cleanTransform(t){
  return {dx:Number.isFinite(t?.dx)?clamp(t.dx,-2,2):0,dy:Number.isFinite(t?.dy)?clamp(t.dy,-2,2):0,
   rotation:Number.isFinite(t?.rotation)?((Math.round(t.rotation/90)*90%360)+360)%360:0,flip:Boolean(t?.flip),flipY:Boolean(t?.flipY)};
 }
+// Re-tracing the same grammatical role updates it, rather than creating a duplicate.
+export function mergeRoles(roles){
+ return roles.reduce((out,r)=>{
+  const same=a=>a.role===r.role&&(r.role!=='other'||a.label===r.label)&&a.indices.some(i=>r.indices.includes(i));
+  return [...out.filter(a=>!same(a)&&a.indices.join(',')!==r.indices.join(',')),r];
+ },[]);
+}
 export function addRole(board,indices,role,label=''){
  if(!indices.length||!Object.hasOwn(GRAMMAR_ROLES,role)||role==='other'&&!label.trim())return board;
- return {...board,roles:[...(board.roles||[]).filter(r=>r.indices.join(',')!==indices.join(',')),{indices:[...indices],role,label:role==='other'?label.trim().slice(0,30):''}]};
+ return {...board,roles:mergeRoles([...(board.roles||[]),{indices:[...indices].sort((a,b)=>a-b),role,label:role==='other'?label.trim().slice(0,30):''}])};
 }
+export const toolSection=t=>({marker:'marker',box:'draw',arrow:'arrow',arrowLabel:'notes',role:'roles',pen:'pen',effect:'effect',guide:'guide',vocab:'vocab',eraser:'eraser'}[t]||'');
 export function roleSize(role,mode,width){
  const content=role.role==='other'?role.label:(mode==='symbol'?role.role:GRAMMAR_ROLES[role.role].name);
  return Math.min(Math.max(40,width-16),Math.max(48,Array.from(content||'').length*15+24));
 }
-export function rolePlacements(roles,rects,width,base,mode){
+export function rolePlacements(roles,rects,width,base,mode,obstacles=[],height=Infinity){
  const placed=[],laneHeights=[];
  for(const [i,r] of roles.entries()){
   const rs=r.indices.map(j=>rects[j]).filter(Boolean);if(!rs.length)continue;
@@ -48,9 +57,21 @@ export function rolePlacements(roles,rects,width,base,mode){
   laneHeights[lane]=Math.max(laneHeights[lane]||0,height);
   placed.push({...r,i,left,right,x,w,lane,start,end,height});
  }
- return placed.map(r=>({...r,y:base+laneHeights.slice(0,r.lane).reduce((a,b)=>a+b,0)}));
+ const output=[];
+ for(const r of placed){
+  let y=base;
+  const t=cleanTransform(r.transform),shiftX=t.dx*width,shiftY=t.dy*(Number.isFinite(height)?height:0);
+  // Only move down when an object actually occupies this phrase's horizontal span.
+  for(let pass=0;pass<obstacles.length+output.length+1;pass++){
+   const crossing=[...obstacles,...output.map(p=>({left:p.start,right:p.end,top:p.y,bottom:p.y+p.height}))].filter(o=>r.start<o.right+1&&r.end>o.left-1&&y<o.bottom+5&&y+r.height>o.top-5);
+   if(!crossing.length)break;y=Math.max(y,...crossing.map(o=>o.bottom+6));
+  }
+  const dx=clamp(shiftX,5-r.start,Math.max(5-r.start,width-r.end-5)),x=r.x+dx,dy=dx;
+  output.push({...r,x,left:r.left+dy,right:r.right+dy,start:r.start+dy,end:r.end+dy,y:Math.max(4,Math.min(height-r.height-4,y+shiftY))});
+ }
+ return output;
 }
-export const roleRowHeight=mode=>mode==='both'?78:53;
+export const roleRowHeight=mode=>mode==='both'?69:43;
 export function roleReserve(roles,rects,width,mode){
  if(!roles.length)return 0;
  if(!rects.length)return roles.length*roleRowHeight(mode)+12;
@@ -71,6 +92,10 @@ export function moveTransform(t,dx,dy,width,height){
  const a=cleanTransform(t);return cleanTransform({...a,dx:a.dx+dx/Math.max(1,width),dy:a.dy+dy/Math.max(1,height)});
 }
 export function transformObject(board,object,change){
+ if(object.kind==='role'){
+  if(!board.roles?.[object.i])return board;
+  return {...board,roles:board.roles.map((r,i)=>i===object.i?{...r,transform:cleanTransform(change(cleanTransform(r.transform)))}:r)};
+ }
  const a=board.arrows[object.i];if(!a)return board;
  const field=object.kind==='note'?'noteTransform':'transform';
  return {...board,arrows:board.arrows.map((arrow,i)=>i===object.i?{...arrow,[field]:cleanTransform(change(cleanTransform(arrow[field])))}:arrow)};
@@ -91,12 +116,12 @@ export function markedEffectRanges(marks,indices){
 }
 // Keep a label clear of the actual arrow strokes (including its arrowhead)
  // even when its parent is rotated or the label itself is dragged or rotated.
-export function clearArrowLabel(line,tip,x,y,halfW,halfH,w,h){
+export function clearArrowLabel(line,tip,x,y,halfW,halfH,w,h,extra=[]){
  const margin=5,gap=10;
  const minX=halfW+margin,maxX=Math.max(minX,w-halfW-margin);
  const minY=halfH+margin,maxY=Math.max(minY,h-halfH-margin);
  x=clamp(x,minX,maxX);y=clamp(y,minY,maxY);
- const obstacles=[...line.slice(1).map((p,i)=>pointsBounds([line[i],p])),pointsBounds(tip)].filter(Boolean)
+ const obstacles=[...line.slice(1).map((p,i)=>pointsBounds([line[i],p])),pointsBounds(tip),...extra].filter(Boolean)
   .map(b=>({left:b.left-halfW-gap,right:b.right+halfW+gap,top:b.top-halfH-gap,bottom:b.bottom+halfH+gap}));
  const clear=(a,b)=>!obstacles.some(o=>a>o.left&&a<o.right&&b>o.top&&b<o.bottom);
  if(clear(x,y))return [x,y];
@@ -146,4 +171,40 @@ export function constrainDrag(bounds,dx,dy,width,height){
  if(!bounds)return {dx,dy};
  const limit=(v,min,max)=>min<=max?clamp(v,min,max):0;
  return {dx:limit(dx,5-bounds.left,width-5-bounds.right),dy:limit(dy,5-bounds.top,height-5-bounds.bottom)};
+}
+
+// Pixel-aligned orthogonal segments and a single head, independent of SVG rasterization.
+export function arrowSegments(line,stroke=6){
+ return line.slice(1).map((p,i)=>{
+  const a=line[i],x=Math.min(a[0],p[0]),y=Math.min(a[1],p[1]);
+  return {left:x-stroke/2,top:y-stroke/2,width:Math.abs(a[0]-p[0])+stroke,height:Math.abs(a[1]-p[1])+stroke};
+ });
+}
+export function arrowHeadGeometry(tip){
+ const b=pointsBounds(tip),width=Math.max(1,b.right-b.left),height=Math.max(1,b.bottom-b.top);
+ return {left:b.left,top:b.top,width,height,clipPath:'polygon('+tip.map(([x,y])=>((x-b.left)/width*100)+'% '+((y-b.top)/height*100)+'%').join(',')+')'};
+}
+export function arrowHit(layout,x,y,tolerance=12){
+ if(!layout)return false;
+ return arrowSegments(layout.line,tolerance*2).some(r=>x>=r.left&&x<=r.left+r.width&&y>=r.top&&y<=r.top+r.height)||
+  (x>=Math.min(...layout.tip.map(p=>p[0]))-tolerance&&x<=Math.max(...layout.tip.map(p=>p[0]))+tolerance&&y>=Math.min(...layout.tip.map(p=>p[1]))-tolerance&&y<=Math.max(...layout.tip.map(p=>p[1]))+tolerance);
+}
+export function arrowObstacles(layout){
+ if(!layout)return [];
+ const b=editObjectBounds(layout,'note');
+ return [...arrowSegments(layout.line).map(r=>({left:r.left,right:r.left+r.width,top:r.top,bottom:r.top+r.height})),pointsBounds(layout.tip),...(b?[b]:[])];
+}
+export function effectByToken(effects){
+ const map={};for(const e of effects||[])for(const i of e.indices)map[i]=e;return map;
+}
+
+// A moved explanation must also avoid the other arrows and already placed notes.
+export function settleArrowNotes(layouts,w,h){
+ const rails=layouts.flatMap(l=>l?arrowObstacles({...l,label:null}):[]),placed=[];
+ return layouts.map(l=>{
+  if(!l?.label)return l;
+  const n=l.label,sideways=n.rotation%180!==0,hw=(sideways?n.height:n.width)/2,hh=(sideways?n.width:n.height)/2;
+  const [x,y]=clearArrowLabel([],[],n.x,n.y,hw,hh,w,h,[...rails,...placed]);
+  const next={...l,label:{...n,x,y}};placed.push(editObjectBounds(next,'note'));return next;
+ });
 }
