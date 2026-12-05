@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {blankBoard,range,applyMark,addArrow,sanitizeBoard,arrowPath,SAMPLE_BOARD} from '../src/lib/teachingBoard.mjs';
+import {blankBoard,range,applyMark,addArrow,sanitizeBoard,arrowPath,SAMPLE_BOARD,guideStage,markGuide,revealRelation,eraseAnnotations,labelPositions,relationLabelPosition} from '../src/lib/teachingBoard.mjs';
 assert.deepEqual(range(7,3),[3,4,5,6,7]);
 let b=applyMark(blankBoard(),[3,4,5,6,7],'blue');assert.equal(b.marks[5],'blue');
 b=addArrow(b,[3,4,5,6,7],[2],'black');assert.equal(b.arrows.length,1);
@@ -14,3 +14,13 @@ assert.equal(Object.keys(applyMark(b,[3],null).marks).length,4);
 assert.equal(sanitizeBoard({marks:{0:'blue',99:'red'},arrows:b.arrows},11).arrows.length,1);
 assert.equal(sanitizeBoard(b,2).arrows.length,0);
 console.log('Teaching Board: marker ranges, direction, orthogonal paths, color and saved annotation validation passed.');
+
+let guided=blankBoard();assert.equal(guideStage(guided),'target');
+guided=markGuide(guided,[2],'yellow');assert.equal(guideStage(guided),'modifier');assert.equal(guided.labels[0].role,'target');assert.equal(guided.marks[2],'yellow');
+assert.equal(markGuide(guided,[2,3],'blue'),guided);
+guided=markGuide(guided,[3,4,5,6,7],'blue');assert.equal(guideStage(guided),'relation');assert.equal(guided.arrows.length,0);assert.equal(guided.labels[1].role,'modifier');
+const revealed=revealRelation(guided);assert.equal(guideStage(revealed),'target');assert.equal(revealed.arrows[0].relation,true);assert.deepEqual(revealed.arrows[0].to,[2]);assert.deepEqual(revealed.arrows[0].from,[3,4,5,6,7]);
+assert.equal(sanitizeBoard(revealed,11).labels.length,2);assert.equal(sanitizeBoard(guided,11).guide.modifier.length,5);
+assert.equal(eraseAnnotations(revealed,[2]).labels.length,1);assert.equal(eraseAnnotations(revealed,[2]).arrows.length,0);assert.equal(eraseAnnotations(guided,[2]).guide,null);
+assert.equal(labelPositions(revealed.labels,rects,700).length,2);assert(relationLabelPosition(revealed.arrows[0],rects,700).y>164);
+console.log('Teaching guide: staged role labels, reveal, saved guide, erasure, and label positioning passed.');

@@ -96,7 +96,9 @@ const TEACHING_CUES={
  anchor:{notes:[587.33,783.99],duration:.12,volume:.026},
  arrow:{notes:[523.25,659.25,783.99],duration:.17,volume:.034},
  erase:{notes:[493.88],duration:.11,volume:.024},
- glow:{notes:[783.99,1046.5],duration:.15,volume:.028}
+ glow:{notes:[783.99,1046.5],duration:.15,volume:.028},
+ label:{notes:[698.46,1046.5],duration:.15,volume:.031},
+ relation:{notes:[523.25,659.25,783.99,1046.5],duration:.18,volume:.035}
 };
 let teachingEpoch=0;
 let teachingVoices=[];

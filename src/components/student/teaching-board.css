@@ -2,3 +2,23 @@
 .tb-word.tb-glow{box-shadow:0 0 0 2px var(--glow-edge,#dba944),0 0 20px var(--glow,#f5d979);background:var(--mark,var(--glow,#fff2b6))}.tb-word.tb-selected{outline-offset:2px}.tb-board-bottom>button[aria-pressed=true]{box-shadow:0 0 0 1px #73a99c}
 
 .tb-paper{padding-block:76px}.tb-words{row-gap:128px}.tb-root .tb-side button{min-width:82px}@media(max-height:680px){.tb-paper{padding-block:70px}}
+
+/* Teaching guide: reveal each grammatical role as the teacher explains it. */
+.tb-guide-tool[aria-pressed=true]{background:linear-gradient(120deg,#d7eee4,#e4eafa)!important;color:#235f65!important}
+.tb-guide-steps{display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex-shrink:0;padding:5px 0}
+.tb-guide-steps>span{display:flex;align-items:center;gap:5px;border:1px solid #dbe6df;border-radius:9px;background:#f6f8f3;padding:6px 9px;font-size:clamp(11px,1.05vw,14px);color:#70867d;font-weight:750;white-space:nowrap}
+.tb-guide-steps>span>b{display:grid;place-items:center;border-radius:50%;width:19px;height:19px;background:#e2eae3;font-size:11px}
+.tb-guide-steps .is-current{border-color:#72b1a4;background:#e2f2eb;color:#286f62;box-shadow:inset 0 0 0 1px #72b1a4}
+.tb-guide-steps .is-done{color:#387b66;background:#f0faf1}
+.tb-root .tb-guide-steps .tb-reveal{margin-left:auto;color:white;background:linear-gradient(110deg,#298c82,#567eb7);border:0;box-shadow:0 3px 9px #457a8427;padding-inline:15px;font-weight:850}
+.tb-root .tb-guide-steps .tb-reveal:disabled{opacity:.38;box-shadow:none}
+.tb-paper{padding-block:100px}.tb-words{row-gap:170px}
+.tb-label-overlay{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
+.tb-grammar-label,.tb-relation-label{position:absolute;white-space:nowrap;text-align:center;font-family:system-ui,sans-serif;font-weight:850;line-height:1.2;letter-spacing:.02em;pointer-events:none}
+.tb-grammar-label{transform:translate(-50%,-100%);background:var(--label-bg);color:#243f40;border:1px solid var(--label-ink);padding:5px 10px;border-radius:8px;font-size:clamp(12px,1.4vw,17px);box-shadow:0 3px 8px #375e561c;animation:tb-label-pop .32s cubic-bezier(.2,1.45,.4,1) both}
+.tb-grammar-label:after{content:'';position:absolute;left:50%;bottom:-5px;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:var(--label-bg);border-right:1px solid var(--label-ink);border-bottom:1px solid var(--label-ink)}
+.tb-relation-label{transform:translateX(-50%);font-size:clamp(12px,1.4vw,17px);color:#34454c;background:#fffefa;padding:4px 10px;border:1px solid #d1ddd6;border-radius:99px;box-shadow:0 3px 8px #375e5615;animation:tb-relation-pop .35s cubic-bezier(.2,1.45,.4,1) both}
+@keyframes tb-label-pop{from{opacity:0;transform:translate(-50%,-80%) scale(.72)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
+@keyframes tb-relation-pop{from{opacity:0;transform:translate(-50%,-7px) scale(.75)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(max-height:680px){.tb-guide-steps{gap:4px;padding:2px 0}.tb-guide-steps>span{padding:3px 6px;font-size:11px}.tb-paper{padding-block:87px}}
+@media(prefers-reduced-motion:reduce){.tb-grammar-label,.tb-relation-label{animation:none}}
