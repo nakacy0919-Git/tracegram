@@ -44,3 +44,6 @@
 .tb-root .tb-guide-steps{padding:0;gap:5px}.tb-root .tb-guide-steps>span{font-size:11px;padding:4px 6px}
 @media(max-width:850px){.tb-sidebar{flex-basis:170px;width:170px}.tb-sidebar-closed{flex-basis:43px;width:43px}.tb-root .tb-lesson{flex-wrap:wrap}.tb-root .tb-lesson label{flex-basis:35%}.tb-root .tb-board{padding:6px}}
 @media(max-height:680px){.tb-root .tb-paper{min-height:calc(var(--tb-reserve,112px) + 160px)}.tb-root .tb-lesson button{min-height:30px}.tb-root .tb-accordion-body>button{min-height:32px}}
+
+.tb-root .tb-paper{min-height:calc(var(--tb-reserve,136px) + 110px + var(--tb-row-height,65px))}
+.tb-root .tb-word{touch-action:none;user-select:none;-webkit-user-select:none}

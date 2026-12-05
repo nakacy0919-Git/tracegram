@@ -32,7 +32,7 @@ assert.deepEqual(snapGroup(marked,[1]),[0,1,2]);
 assert.deepEqual(bounds([0,1,2],rects),{x:28,y:88,width:144,height:44});
 const boxed=addBox(marked,[2,3],'purple',6);assert.equal(boxed.boxes.length,1);assert.deepEqual(snapGroup(boxed,[2]),[2,3]);assert.equal(sanitizeBoard(boxed,11).boxes[0].width,6);assert.equal(eraseAnnotations(boxed,[3]).boxes.length,0);
 const up=addArrow(marked,snapGroup(marked,[4]),snapGroup(marked,[1]),'black','below').arrows[0];
-assert.deepEqual(arrowShape(up,rects,700),{path:'M 300 134 V 164 H 100 V 154',head:'100,134 90,152 110,152'});
+assert.deepEqual(arrowShape(up,rects,700),{path:'M 300 134 V 164 H 100 V 149',head:'100,134 90,152 110,152'});
 const down=addArrow(marked,[0,1,2],[3,4,5,6,7],'black','above').arrows[0];
 assert.equal(sanitizeBoard({...marked,arrows:[down]},11).arrows[0].side,'above');
 assert.equal(arrowShape(down,rects,700).head,'300,86 290,68 310,68');

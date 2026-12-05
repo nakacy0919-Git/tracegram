@@ -89,6 +89,6 @@ export function arrowShape(a,rects,width,lane=0){
  const path=arrowPath(a,rects,width,lane),side=a.side==='above'?'above':'below',to=anchor(a.to,rects,side);
  if(!path||!to)return null;
  const sign=side==='above'?-1:1,base=to.y+sign*18;
- return {path:path.replace(/ V [-.\d]+$/,' V '+(base+sign*2)),head:to.x+','+to.y+' '+(to.x-10)+','+base+' '+(to.x+10)+','+base};
+ return {path:path.replace(/ V [-.\d]+$/,' V '+(base-sign*3)),head:to.x+','+to.y+' '+(to.x-10)+','+base+' '+(to.x+10)+','+base};
 }
 export function fitFont(natural,available,desired){return natural>0?Math.min(desired,desired*available/natural):desired}
