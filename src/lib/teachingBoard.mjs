@@ -98,7 +98,7 @@ export const ARROW_TERMS=['修飾関係','修飾している','具体的に説�
 export function validHeight(h){return Object.hasOwn(HEIGHTS,h)?h:'short'}
 export function arrowOffset(a,lane=0){return HEIGHTS[validHeight(a.height)]+(a.side==='above'?55:0)+(lane%3)*13}
 export function arrowLabel(a){return typeof a.label==='string'?a.label:a.relation?'修飾関係':''}
-export function arrowNotePosition(a,rects,width,lane=0){const side=a.side==='above'?'above':'below',f=anchor(a.from,rects,side),t=anchor(a.to,rects,side);if(!f||!t)return null;const offset=arrowOffset(a,lane);const y=side==='above'?Math.min(f.y,t.y)-offset+12:Math.max(f.y,t.y)+offset-12;return {x:Math.max(12,Math.min(width-12,(f.x+t.x)/2)),y,side}}
+export function arrowNotePosition(a,rects,width,lane=0){const side=a.side==='above'?'above':'below',f=anchor(a.from,rects,side),t=anchor(a.to,rects,side);if(!f||!t)return null;const offset=arrowOffset(a,lane);const y=(side==='above'?Math.min(f.y,t.y)-offset:Math.max(f.y,t.y)+offset)+22;return {x:Math.max(12,Math.min(width-12,(f.x+t.x)/2)),y,side}}
 export function setArrowNote(board,index,label){if(!board.arrows[index])return board;return {...board,arrows:board.arrows.map((a,i)=>i===index?{...a,label:String(label).trim().slice(0,60)}:a)}}
 export function addEffect(board,indices,color,mode){return {...board,effects:[...(board.effects||[]).filter(e=>e.indices.join(',')!==indices.join(',')),{indices:[...indices],color,mode:mode==='pulse'?'pulse':'glow'}]}}
 export function eraseObjects(board,objects){
@@ -111,3 +111,8 @@ export function eraseObjects(board,objects){
 }
 export function resizeSidebar(start,dx,max){const n=start+dx;return n<105?0:Math.max(155,Math.min(max,n))}
 export function clampPan(value,top,bottom,height,above,below){const min=above-top,max=height-below-bottom;return min>max?0:Math.min(max,Math.max(min,value))}
+
+export const VOCADASH_ORIGIN='https://vocadash.pic-speak-story.com';
+export function vocabularyWord(raw){return String(raw||'').trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'').replace(/’/g,"'").slice(0,100)}
+export function vocabularyUrl(raw,mode){const word=vocabularyWord(raw);if(!word)return null;const q=encodeURIComponent(word);const path=mode==='sheet'?'vocasheet=1&embed=1&q='+q:mode==='universe'?'universe='+q:mode==='dash'?'dash='+q:null;return path?VOCADASH_ORIGIN+'/?'+path:null}
+export function translationTop(rects,arrows){const bottom=Math.max(0,...rects.map(r=>r.bottom));return bottom+Math.max(30,...arrows.map((a,i)=>a.side==='above'?0:arrowOffset(a,i)+(arrowLabel(a)?58:20)))+20}
