@@ -62,7 +62,7 @@ export default function NotebookHome({ onNavigate, isMultiplayer, isHost, roomId
           <div className="tn-eyebrow">YOUR ENGLISH NOTEBOOK <i/></div>
           <h1>英文のしくみを、<br/><span>なぞってつかむ。</span></h1>
           <p>英文のかたまりをなぞり、<br/>文の構造と論理のつながりを見つけよう。</p>
-          <div className="tn-actions"><button ref={aboutButton} type="button" className="tn-secondary tn-about-trigger" onClick={()=>setAbout(true)}><BookOpen size={22}/><span>Tracegramとは？</span><ChevronRight size={17}/></button>{!isMultiplayer&&<button type="button" className="tn-secondary tn-diagnostic-trigger" onClick={()=>open('diagnostic')}><Target size={20}/><span>文法診断テスト</span><ChevronRight size={17}/></button>}</div>
+          <div className="tn-actions"><button ref={aboutButton} type="button" className="tn-secondary tn-about-trigger" onClick={()=>setAbout(true)}><BookOpen size={22}/><span>Tracegramとは？</span><ChevronRight size={17}/></button>{!isMultiplayer&&<button type="button" className="tn-secondary tn-diagnostic-trigger" onClick={()=>open('diagnostic')}><Target size={20}/><span>文法診断テスト</span><ChevronRight size={17}/></button>}{!isMultiplayer&&<button type="button" className="tn-secondary tn-teaching-trigger" onClick={()=>open('teaching')}><PencilLine size={20}/><span>授業・解説モード</span><ChevronRight size={17}/></button>}</div>
         </div>
         <div className="tn-visual" role="img" aria-label="英文構造の例：The little boy が主語、is reading が動詞、a book が目的語。S + V + O の文型。"/>
       </section>

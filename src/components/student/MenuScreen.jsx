@@ -16,6 +16,7 @@ import { CATALOG_GROUPS, getProblemLevel } from '../../data/mockData';
 import { READING_ARTICLES } from '../../data/readingCatalog';
 import GrammarMixSetup from './GrammarMixSetup';
 import GrammarDiagnostic from './GrammarDiagnostic';
+import TeachingBoard from './TeachingBoard';
 import NotebookHome from './NotebookHome';
 import { MIX_COURSE_ID, makeMixCourse, createMixSession } from '../../lib/grammarMix.mjs';
 
@@ -91,7 +92,7 @@ export default function MenuScreen({
   setAppScreen, selectSubCategory, startGame, resumeGame, backToMain, setBattleSetup,
   menuViewMode, setMenuViewMode, selectedArticle, setSelectedArticle
 }) {
-  const page = ['grammar','reading','logic','review','mix','records','diagnostic'].includes(menuViewMode) ? menuViewMode : 'home';
+  const page = ['grammar','reading','logic','review','mix','records','diagnostic','teaching'].includes(menuViewMode) ? menuViewMode : 'home';
   const [query,setQuery] = useState('');
   const [group,setGroup] = useState('ALL');
   const [detail,setDetail]=useState({strand:'',stage:'',topic:''});
@@ -220,6 +221,7 @@ export default function MenuScreen({
     </main>;
   }
 
+  if (page==='teaching'&&!isMultiplayer) return <TeachingBoard categories={categories} onBack={()=>navigate('home')}/>;
   if (page==='diagnostic'&&!isMultiplayer) return <GrammarDiagnostic onBack={()=>navigate('grammar')} onReview={topic=>{navigate('grammar');setDetail({strand:'',stage:'',topic});}} availableCategories={categories}/>;
   if (page==='home') return <NotebookHome onNavigate={navigate}
     isMultiplayer={isMultiplayer} isHost={isHost} roomId={roomId} />;
@@ -255,6 +257,7 @@ export default function MenuScreen({
         <div className="tl-tools" aria-label="文法の出題形式">
           <button type="button" className="tg-pill is-active inline-flex items-center gap-2"><BookOpen size={16}/>単元別</button>
           {!isMultiplayer && <button type="button" role="tab" aria-selected="false" onClick={()=>navigate('mix')} className="tg-pill inline-flex gap-1.5 items-center"><Shuffle size={16}/> Grammar Mix</button>}
+          {!isMultiplayer&&<button type="button" className="tg-pill gd-entry" onClick={()=>navigate('teaching')}><PencilLine size={18}/> 授業・解説モード</button>}
           {!isMultiplayer&&<button type="button" className="tg-pill gd-entry" onClick={()=>navigate('diagnostic')}><Target size={18}/> 文法診断テスト</button>}
           {!isMultiplayer&&<button type="button" className="tg-pill tl-record-button inline-flex items-center gap-2" onClick={()=>navigate('records')}><BarChart3 size={18}/> 学習記録</button>}
         {recent && !isMultiplayer && <button type="button"
