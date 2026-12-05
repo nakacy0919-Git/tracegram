@@ -56,3 +56,20 @@ assert.equal(vocabularyUrl('reading','dash'),'https://vocadash.pic-speak-story.c
 assert.equal(vocabularyUrl('reading','invalid'),null);
 assert.equal(translationTop(rects,labeled.arrows),318);
 console.log('Teaching Board v3: arrow notes below rail, translation placement, vocabulary links validated.');
+
+const {arrowVertices,annotationNotes,annotationSpace}=await import('../src/lib/teachingBoard.mjs');
+assert.deepEqual(arrowVertices(arrowShape(up,rects,700).path),[[300,134],[300,164],[100,164],[100,149]]);
+const multi=[{...labeled.arrows[0],label:'具体的に説明'},{...labeled.arrows[0],height:'short',label:'修飾関係'},{...down,height:'long',label:'上方向の説明'.repeat(7)}];
+for(const width of [300,700,1100]){
+ const placements=annotationNotes(multi,revealed.labels,rects,width);
+ const space=annotationSpace(multi,revealed.labels,width);
+ const belowRail=Math.max(...multi.map((a,i)=>a.side==='above'?0:130+4+arrowOffset(a,i)));
+ const aboveRail=Math.min(...multi.map((a,i)=>a.side==='above'?90-4-arrowOffset(a,i):90));
+ assert(placements[0].y>=belowRail+12);
+ assert(placements[1].y>=placements[0].y+placements[0].height+12);
+ assert(placements[2].y+placements[2].height<=aboveRail-12);
+ for(const n of placements){assert(n.x-n.width/2>=10);assert(n.x+n.width/2<=width-10)}
+ assert(space.below>=placements[1].y+placements[1].height-130);
+ assert(space.above>=90-placements[2].y);
+}
+console.log('Teaching Board v4: continuous rails and separate collision-free note rows validated.');

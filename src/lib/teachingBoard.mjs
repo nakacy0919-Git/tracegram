@@ -91,6 +91,14 @@ export function arrowShape(a,rects,width,lane=0){
  const sign=side==='above'?-1:1,base=to.y+sign*18;
  return {path:path.replace(/ V [-.\d]+$/,' V '+(base-sign*3)),head:to.x+','+to.y+' '+(to.x-10)+','+base+' '+(to.x+10)+','+base};
 }
+// Explicit numeric vertices keep the full horizontal rail and arrowhead connected.
+export function arrowVertices(path){
+ if(!path)return [];
+ const [_,x,y,...commands]=path.split(' ');let px=Number(x),py=Number(y);
+ const vertices=[[px,py]];
+ for(let i=0;i<commands.length;i+=2){const value=Number(commands[i+1]);if(commands[i]==='H')px=value;else if(commands[i]==='V')py=value;vertices.push([px,py])}
+ return vertices;
+}
 export function fitFont(natural,available,desired){return natural>0?Math.min(desired,desired*available/natural):desired}
 
 export const HEIGHTS={short:30,medium:64,long:110};
@@ -98,7 +106,7 @@ export const ARROW_TERMS=['修飾関係','修飾している','具体的に説�
 export function validHeight(h){return Object.hasOwn(HEIGHTS,h)?h:'short'}
 export function arrowOffset(a,lane=0){return HEIGHTS[validHeight(a.height)]+(a.side==='above'?55:0)+(lane%3)*13}
 export function arrowLabel(a){return typeof a.label==='string'?a.label:a.relation?'修飾関係':''}
-export function arrowNotePosition(a,rects,width,lane=0){const side=a.side==='above'?'above':'below',f=anchor(a.from,rects,side),t=anchor(a.to,rects,side);if(!f||!t)return null;const offset=arrowOffset(a,lane);const y=(side==='above'?Math.min(f.y,t.y)-offset:Math.max(f.y,t.y)+offset)+22;return {x:Math.max(12,Math.min(width-12,(f.x+t.x)/2)),y,side}}
+export function arrowNotePosition(a,rects,width,lane=0){const side=a.side==='above'?'above':'below',f=anchor(a.from,rects,side),t=anchor(a.to,rects,side);if(!f||!t)return null;const offset=arrowOffset(a,lane);const y=(side==='above'?Math.min(f.y,t.y)-offset-22:Math.max(f.y,t.y)+offset+22);return {x:Math.max(12,Math.min(width-12,(f.x+t.x)/2)),y,side}}
 export function setArrowNote(board,index,label){if(!board.arrows[index])return board;return {...board,arrows:board.arrows.map((a,i)=>i===index?{...a,label:String(label).trim().slice(0,60)}:a)}}
 export function addEffect(board,indices,color,mode){return {...board,effects:[...(board.effects||[]).filter(e=>e.indices.join(',')!==indices.join(',')),{indices:[...indices],color,mode:mode==='pulse'?'pulse':'glow'}]}}
 export function eraseObjects(board,objects){
@@ -116,3 +124,38 @@ export const VOCADASH_ORIGIN='https://vocadash.pic-speak-story.com';
 export function vocabularyWord(raw){return String(raw||'').trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'').replace(/’/g,"'").slice(0,100)}
 export function vocabularyUrl(raw,mode){const word=vocabularyWord(raw);if(!word)return null;const q=encodeURIComponent(word);const path=mode==='sheet'?'vocasheet=1&embed=1&q='+q:mode==='universe'?'universe='+q:mode==='dash'?'dash='+q:null;return path?VOCADASH_ORIGIN+'/?'+path:null}
 export function translationTop(rects,arrows){const bottom=Math.max(0,...rects.map(r=>r.bottom));return bottom+Math.max(30,...arrows.map((a,i)=>a.side==='above'?0:arrowOffset(a,i)+(arrowLabel(a)?58:20)))+20}
+
+// Notes occupy dedicated rows beyond all arrows and grammar labels, not the rail itself.
+// A conservative per-character width accounts for Japanese, Latin text and emoji.
+export function arrowNoteMetrics(a,width){
+ const text=arrowLabel(a);const available=Math.max(40,width-20);
+ const w=Math.min(available,Math.max(80,Array.from(text).length*18+26));
+ const charsPerLine=Math.max(1,Math.floor((w-24)/18));
+ return {width:w,height:Math.ceil(Array.from(text).length/charsPerLine)*20+12};
+}
+export function annotationSpace(arrows,labels,width){
+ const topRail=Math.max(0,...arrows.map((a,i)=>a.side==='above'?arrowOffset(a,i)+4:0),labels.length?44+labels.length*32:0);
+ const bottomRail=Math.max(0,...arrows.map((a,i)=>a.side!=='above'?arrowOffset(a,i)+4:0));
+ let above=topRail,below=bottomRail;
+ const notes=[];
+ arrows.forEach((a,i)=>{
+  if(!arrowLabel(a))return;
+  const metrics=arrowNoteMetrics(a,width);
+  const side=a.side==='above'?'above':'below';
+  const distance=(side==='above'?above:below)+12;
+  notes.push({i,side,distance,...metrics});
+  if(side==='above')above=distance+metrics.height;else below=distance+metrics.height;
+ });
+ return {above,below,notes};
+}
+export function annotationNotes(arrows,labels,rects,width){
+ if(!rects.length||!width)return [];
+ const top=Math.min(...rects.map(r=>r.top)),bottom=Math.max(...rects.map(r=>r.bottom));
+ return annotationSpace(arrows,labels,width).notes.flatMap(n=>{
+  const a=arrows[n.i],f=anchor(a.from,rects,n.side),t=anchor(a.to,rects,n.side);
+  if(!f||!t)return [];
+  const x=Math.max(n.width/2+10,Math.min(width-n.width/2-10,(f.x+t.x)/2));
+  const y=n.side==='above'?top-n.distance-n.height:bottom+n.distance;
+  return [{...n,x,y}];
+ });
+}
