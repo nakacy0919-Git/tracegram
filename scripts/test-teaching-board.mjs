@@ -109,3 +109,12 @@ assert.equal(canvas.BOARD_FONTS.length,5);
 assert.equal(canvas.sanitizeCanvasSettings({fontFace:'readable',spacing:.4}).fontFace,'readable');
 assert.equal(canvas.sanitizeCanvasSettings({fontFace:'bad',spacing:100}).spacing,.65);
 console.log('Teaching canvas v5: editable arrows and notes, normalized pen strokes, semantic role colors and layout, highlight-only glow and font settings passed.');
+
+// An upright label needs extra clearance when its horizontal arrow turns vertical.
+for(const rotation of [0,90,180,270])for(const noteRotation of [0,90]){
+ const l=canvas.layoutEditableArrow(shape,arrowVertices(shape.path),labelPos,{...up,transform:{rotation},noteTransform:{rotation:noteRotation}},700,500);
+ const box=canvas.editObjectBounds(l,'note');
+ const obstacles=[...l.line.slice(1).map((p,i)=>canvas.pointsBounds([l.line[i],p])),canvas.pointsBounds(l.tip)];
+ assert(obstacles.every(o=>box.right<=o.left-9||box.left>=o.right+9||box.bottom<=o.top-9||box.top>=o.bottom+9));
+}
+console.log('Teaching canvas v6: rotated upright and rotated explanation labels clear every arrow segment.');

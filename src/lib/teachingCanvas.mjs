@@ -89,6 +89,23 @@ export function markedEffectRanges(marks,indices){
  }
  return groups.filter(g=>g.indices.some(i=>selected.has(i))).map(g=>g.indices);
 }
+// Keep a label clear of the actual arrow strokes (including its arrowhead)
+ // even when its parent is rotated or the label itself is dragged or rotated.
+export function clearArrowLabel(line,tip,x,y,halfW,halfH,w,h){
+ const margin=5,gap=10;
+ const minX=halfW+margin,maxX=Math.max(minX,w-halfW-margin);
+ const minY=halfH+margin,maxY=Math.max(minY,h-halfH-margin);
+ x=clamp(x,minX,maxX);y=clamp(y,minY,maxY);
+ const obstacles=[...line.slice(1).map((p,i)=>pointsBounds([line[i],p])),pointsBounds(tip)].filter(Boolean)
+  .map(b=>({left:b.left-halfW-gap,right:b.right+halfW+gap,top:b.top-halfH-gap,bottom:b.bottom+halfH+gap}));
+ const clear=(a,b)=>!obstacles.some(o=>a>o.left&&a<o.right&&b>o.top&&b<o.bottom);
+ if(clear(x,y))return [x,y];
+ const xs=[x,minX,maxX],ys=[y,minY,maxY];
+ for(const o of obstacles){xs.push(clamp(o.left,minX,maxX),clamp(o.right,minX,maxX));ys.push(clamp(o.top,minY,maxY),clamp(o.bottom,minY,maxY))}
+ let best=[x,y],distance=Infinity;
+ for(const a of xs)for(const b of ys){const d=(a-x)**2+(b-y)**2;if(d<distance&&clear(a,b)){best=[a,b];distance=d}}
+ return best;
+}
 // Transform the arrow as a single object, including its arrowhead, then keep the
 // associated explanation upright unless the explanation itself is rotated.
 export function layoutEditableArrow(shape,vertices,note,arrow,w,h){
@@ -111,7 +128,8 @@ export function layoutEditableArrow(shape,vertices,note,arrow,w,h){
   const ac=centerOf(pointsBounds([...line,...tip]));
   const x=(nt.flip?2*ac[0]-nc[0]:nc[0])+nt.dx*w,y=(nt.flipY?2*ac[1]-nc[1]:nc[1])+nt.dy*h;
   const sideways=nt.rotation%180!==0,halfW=(sideways?note.height:note.width)/2,halfH=(sideways?note.width:note.height)/2;
-  label={...note,x:clamp(x,halfW+5,Math.max(halfW+5,w-halfW-5)),y:clamp(y,halfH+5,Math.max(halfH+5,h-halfH-5)),rotation:nt.rotation};
+  const [safeX,safeY]=clearArrowLabel(line,tip,x,y,halfW,halfH,w,h);
+  label={...note,x:safeX,y:safeY,rotation:nt.rotation};
  }
  return {line,tip,label,box:pointsBounds([...line,...tip])};
 }
