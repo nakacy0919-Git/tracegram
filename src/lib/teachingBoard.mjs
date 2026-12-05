@@ -1,3 +1,4 @@
+import {GRAMMAR_ROLES,cleanTransform,cleanStrokes} from './teachingCanvas.mjs';
 export const INK=[
  {id:'blue',name:'青',mark:'#a8d7fa',stroke:'#2875aa'},
  {id:'green',name:'緑',mark:'#b5e8bd',stroke:'#348657'},
@@ -5,15 +6,16 @@ export const INK=[
  {id:'pink',name:'桃',mark:'#f8c4d6',stroke:'#b74d83'},
  {id:'purple',name:'紫',mark:'#d9c6fc',stroke:'#7955b2'},
  {id:'orange',name:'橙',mark:'#ffd0a0',stroke:'#b86429'},
- {id:'black',name:'濃灰',mark:'#d5dce0',stroke:'#34454c'}
+ {id:'black',name:'濃灰',mark:'#d5dce0',stroke:'#34454c'},
+ {id:'red',name:'赤',mark:'#ffc9c9',stroke:'#dc3545'}
 ];
 export const SAMPLE_BOARD={id:'teaching-demo-1',tokens:['The','little','girl','who','is','reading','a','book','is','my','sister.'],translation:'本を読んでいる小さな女の子は、私の姉（妹）です。',modifiedIndices:[2],targetIndices:[3,4,5,6,7],hint:'who is reading a book が girl を詳しく説明しています。'};
-export const blankBoard=()=>({marks:{},boxes:[],arrows:[],labels:[],effects:[],guide:null});
+export const blankBoard=()=>({marks:{},boxes:[],arrows:[],labels:[],roles:[],strokes:[],effects:[],guide:null});
 export const range=(a,b)=>Array.from({length:Math.abs(b-a)+1},(_,i)=>Math.min(a,b)+i);
 export function applyMark(board,indices,color){const marks={...board.marks};for(const i of indices)if(color)marks[i]=color;else delete marks[i];return {...board,marks}}
 export function addArrow(board,from,to,color,side='below',height='short'){if(!from.length||!to.length||from.some(i=>to.includes(i)))return board;return {...board,arrows:[...board.arrows,{from:[...from],to:[...to],color,side:side==='above'?'above':'below',height:validHeight(height)}]}}
 function validRange(a,n){return Array.isArray(a)&&a.length>0&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<n)}
-export function sanitizeBoard(board,n){const valid=i=>Number.isInteger(i)&&i>=0&&i<n;const validColor=c=>INK.some(x=>x.id===c);return {effects:(Array.isArray(board?.effects)?board.effects:[]).filter(e=>e&&validRange(e.indices,n)&&validColor(e.color)).map(e=>({...e,mode:e.mode==='pulse'?'pulse':'glow'})),boxes:(Array.isArray(board?.boxes)?board.boxes:[]).filter(b=>b&&validRange(b.indices,n)&&validColor(b.color)).map(b=>({...b,width:[2,4,6].includes(b.width)?b.width:4})),labels:(Array.isArray(board?.labels)?board.labels:[]).filter(l=>l&&validRange(l.indices,n)&&['target','modifier'].includes(l.role)&&validColor(l.color)),guide:board?.guide&&validRange(board.guide.target,n)&&(!board.guide.modifier||validRange(board.guide.modifier,n)&&!board.guide.modifier.some(i=>board.guide.target.includes(i)))?{target:[...board.guide.target],modifier:board.guide.modifier?[...board.guide.modifier]:null}:null,marks:Object.fromEntries(Object.entries(board?.marks||{}).filter(([i,c])=>valid(Number(i))&&validColor(c))),arrows:(Array.isArray(board?.arrows)?board.arrows:[]).filter(a=>a&&Array.isArray(a.from)&&a.from.length&&a.from.every(valid)&&Array.isArray(a.to)&&a.to.length&&a.to.every(valid)&&!a.from.some(i=>a.to.includes(i))&&validColor(a.color)).map(a=>({...a,side:a.side==='above'?'above':'below',height:validHeight(a.height),label:typeof a.label==='string'?a.label.slice(0,60):undefined}))}}
+export function sanitizeBoard(board,n){const valid=i=>Number.isInteger(i)&&i>=0&&i<n;const validColor=c=>INK.some(x=>x.id===c);return {strokes:cleanStrokes(board?.strokes,INK.map(c=>c.id)),roles:(Array.isArray(board?.roles)?board.roles:[]).filter(r=>r&&validRange(r.indices,n)&&Object.hasOwn(GRAMMAR_ROLES,r.role)&&(r.role!=='other'||typeof r.label==='string'&&r.label.trim())).map(r=>({...r,label:typeof r.label==='string'?r.label.slice(0,30):''})),effects:(Array.isArray(board?.effects)?board.effects:[]).filter(e=>e&&validRange(e.indices,n)&&validColor(e.color)).map(e=>({...e,mode:e.mode==='pulse'?'pulse':'glow'})),boxes:(Array.isArray(board?.boxes)?board.boxes:[]).filter(b=>b&&validRange(b.indices,n)&&validColor(b.color)).map(b=>({...b,width:[2,4,6].includes(b.width)?b.width:4})),labels:(Array.isArray(board?.labels)?board.labels:[]).filter(l=>l&&validRange(l.indices,n)&&['target','modifier'].includes(l.role)&&validColor(l.color)),guide:board?.guide&&validRange(board.guide.target,n)&&(!board.guide.modifier||validRange(board.guide.modifier,n)&&!board.guide.modifier.some(i=>board.guide.target.includes(i)))?{target:[...board.guide.target],modifier:board.guide.modifier?[...board.guide.modifier]:null}:null,marks:Object.fromEntries(Object.entries(board?.marks||{}).filter(([i,c])=>valid(Number(i))&&validColor(c))),arrows:(Array.isArray(board?.arrows)?board.arrows:[]).filter(a=>a&&Array.isArray(a.from)&&a.from.length&&a.from.every(valid)&&Array.isArray(a.to)&&a.to.length&&a.to.every(valid)&&!a.from.some(i=>a.to.includes(i))&&validColor(a.color)).map(a=>({...a,side:a.side==='above'?'above':'below',height:validHeight(a.height),transform:cleanTransform(a.transform),noteTransform:cleanTransform(a.noteTransform),label:typeof a.label==='string'?a.label.slice(0,60):undefined}))}}
 function anchor(indices,rects,side){const available=indices.map(i=>rects[i]).filter(Boolean);if(!available.length)return null;const r=available[Math.floor((available.length-1)/2)];const row=available.filter(a=>Math.abs(a.top-r.top)<4);return {x:(Math.min(...row.map(a=>a.left))+Math.max(...row.map(a=>a.right)))/2,y:side==='above'?Math.min(...row.map(a=>a.top))-4:Math.max(...row.map(a=>a.bottom))+4,top:r.top,bottom:r.bottom}}
 export function arrowPath(a,rects,width,lane=0){
  const side=a.side==='above'?'above':'below',sign=side==='above'?-1:1,from=anchor(a.from,rects,side),to=anchor(a.to,rects,side);if(!from||!to)return null;
@@ -42,7 +44,7 @@ export function revealRelation(board,color='black',height='medium'){
 export function eraseAnnotations(board,indices){
  const overlaps=a=>a?.some(i=>indices.includes(i));
  const next=applyMark(board,indices,null);
- return {...next,boxes:(next.boxes||[]).filter(b=>!overlaps(b.indices)),labels:(next.labels||[]).filter(l=>!overlaps(l.indices)),arrows:next.arrows.filter(a=>!overlaps(a.from)&&!overlaps(a.to)),guide:overlaps(next.guide?.target)||overlaps(next.guide?.modifier)?null:next.guide};
+ return {...next,roles:(next.roles||[]).filter(r=>!overlaps(r.indices)),boxes:(next.boxes||[]).filter(b=>!overlaps(b.indices)),labels:(next.labels||[]).filter(l=>!overlaps(l.indices)),arrows:next.arrows.filter(a=>!overlaps(a.from)&&!overlaps(a.to)),guide:overlaps(next.guide?.target)||overlaps(next.guide?.modifier)?null:next.guide};
 }
 export function labelPositions(labels,rects,width){
  const placed=[];
@@ -115,7 +117,7 @@ export function eraseObjects(board,objects){
  const remove=(items,kind)=>(items||[]).filter((_,i)=>!keys.has(kind+':'+i));
  const labels=remove(board.labels,'label');
  const guide=labels.length!==(board.labels||[]).length||keys.size&&markGroups(board.marks).some((g,i)=>keys.has('mark:'+i)&&g.indices.some(j=>board.guide?.target?.includes(j)||board.guide?.modifier?.includes(j)))?null:board.guide;
- return {...board,marks,boxes:remove(board.boxes,'box'),effects:remove(board.effects,'effect'),labels,guide,arrows:board.arrows.map((a,i)=>keys.has('note:'+i)?{...a,label:''}:a).filter((_,i)=>!keys.has('arrow:'+i))};
+ return {...board,marks,roles:remove(board.roles,'role'),strokes:remove(board.strokes,'stroke'),boxes:remove(board.boxes,'box'),effects:remove(board.effects,'effect'),labels,guide,arrows:board.arrows.map((a,i)=>keys.has('note:'+i)?{...a,label:''}:a).filter((_,i)=>!keys.has('arrow:'+i))};
 }
 export function resizeSidebar(start,dx,max){const n=start+dx;return n<105?0:Math.max(155,Math.min(max,n))}
 export function clampPan(value,top,bottom,height,above,below){const min=above-top,max=height-below-bottom;return min>max?0:Math.min(max,Math.max(min,value))}

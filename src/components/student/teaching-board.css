@@ -119,3 +119,52 @@
 .tb-example-row>svg{flex-shrink:0}
 @media(max-width:850px){.tb-root .tb-example-trigger{flex-basis:35%}.tb-example-categories section>div{grid-template-columns:1fr}}
 @media(max-width:540px){.tb-example-columns{grid-template-columns:1fr;grid-template-rows:minmax(0,42%) minmax(0,1fr)}.tb-example-categories{border-right:0;border-bottom:1px solid #d7e5dc}.tb-example-categories section>div{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-example-dialog>header{padding:9px 12px}.tb-example-trigger>small{display:none}.tb-root .tb-example-trigger{flex-basis:60%}}
+
+/* Classroom canvas editor: the contextual palette lives outside the drawing
+   surface so the teacher can keep every word and annotation visible. */
+.tb-root .tb-word{font-family:var(--tb-word-font,Georgia,'Times New Roman',serif)}
+.tb-root .tb-words{gap:var(--tb-word-gap,.18em)}
+.tb-object-toolbar{align-self:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;padding:5px 8px;background:#f0f7f1e8;border:1px solid #bcd8c9;border-radius:12px;box-shadow:0 3px 12px #365e4915;flex-shrink:0;font-size:11px;font-weight:750;color:#456e61}
+.tb-root .tb-object-toolbar button{min-height:31px;padding:4px 7px;font-size:11px}
+.tb-object-toolbar>span:first-child{font-weight:900}
+.tb-object-hint{display:flex;align-items:center;gap:4px;color:#67897a}
+.tb-root .tb-object-toolbar .tb-object-delete{color:#ae4955;border-color:#ecd0d3}
+.tb-root .tb-arrows .tb-arrow-hit{pointer-events:stroke;cursor:grab}
+.tb-root .tb-arrows .tb-arrow-head-hit{pointer-events:all;cursor:grab}
+.tb-root .tb-arrow-selected>polyline:first-child{filter:drop-shadow(0 0 4px #2b8a8b) drop-shadow(0 0 2px #fff)}
+.tb-root .tb-editable-note{pointer-events:auto;cursor:grab;touch-action:none}
+.tb-root .tb-editable-note:active,.tb-root .tb-arrow-hit:active{cursor:grabbing}
+.tb-root .tb-pen-mode .tb-arrow-hit,.tb-root .tb-pen-mode .tb-arrow-head-hit,.tb-root .tb-pen-mode .tb-editable-note,.tb-root .tb-pen-mode .tb-jp-inline,.tb-root .tb-erase-mode .tb-jp-inline{pointer-events:none}
+.tb-root .tb-pen-mode,.tb-root .tb-pen-mode .tb-word{cursor:crosshair}
+.tb-pen-layer{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:hidden;touch-action:none}
+.tb-pen-layer .tb-pen-hit{pointer-events:stroke;cursor:pointer}
+.tb-role-tools{display:flex;flex-direction:column;gap:7px}
+.tb-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.tb-root .tb-role-grid button{justify-content:flex-start;white-space:normal;min-height:35px;padding:4px;gap:4px;line-height:1.15;font-size:10px;color:var(--role-ink);border-color:var(--role-bg);background:#fffefa}
+.tb-root .tb-role-grid button[aria-pressed=true]{background:var(--role-bg);border-color:var(--role-ink);box-shadow:inset 0 0 0 1px var(--role-ink);color:var(--role-ink)}
+.tb-role-grid b,.tb-syntax-role b{display:grid;place-items:center;background:var(--role-bg);border:1px solid var(--role-ink);color:var(--role-ink);border-radius:7px;font-weight:900}
+.tb-role-grid b{min-width:24px;height:24px;flex-shrink:0;font-size:13px}
+.tb-role-format{display:flex;gap:4px}
+.tb-root .tb-role-format button{flex:1;min-width:0;min-height:30px;padding:4px 2px;font-size:10px}
+.tb-role-tools small,.tb-canvas-settings small{color:#648477;font-size:10px;line-height:1.3}
+.tb-syntax-role{position:absolute;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:8px;transform:translateX(-50%);text-align:center;color:var(--role-ink);font-family:system-ui,sans-serif;font-size:14px;font-weight:800;line-height:1.2;pointer-events:none}
+.tb-syntax-role .tb-role-rail{position:absolute;top:0;height:3px;background:var(--role-ink);border-radius:4px;opacity:.75}
+.tb-syntax-role b{font-size:20px;min-width:35px;min-height:34px;padding:4px 8px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.tb-syntax-role>span:last-child:not(.tb-role-rail){display:block;background:var(--role-bg);border:1px solid var(--role-ink);padding:4px 7px;border-radius:7px;white-space:nowrap}
+.tb-label-hit .tb-syntax-role{pointer-events:auto}
+.tb-root .tb-canvas-settings{display:flex;flex-direction:column;gap:10px;font-size:11px;color:#51786a}
+.tb-canvas-settings label{display:flex;flex-direction:column;gap:5px;font-weight:750}
+.tb-root .tb-canvas-settings input[type=range]{accent-color:#548f80;padding:0}
+.tb-root .tb-canvas-settings button{white-space:normal;font-size:11px}
+.tb-root .tb-sidebar .tb-colors{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tb-root .tb-sidebar-wide .tb-colors{grid-template-columns:repeat(8,minmax(0,1fr))}
+.tb-root .tb-effect-outline.tb-enhanced-glow{filter:drop-shadow(0 0 8px var(--glow)) drop-shadow(0 0 16px var(--glow));pointer-events:none}
+.tb-root .tb-erase-mode .tb-effect-outline.tb-enhanced-glow{pointer-events:stroke}
+.tb-root .tb-enhanced-breathe{animation:tb-breathe-strong 2.4s ease-in-out infinite}
+.tb-root .tb-enhanced-pulse{animation:tb-blink-strong 1.4s ease-in-out infinite}
+@keyframes tb-breathe-strong{0%,100%{opacity:.72;filter:drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 7px var(--glow))}50%{opacity:1;filter:drop-shadow(0 0 12px var(--glow)) drop-shadow(0 0 24px var(--glow))}}
+@keyframes tb-blink-strong{0%,100%{opacity:.16;filter:drop-shadow(0 0 2px var(--glow))}45%,65%{opacity:1;filter:drop-shadow(0 0 12px var(--glow)) drop-shadow(0 0 23px var(--glow))}}
+@media(prefers-reduced-motion:reduce){.tb-root .tb-enhanced-breathe,.tb-root .tb-enhanced-pulse{animation:none;opacity:1}}
+@media(max-width:650px){.tb-object-hint{display:none}.tb-root .tb-object-toolbar button{min-height:28px;font-size:10px;padding:3px 5px}.tb-root .tb-sidebar-wide .tb-colors{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tb-root .tb-paper,.tb-root .tb-paper *{-webkit-touch-callout:none}
+.tb-syntax-other b{font-size:14px;line-height:18px}

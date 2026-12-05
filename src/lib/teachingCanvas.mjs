@@ -1,0 +1,131 @@
+// Geometry and persistent model for the teacher's editable canvas.
+export const GRAMMAR_ROLES={
+ S:{name:'主語',bg:'#eee5ff',ink:'#6846aa'},
+ V:{name:'動詞',bg:'#ffedc6',ink:'#a2580b'},
+ O:{name:'目的語',bg:'#deebff',ink:'#255fae'},
+ C:{name:'補語',bg:'#d8f4e4',ink:'#137b55'},
+ M:{name:'修飾語',bg:'#d6f2f6',ink:'#16768a'},
+ O1:{name:'間接目的語',bg:'#deebff',ink:'#255fae'},
+ O2:{name:'直接目的語',bg:'#deebff',ink:'#255fae'},
+ other:{name:'自由ラベル',bg:'#f6e5e6',ink:'#9b5368'}
+};
+export const BOARD_FONTS=[
+ ['classic','Georgia（従来）','Georgia, "Times New Roman", serif'],
+ ['readable','Arial（読みやすい）','Arial, Helvetica, sans-serif'],
+ ['humanist','Verdana（文字が明瞭）','Verdana, Geneva, sans-serif'],
+ ['rounded','Trebuchet（やわらかい）','"Trebuchet MS", Arial, sans-serif'],
+ ['textbook','Times（教科書風）','"Times New Roman", Times, serif']
+];
+export const defaultCanvasSettings={fontFace:'classic',spacing:.18,roleMode:'both',penWidth:3};
+export function sanitizeCanvasSettings(s){
+ return {fontFace:BOARD_FONTS.some(f=>f[0]===s?.fontFace)?s.fontFace:'classic',
+ spacing:Number.isFinite(s?.spacing)?Math.min(.65,Math.max(.04,s.spacing)):.18,
+ roleMode:['symbol','jp','both'].includes(s?.roleMode)?s.roleMode:'both',
+ penWidth:[2,3,5,8].includes(s?.penWidth)?s.penWidth:3};
+}
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+export function cleanTransform(t){
+ return {dx:Number.isFinite(t?.dx)?clamp(t.dx,-2,2):0,dy:Number.isFinite(t?.dy)?clamp(t.dy,-2,2):0,
+  rotation:Number.isFinite(t?.rotation)?((Math.round(t.rotation/90)*90%360)+360)%360:0,flip:Boolean(t?.flip),flipY:Boolean(t?.flipY)};
+}
+export function addRole(board,indices,role,label=''){
+ if(!indices.length||!Object.hasOwn(GRAMMAR_ROLES,role)||role==='other'&&!label.trim())return board;
+ return {...board,roles:[...(board.roles||[]).filter(r=>r.indices.join(',')!==indices.join(',')),{indices:[...indices],role,label:role==='other'?label.trim().slice(0,30):''}]};
+}
+export function roleSize(role,mode,width){
+ const content=role.role==='other'?role.label:(mode==='symbol'?role.role:GRAMMAR_ROLES[role.role].name);
+ return Math.min(Math.max(40,width-16),Math.max(48,Array.from(content||'').length*15+24));
+}
+export function rolePlacements(roles,rects,width,base,mode){
+ const placed=[],laneHeights=[];
+ for(const [i,r] of roles.entries()){
+  const rs=r.indices.map(j=>rects[j]).filter(Boolean);if(!rs.length)continue;
+  const left=Math.min(...rs.map(a=>a.left)),right=Math.max(...rs.map(a=>a.right));
+  const w=roleSize(r,mode,width),x=clamp((left+right)/2,w/2+5,width-w/2-5);
+  const start=Math.min(left,x-w/2),end=Math.max(right,x+w/2);
+  let lane=0;while(placed.some(p=>p.lane===lane&&p.start<end+6&&p.end>start-6))lane++;
+  const height=r.role==='other'?Math.max(53,Math.ceil(Array.from(r.label||'').length/Math.max(1,Math.floor((w-20)/14)))*18+32):roleRowHeight(mode);
+  laneHeights[lane]=Math.max(laneHeights[lane]||0,height);
+  placed.push({...r,i,left,right,x,w,lane,start,end,height});
+ }
+ return placed.map(r=>({...r,y:base+laneHeights.slice(0,r.lane).reduce((a,b)=>a+b,0)}));
+}
+export const roleRowHeight=mode=>mode==='both'?78:53;
+export function roleReserve(roles,rects,width,mode){
+ if(!roles.length)return 0;
+ if(!rects.length)return roles.length*roleRowHeight(mode)+12;
+ return Math.max(0,...rolePlacements(roles,rects,width,0,mode).map(r=>r.y+r.height))+12;
+}
+export function pointsBounds(points){
+ if(!points.length)return null;
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ return {left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
+}
+export const centerOf=b=>[(b.left+b.right)/2,(b.top+b.bottom)/2];
+export function transformedPoint(point,center,t,width,height){
+ const a=cleanTransform(t),theta=a.rotation*Math.PI/180,c=Math.round(Math.cos(theta)),s=Math.round(Math.sin(theta));
+ const x=(point[0]-center[0])*(a.flip?-1:1),y=(point[1]-center[1])*(a.flipY?-1:1);
+ return [center[0]+c*x-s*y+a.dx*width,center[1]+s*x+c*y+a.dy*height];
+}
+export function moveTransform(t,dx,dy,width,height){
+ const a=cleanTransform(t);return cleanTransform({...a,dx:a.dx+dx/Math.max(1,width),dy:a.dy+dy/Math.max(1,height)});
+}
+export function transformObject(board,object,change){
+ const a=board.arrows[object.i];if(!a)return board;
+ const field=object.kind==='note'?'noteTransform':'transform';
+ return {...board,arrows:board.arrows.map((arrow,i)=>i===object.i?{...arrow,[field]:cleanTransform(change(cleanTransform(arrow[field])))}:arrow)};
+}
+export function strokePoints(stroke,w,h){
+ const p=stroke.points.map(([x,y])=>[x*w,y*h]);if(p.length===1)p.push([p[0][0]+.1,p[0][1]+.1]);
+ return p.map(a=>a.join(',')).join(' ');
+}
+export function cleanStrokes(strokes,colors){
+ return (Array.isArray(strokes)?strokes:[]).slice(-300).filter(s=>s&&colors.includes(s.color)&&Array.isArray(s.points)&&s.points.length&&s.points.length<=2500&&s.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))).map(s=>({...s,width:[2,3,5,8].includes(s.width)?s.width:3,points:s.points.map(p=>p.map(v=>clamp(v,0,1)))}));
+}
+export function markedEffectRanges(marks,indices){
+ const selected=new Set(indices),groups=[];
+ for(const i of Object.keys(marks||{}).map(Number).sort((a,b)=>a-b)){
+  const prev=groups.at(-1);if(prev&&prev.color===marks[i]&&prev.indices.at(-1)===i-1)prev.indices.push(i);else groups.push({color:marks[i],indices:[i]});
+ }
+ return groups.filter(g=>g.indices.some(i=>selected.has(i))).map(g=>g.indices);
+}
+// Transform the arrow as a single object, including its arrowhead, then keep the
+// associated explanation upright unless the explanation itself is rotated.
+export function layoutEditableArrow(shape,vertices,note,arrow,w,h){
+ if(!shape||!w||!h)return null;
+ const head=shape.head.split(' ').map(p=>p.split(',').map(Number));
+ const box=pointsBounds([...vertices,...head]),center=centerOf(box),t=cleanTransform(arrow.transform);
+ const apply=p=>transformedPoint(p,center,t,w,h);
+ let line=vertices.map(apply),tip=head.map(apply);
+ const raw=pointsBounds([...line,...tip]),margin=8;
+ const scale=Math.min(1,(Math.max(1,w-2*margin))/Math.max(1,raw.right-raw.left),(Math.max(1,h-2*margin))/Math.max(1,raw.bottom-raw.top));
+ const mid=centerOf(raw),scaled=p=>[mid[0]+(p[0]-mid[0])*scale,mid[1]+(p[1]-mid[1])*scale];
+ line=line.map(scaled);tip=tip.map(scaled);
+ const b=pointsBounds([...line,...tip]),dx=b.left<margin?margin-b.left:b.right>w-margin?w-margin-b.right:0,dy=b.top<margin?margin-b.top:b.bottom>h-margin?h-margin-b.bottom:0;
+ const shift=p=>[p[0]+dx,p[1]+dy];line=line.map(shift);tip=tip.map(shift);
+ let label=null;
+ if(note){
+  const nt=cleanTransform(arrow.noteTransform);
+  const nc=shift(scaled(apply([note.x,note.y+note.height/2])));
+  // Reversing a label changes its position across the arrow, not glyph direction.
+  const ac=centerOf(pointsBounds([...line,...tip]));
+  const x=(nt.flip?2*ac[0]-nc[0]:nc[0])+nt.dx*w,y=(nt.flipY?2*ac[1]-nc[1]:nc[1])+nt.dy*h;
+  const sideways=nt.rotation%180!==0,halfW=(sideways?note.height:note.width)/2,halfH=(sideways?note.width:note.height)/2;
+  label={...note,x:clamp(x,halfW+5,Math.max(halfW+5,w-halfW-5)),y:clamp(y,halfH+5,Math.max(halfH+5,h-halfH-5)),rotation:nt.rotation};
+ }
+ return {line,tip,label,box:pointsBounds([...line,...tip])};
+}
+
+export function editObjectBounds(layout,kind){
+ if(!layout)return null;
+ const label=layout.label;
+ let noteBox=null;
+ if(label){const sideways=label.rotation%180!==0,w=(sideways?label.height:label.width)/2,h=(sideways?label.width:label.height)/2;noteBox={left:label.x-w,right:label.x+w,top:label.y-h,bottom:label.y+h}}
+ if(kind==='note')return noteBox;
+ return noteBox?{left:Math.min(noteBox.left,layout.box.left),right:Math.max(noteBox.right,layout.box.right),top:Math.min(noteBox.top,layout.box.top),bottom:Math.max(noteBox.bottom,layout.box.bottom)}:layout.box;
+}
+export function constrainDrag(bounds,dx,dy,width,height){
+ if(!bounds)return {dx,dy};
+ const limit=(v,min,max)=>min<=max?clamp(v,min,max):0;
+ return {dx:limit(dx,5-bounds.left,width-5-bounds.right),dy:limit(dy,5-bounds.top,height-5-bounds.bottom)};
+}

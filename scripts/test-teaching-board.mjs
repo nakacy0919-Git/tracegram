@@ -73,3 +73,39 @@ for(const width of [300,700,1100]){
  assert(space.above>=90-placements[2].y);
 }
 console.log('Teaching Board v4: continuous rails and separate collision-free note rows validated.');
+
+// Editable annotations and classroom tools must survive serialization and
+// preserve original marker colors while adding independent glow effects.
+const canvas=await import('../src/lib/teachingCanvas.mjs');
+const baseCanvas=applyMark(blankBoard(),[1,2,3],'yellow');
+assert.deepEqual(canvas.markedEffectRanges(baseCanvas.marks,[2]),[[1,2,3]]);
+assert.deepEqual(canvas.markedEffectRanges(baseCanvas.marks,[5]),[]);
+const roleBoard=canvas.addRole(canvas.addRole(baseCanvas,[0],'S'),[1,2],'V');
+assert.deepEqual(sanitizeBoard(roleBoard,11).roles.map(r=>r.role),['S','V']);
+assert.equal(eraseObjects(roleBoard,['role:0']).roles.length,1);
+const roleSet=[{role:'S',indices:[0]},{role:'V',indices:[0,1]},{role:'other',label:'これは長い自由ラベルです'.repeat(2),indices:[1]}];
+const positions=canvas.rolePlacements(roleSet,rects,300,0,'both');
+assert(positions[1].y>=positions[0].height);
+assert(canvas.roleReserve(roleSet,rects,300,'both')>=Math.max(...positions.map(p=>p.y+p.height)));
+assert.equal(new Set(['S','V','O','C','M'].map(id=>canvas.GRAMMAR_ROLES[id].bg)).size,5);
+let editBoard={...roleBoard,arrows:[{...up,label:'具体的に説明'}],strokes:[{color:'red',width:5,points:[[.1,.2],[.3,.4]]}]};
+editBoard=canvas.transformObject(editBoard,{kind:'arrow',i:0},t=>canvas.moveTransform(t,30,-20,700,500));
+editBoard=canvas.transformObject(editBoard,{kind:'arrow',i:0},t=>({...t,rotation:90,flip:true,flipY:true}));
+editBoard=canvas.transformObject(editBoard,{kind:'note',i:0},t=>({...t,dy:.1}));
+const restored=sanitizeBoard(JSON.parse(JSON.stringify(editBoard)),11);
+assert.equal(restored.arrows[0].transform.rotation,90);
+assert.equal(restored.arrows[0].transform.flipY,true);
+assert.equal(restored.arrows[0].noteTransform.dy,.1);
+assert.equal(restored.strokes.length,1);assert.equal(eraseObjects(restored,['stroke:0']).strokes.length,0);
+assert.equal(canvas.strokePoints(restored.strokes[0],700,500),'70,100 210,200');
+const shape=arrowShape(up,rects,700);
+const labelPos=annotationNotes([{...up,label:'具体的に説明'}],[],rects,700)[0];
+const original=canvas.layoutEditableArrow(shape,arrowVertices(shape.path),labelPos,up,700,500);
+const moved=canvas.layoutEditableArrow(shape,arrowVertices(shape.path),labelPos,restored.arrows[0],700,500);
+assert.notDeepEqual(moved.line,original.line);assert.notDeepEqual(moved.label,original.label);
+assert(moved.box.left>=0&&moved.box.right<=700&&moved.box.top>=0&&moved.box.bottom<=500);
+assert.equal(canvas.constrainDrag({left:20,right:100,top:20,bottom:100},-100,-100,700,500).dx,-15);
+assert.equal(canvas.BOARD_FONTS.length,5);
+assert.equal(canvas.sanitizeCanvasSettings({fontFace:'readable',spacing:.4}).fontFace,'readable');
+assert.equal(canvas.sanitizeCanvasSettings({fontFace:'bad',spacing:100}).spacing,.65);
+console.log('Teaching canvas v5: editable arrows and notes, normalized pen strokes, semantic role colors and layout, highlight-only glow and font settings passed.');
