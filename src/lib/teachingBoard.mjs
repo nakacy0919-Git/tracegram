@@ -8,16 +8,16 @@ export const INK=[
  {id:'black',name:'濃灰',mark:'#d5dce0',stroke:'#34454c'}
 ];
 export const SAMPLE_BOARD={id:'teaching-demo-1',tokens:['The','little','girl','who','is','reading','a','book','is','my','sister.'],translation:'本を読んでいる小さな女の子は、私の姉（妹）です。',modifiedIndices:[2],targetIndices:[3,4,5,6,7],hint:'who is reading a book が girl を詳しく説明しています。'};
-export const blankBoard=()=>({marks:{},boxes:[],arrows:[],labels:[],guide:null});
+export const blankBoard=()=>({marks:{},boxes:[],arrows:[],labels:[],effects:[],guide:null});
 export const range=(a,b)=>Array.from({length:Math.abs(b-a)+1},(_,i)=>Math.min(a,b)+i);
 export function applyMark(board,indices,color){const marks={...board.marks};for(const i of indices)if(color)marks[i]=color;else delete marks[i];return {...board,marks}}
-export function addArrow(board,from,to,color,side='below'){if(!from.length||!to.length||from.some(i=>to.includes(i)))return board;return {...board,arrows:[...board.arrows,{from:[...from],to:[...to],color,side:side==='above'?'above':'below'}]}}
+export function addArrow(board,from,to,color,side='below',height='short'){if(!from.length||!to.length||from.some(i=>to.includes(i)))return board;return {...board,arrows:[...board.arrows,{from:[...from],to:[...to],color,side:side==='above'?'above':'below',height:validHeight(height)}]}}
 function validRange(a,n){return Array.isArray(a)&&a.length>0&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<n)}
-export function sanitizeBoard(board,n){const valid=i=>Number.isInteger(i)&&i>=0&&i<n;const validColor=c=>INK.some(x=>x.id===c);return {boxes:(Array.isArray(board?.boxes)?board.boxes:[]).filter(b=>b&&validRange(b.indices,n)&&validColor(b.color)).map(b=>({...b,width:[2,4,6].includes(b.width)?b.width:4})),labels:(Array.isArray(board?.labels)?board.labels:[]).filter(l=>l&&validRange(l.indices,n)&&['target','modifier'].includes(l.role)&&validColor(l.color)),guide:board?.guide&&validRange(board.guide.target,n)&&(!board.guide.modifier||validRange(board.guide.modifier,n)&&!board.guide.modifier.some(i=>board.guide.target.includes(i)))?{target:[...board.guide.target],modifier:board.guide.modifier?[...board.guide.modifier]:null}:null,marks:Object.fromEntries(Object.entries(board?.marks||{}).filter(([i,c])=>valid(Number(i))&&validColor(c))),arrows:(Array.isArray(board?.arrows)?board.arrows:[]).filter(a=>a&&Array.isArray(a.from)&&a.from.length&&a.from.every(valid)&&Array.isArray(a.to)&&a.to.length&&a.to.every(valid)&&!a.from.some(i=>a.to.includes(i))&&validColor(a.color)).map(a=>({...a,side:a.side==='above'?'above':'below'}))}}
+export function sanitizeBoard(board,n){const valid=i=>Number.isInteger(i)&&i>=0&&i<n;const validColor=c=>INK.some(x=>x.id===c);return {effects:(Array.isArray(board?.effects)?board.effects:[]).filter(e=>e&&validRange(e.indices,n)&&validColor(e.color)).map(e=>({...e,mode:e.mode==='pulse'?'pulse':'glow'})),boxes:(Array.isArray(board?.boxes)?board.boxes:[]).filter(b=>b&&validRange(b.indices,n)&&validColor(b.color)).map(b=>({...b,width:[2,4,6].includes(b.width)?b.width:4})),labels:(Array.isArray(board?.labels)?board.labels:[]).filter(l=>l&&validRange(l.indices,n)&&['target','modifier'].includes(l.role)&&validColor(l.color)),guide:board?.guide&&validRange(board.guide.target,n)&&(!board.guide.modifier||validRange(board.guide.modifier,n)&&!board.guide.modifier.some(i=>board.guide.target.includes(i)))?{target:[...board.guide.target],modifier:board.guide.modifier?[...board.guide.modifier]:null}:null,marks:Object.fromEntries(Object.entries(board?.marks||{}).filter(([i,c])=>valid(Number(i))&&validColor(c))),arrows:(Array.isArray(board?.arrows)?board.arrows:[]).filter(a=>a&&Array.isArray(a.from)&&a.from.length&&a.from.every(valid)&&Array.isArray(a.to)&&a.to.length&&a.to.every(valid)&&!a.from.some(i=>a.to.includes(i))&&validColor(a.color)).map(a=>({...a,side:a.side==='above'?'above':'below',height:validHeight(a.height),label:typeof a.label==='string'?a.label.slice(0,60):undefined}))}}
 function anchor(indices,rects,side){const available=indices.map(i=>rects[i]).filter(Boolean);if(!available.length)return null;const r=available[Math.floor((available.length-1)/2)];const row=available.filter(a=>Math.abs(a.top-r.top)<4);return {x:(Math.min(...row.map(a=>a.left))+Math.max(...row.map(a=>a.right)))/2,y:side==='above'?Math.min(...row.map(a=>a.top))-4:Math.max(...row.map(a=>a.bottom))+4,top:r.top,bottom:r.bottom}}
 export function arrowPath(a,rects,width,lane=0){
  const side=a.side==='above'?'above':'below',sign=side==='above'?-1:1,from=anchor(a.from,rects,side),to=anchor(a.to,rects,side);if(!from||!to)return null;
- const offset=(side==='above'?85:30)+(lane%3)*13;
+ const offset=arrowOffset(a,lane);
  if(Math.abs(from.top-to.top)<4){const y=(sign===1?Math.max(from.y,to.y):Math.min(from.y,to.y))+sign*offset;return 'M '+from.x+' '+from.y+' V '+y+' H '+to.x+' V '+to.y}
  // For wrapped text, keep vertical cross-row travel in the right margin
  // so that the arrow does not run through the words. The final leg still points up.
@@ -33,9 +33,9 @@ export function markGuide(board,indices,color){
  const marked=applyMark(board,indices,color);
  return {...marked,labels:[...(board.labels||[]),{role:stage,indices:[...indices],color}],guide:stage==='target'?{target:[...indices],modifier:null}:{...board.guide,modifier:[...indices]}};
 }
-export function revealRelation(board,color='black'){
+export function revealRelation(board,color='black',height='medium'){
  if(guideStage(board)!=='relation')return board;
- const next=addArrow(board,board.guide.modifier,board.guide.target,color);
+ const next=addArrow(board,board.guide.modifier,board.guide.target,color,'below',height);
  if(next===board)return board;
  return {...next,arrows:next.arrows.map((a,i)=>i===next.arrows.length-1?{...a,relation:true}:a),guide:null};
 }
@@ -56,7 +56,7 @@ export function labelPositions(labels,rects,width){
 }
 export function relationLabelPosition(a,rects,width,lane=0){
  const from=anchor(a.from,rects,'below'),to=anchor(a.to,rects,'below');if(!from||!to)return null;
- const offset=30+(lane%3)*13,rail=Math.max(from.x+10,to.x+10,width-18-(lane%3)*13);
+ const offset=arrowOffset(a,lane),rail=Math.max(from.x+10,to.x+10,width-18-(lane%3)*13);
  const same=Math.abs(from.top-to.top)<4;
  const x=same?(from.x+to.x)/2:(rail+to.x)/2;
  return {x:Math.max(53,Math.min(width-53,x)),y:(same?Math.max(from.y,to.y):to.y)+offset+10};
@@ -92,3 +92,22 @@ export function arrowShape(a,rects,width,lane=0){
  return {path:path.replace(/ V [-.\d]+$/,' V '+(base-sign*3)),head:to.x+','+to.y+' '+(to.x-10)+','+base+' '+(to.x+10)+','+base};
 }
 export function fitFont(natural,available,desired){return natural>0?Math.min(desired,desired*available/natural):desired}
+
+export const HEIGHTS={short:30,medium:64,long:110};
+export const ARROW_TERMS=['修飾関係','修飾している','具体的に説明','内容を説明','同格','主語と動詞','目的語と補語','時・理由・条件','指し示す','対比','因果関係'];
+export function validHeight(h){return Object.hasOwn(HEIGHTS,h)?h:'short'}
+export function arrowOffset(a,lane=0){return HEIGHTS[validHeight(a.height)]+(a.side==='above'?55:0)+(lane%3)*13}
+export function arrowLabel(a){return typeof a.label==='string'?a.label:a.relation?'修飾関係':''}
+export function arrowNotePosition(a,rects,width,lane=0){const side=a.side==='above'?'above':'below',f=anchor(a.from,rects,side),t=anchor(a.to,rects,side);if(!f||!t)return null;const offset=arrowOffset(a,lane);const y=side==='above'?Math.min(f.y,t.y)-offset+12:Math.max(f.y,t.y)+offset-12;return {x:Math.max(12,Math.min(width-12,(f.x+t.x)/2)),y,side}}
+export function setArrowNote(board,index,label){if(!board.arrows[index])return board;return {...board,arrows:board.arrows.map((a,i)=>i===index?{...a,label:String(label).trim().slice(0,60)}:a)}}
+export function addEffect(board,indices,color,mode){return {...board,effects:[...(board.effects||[]).filter(e=>e.indices.join(',')!==indices.join(',')),{indices:[...indices],color,mode:mode==='pulse'?'pulse':'glow'}]}}
+export function eraseObjects(board,objects){
+ const keys=new Set(objects),marks={...board.marks};
+ markGroups(board.marks).forEach((g,i)=>{if(keys.has('mark:'+i))for(const j of g.indices)delete marks[j]});
+ const remove=(items,kind)=>(items||[]).filter((_,i)=>!keys.has(kind+':'+i));
+ const labels=remove(board.labels,'label');
+ const guide=labels.length!==(board.labels||[]).length||keys.size&&markGroups(board.marks).some((g,i)=>keys.has('mark:'+i)&&g.indices.some(j=>board.guide?.target?.includes(j)||board.guide?.modifier?.includes(j)))?null:board.guide;
+ return {...board,marks,boxes:remove(board.boxes,'box'),effects:remove(board.effects,'effect'),labels,guide,arrows:board.arrows.map((a,i)=>keys.has('note:'+i)?{...a,label:''}:a).filter((_,i)=>!keys.has('arrow:'+i))};
+}
+export function resizeSidebar(start,dx,max){const n=start+dx;return n<105?0:Math.max(155,Math.min(max,n))}
+export function clampPan(value,top,bottom,height,above,below){const min=above-top,max=height-below-bottom;return min>max?0:Math.min(max,Math.max(min,value))}

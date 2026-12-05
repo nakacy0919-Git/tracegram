@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {blankBoard,range,applyMark,addArrow,sanitizeBoard,arrowPath,SAMPLE_BOARD,guideStage,markGuide,revealRelation,eraseAnnotations,labelPositions,relationLabelPosition,markGroups,bounds,snapGroup,addBox,arrowShape,fitFont} from '../src/lib/teachingBoard.mjs';
+import {blankBoard,range,applyMark,addArrow,sanitizeBoard,arrowPath,SAMPLE_BOARD,guideStage,markGuide,revealRelation,eraseAnnotations,labelPositions,relationLabelPosition,markGroups,bounds,snapGroup,addBox,arrowShape,fitFont,arrowOffset,arrowLabel,arrowNotePosition,setArrowNote,addEffect,eraseObjects,resizeSidebar,clampPan} from '../src/lib/teachingBoard.mjs';
 assert.deepEqual(range(7,3),[3,4,5,6,7]);
 let b=applyMark(blankBoard(),[3,4,5,6,7],'blue');assert.equal(b.marks[5],'blue');
 b=addArrow(b,[3,4,5,6,7],[2],'black');assert.equal(b.arrows.length,1);
@@ -38,3 +38,13 @@ assert.equal(sanitizeBoard({...marked,arrows:[down]},11).arrows[0].side,'above')
 assert.equal(arrowShape(down,rects,700).head,'300,86 290,68 310,68');
 assert.equal(fitFont(1200,900,60),45);assert.equal(fitFont(500,900,60),60);
 console.log('Teaching Board single line: continuous highlight groups, group center snap, both arrowheads, boxes, font fitting passed.');
+
+const tall=addArrow(marked,[3,4,5,6,7],[0,1,2],'blue','below','long');
+assert.equal(arrowOffset(tall.arrows[0]),110);assert(arrowPath(tall.arrows[0],rects,700).includes('V 244 H'));
+const labeled=setArrowNote(tall,0,'具体的に説明');assert.equal(arrowLabel(labeled.arrows[0]),'具体的に説明');assert.equal(arrowNotePosition(labeled.arrows[0],rects,700).y,232);
+assert.equal(arrowLabel(sanitizeBoard(labeled,11).arrows[0]),'具体的に説明');
+const effected=addEffect(boxed,[1,2],'pink','pulse');assert.equal(sanitizeBoard(effected,11).effects[0].mode,'pulse');
+const erased=eraseObjects({...effected,arrows:labeled.arrows},['mark:0','box:0','effect:0','note:0']);assert.equal(erased.marks[0],undefined);assert.equal(erased.marks[3],'yellow');assert.equal(erased.boxes.length,0);assert.equal(erased.effects.length,0);assert.equal(erased.arrows.length,1);assert.equal(arrowLabel(erased.arrows[0]),'');
+assert.equal(eraseObjects(erased,['arrow:0']).arrows.length,0);assert.equal(resizeSidebar(200,-150,400),0);assert.equal(resizeSidebar(200,150,400),350);assert.equal(resizeSidebar(200,500,400),400);
+assert.equal(clampPan(200,200,250,500,100,100),150);assert.equal(clampPan(-200,200,250,500,100,100),-100);
+console.log('Teaching workspace v2: arrow heights and notes, eraser objects, sidebar resize, pulse effects and pan bounds passed.');
