@@ -804,3 +804,21 @@ div#__next_turbo_dev_overlay, #__next_turbopack_overlay { display: none !importa
   .tg-trace-tools {margin-left:0;}
   .tg-game-workspace .tg-game-note {padding-inline:20px 13px;}
 }
+
+/* Stable answer lane: never overlays a traced word or translation. */
+.tg-trace-settings-trigger{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:12px}
+.tg-trace-settings{flex:1 0 100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;background:#faf9f2;border:1px solid #c4d6ca;border-radius:12px}
+.tg-trace-setting-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:#345c4c}
+.tg-trace-setting-row>div{display:flex;gap:4px;flex-wrap:wrap}
+.tg-trace-settings button{padding:8px 10px;border:1px solid #cad8ce;border-radius:8px;min-height:38px;background:#fffdf7;font-weight:700}
+.tg-trace-settings button[aria-pressed=true]{background:#d9eee4;border-color:#548675}
+.tg-trace-settings button:disabled{opacity:.4}
+.tg-trace-translation{width:100%;text-align:center;margin-top:14px;padding-top:8px;border-top:1px solid #e3e6d9}
+.tg-trace-translation-toggle{font-size:13px;font-weight:700;color:#5b7664;padding:5px 12px;border-radius:8px}
+.tg-trace-translation-text{font-weight:750;line-height:1.5;color:#34483e;margin:6px auto 0;max-width:100%;overflow-wrap:anywhere}
+.tg-floating-slot{width:100%;min-height:60px;display:flex;justify-content:flex-end;align-items:center;margin-top:8px}
+.tg-floating-actions{width:auto;max-width:100%;justify-content:flex-end;flex-wrap:nowrap;gap:8px;padding:5px;border-radius:15px;background:#fdfbf5e8;border:1px solid #c6d9cc;box-shadow:0 5px 16px #345c4c22;opacity:1;visibility:visible;transition:opacity .15s ease,transform .15s ease}
+.tg-floating-actions[data-visible=false]{visibility:hidden;opacity:0;pointer-events:none;transform:translateY(5px)}
+.tg-floating-actions button{padding:10px 16px;white-space:nowrap;min-height:44px}
+@media(max-width:600px){.tg-floating-slot{justify-content:center}.tg-floating-actions button{padding:8px 12px}.tg-trace-settings{gap:6px}}
+@media(prefers-reduced-motion:reduce){.tg-floating-actions{transition:none}}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {playBattleCue,isTraceMuted,setTraceMuted,unlockTraceAudio} from '../../lib/traceAudio';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, AlertTriangle, Volume2, VolumeX, Swords, Sparkles } from 'lucide-react'; 
+import { ArrowLeft, CheckCircle2, AlertTriangle, Volume2, VolumeX, Swords, Sparkles, Settings2 } from 'lucide-react'; 
 import PronunciationMission from './PronunciationMission';
 import SuccessFlash from './SuccessFlash';
 import PracticeVocabulary from './PracticeVocabulary';
@@ -69,6 +69,11 @@ export default function GameScreen({
   const [shake, setShake] = useState(false);
   const [showTranslation, setShowTranslation] = useState(false);
 
+  const [answerPlacement,setAnswerPlacement]=useState('floating');
+  const [translationSize,setTranslationSize]=useState(24);
+  const [settingsOpen,setSettingsOpen]=useState(false);
+  useEffect(()=>{try{const raw=JSON.parse(localStorage.getItem('tracegram_practice_display')||'{}');if(raw.answerPlacement==='fixed'||raw.answerPlacement==='floating')setAnswerPlacement(raw.answerPlacement);if(Number.isFinite(raw.translationSize))setTranslationSize(Math.min(40,Math.max(16,raw.translationSize)));}catch{}},[]);
+  const saveDisplay=(placement,size)=>{setAnswerPlacement(placement);setTranslationSize(size);try{localStorage.setItem('tracegram_practice_display',JSON.stringify({answerPlacement:placement,translationSize:size}))}catch{}};
   const sentenceRef=useRef(null);
   const [sizeStep,setSizeStep]=useState(2);
   const [fontPx,setFontPx]=useState(40);
@@ -167,6 +172,17 @@ export default function GameScreen({
   const sortedPlayers = Object.values(playersData || {}).sort((a, b) => b.score - a.score);
   const targets = [...(activeProblem.targetIndices || (activeProblem.targetIndex !== undefined ? [activeProblem.targetIndex] : []))].sort((a,b)=>a-b);
 
+  const canAnswer=feedbackState==='idle'&&isBugSlashed;
+  const answerActions=(floating=false)=>(
+    <div className={`tg-trace-actions ${floating?'tg-floating-actions':''}`} data-visible={!floating||Boolean(canAnswer&&selectedIndices.length)}>
+      <button type="button" className="tg-outline tg-trace-clear" disabled={!canAnswer||!selectedIndices.length} onClick={clearTraceSelection}>選び直す</button>
+      <button type="button" onClick={submitAnswer} disabled={!canAnswer||!selectedIndices.length}
+        className={`flex items-center gap-2 font-semibold text-base md:text-lg px-8 py-3.5 rounded-xl transition-all ${!canAnswer||!selectedIndices.length?"tg-outline text-stone-400 cursor-not-allowed":"tg-primary"}`}>
+        <CheckCircle2 size={20}/> 回答する
+      </button>
+    </div>
+  );
+
   return (
     <div className={`tg-workspace tg-fluid-screen tg-game-workspace flex flex-col relative z-10 ${isMultiplayer?"tb-arena":"overflow-y-auto"}`} ref={mainContainerRef} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp}>
       
@@ -211,7 +227,20 @@ export default function GameScreen({
               <button type="button" aria-label="文字サイズを自動に戻す" onClick={()=>changeSize(2)}>{sizeStep===2?'自動':Math.round(TRACE_SCALES[sizeStep]*100)+'%'}</button>
               <button type="button" aria-label="文字を大きく" disabled={sizeStep===TRACE_SCALES.length-1} onClick={()=>changeSize(sizeStep+1)}>A＋</button>
             </div>
+            <button type="button" className="tg-trace-settings-trigger tg-outline" aria-label="詳細設定" aria-expanded={settingsOpen} onClick={()=>setSettingsOpen(v=>!v)}><Settings2 size={20}/></button>
           </div>
+          {settingsOpen&&<section className="tg-trace-settings" aria-label="詳細設定">
+            <div className="tg-trace-setting-row"><strong>回答ボタン</strong><div role="group" aria-label="回答ボタンの位置">
+              <button type="button" aria-pressed={answerPlacement==='floating'} onClick={()=>saveDisplay('floating',translationSize)}>なぞると浮上</button>
+              <button type="button" aria-pressed={answerPlacement==='fixed'} onClick={()=>saveDisplay('fixed',translationSize)}>画面下に固定</button>
+            </div></div>
+            <div className="tg-trace-setting-row"><strong>日本語訳の大きさ</strong><div role="group" aria-label="日本語訳の文字サイズ">
+              <button type="button" aria-label="日本語訳を小さく" disabled={translationSize<=16} onClick={()=>saveDisplay(answerPlacement,Math.max(16,translationSize-2))}>A−</button>
+              <button type="button" aria-label="日本語訳の標準サイズ" onClick={()=>saveDisplay(answerPlacement,24)}>{translationSize}px</button>
+              <button type="button" aria-label="日本語訳を大きく" disabled={translationSize>=40} onClick={()=>saveDisplay(answerPlacement,Math.min(40,translationSize+2))}>A＋</button>
+            </div></div>
+            <button type="button" className="tg-outline" onClick={()=>setSettingsOpen(false)}>閉じる</button>
+          </section>}
         </div>
         <motion.div 
           animate={shake ? { x: [-10, 10, -10, 10, 0] } : {}}
@@ -273,38 +302,23 @@ export default function GameScreen({
 
               </div>
               {activeProblem.translation && isBugSlashed && (
-                <div className="w-full text-left mt-5 pt-3 border-t border-[#e3e6d9]">
+                <div className="tg-trace-translation">
                   <button type="button" onClick={() => setShowTranslation(prev=>!prev)}
-                    className="text-xs font-bold text-[#5b7664] hover:underline">
+                    className="tg-trace-translation-toggle">
                     {showTranslation ? '日本語訳を閉じる' : '日本語訳を見る'}
                   </button>
-                  {showTranslation && <p className="text-sm md:text-base text-stone-600 mt-2 leading-relaxed">{activeProblem.translation}</p>}
+                  {showTranslation && <p className="tg-trace-translation-text" style={{fontSize:translationSize}}>{activeProblem.translation}</p>}
                 </div>
               )}
+              {answerPlacement==='floating'&&<div className="tg-floating-slot">{answerActions(true)}</div>}
             </motion.div>
         </motion.div>
 
-        <div className="tg-game-feedback w-full flex flex-col items-center min-h-[100px] z-20">
+        {(answerPlacement==='fixed'||feedbackState==='correct')&&<div className="tg-game-feedback w-full flex flex-col items-center z-20">
           <AnimatePresence mode="wait">
-            {feedbackState === 'idle' && isBugSlashed ? (
-              <motion.div key="answer-actions" className="tg-trace-actions">
-              <button type="button" className="tg-outline tg-trace-clear" disabled={!selectedIndices.length} onClick={clearTraceSelection}>選び直す</button>
-              <motion.button type="button"
-                key="answer-btn" 
-                initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} 
-                onClick={submitAnswer} 
-                disabled={selectedIndices.length === 0} 
-                className={`flex items-center gap-2 font-semibold text-base md:text-lg px-8 py-3.5 rounded-xl transition-all ${selectedIndices.length === 0 ? "tg-outline text-stone-400 cursor-not-allowed" : "tg-primary"}`}
-              >
-                <CheckCircle2 size={20} /> 回答する
-              </motion.button>
-              </motion.div>
-            ) : feedbackState === 'correct' ? (
-              <SuccessFlash key={`correct-${currentProblemIdx}`} />
-            ) : null}
+            {canAnswer&&answerPlacement==='fixed' ? answerActions() : feedbackState==='correct' ? <SuccessFlash key={`correct-${currentProblemIdx}`}/> : null}
           </AnimatePresence>
-
-        </div>
+        </div>}
 
       </div>
       {isMultiplayer&&<BattleRank players={sortedPlayers} myId={myPeerId} score={score} combo={combo} completed={currentProblemIdx+(feedbackState==='correct'?1:0)} total={filteredProblems.length} event={pointEvent}/>}

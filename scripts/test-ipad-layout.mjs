@@ -151,3 +151,11 @@ assert.doesNotMatch(traceEngine,/autoJudge/,'pointer release is never grading');
 assert.match(traceEngine,/const clearTraceSelection/);
 assert.match(css,/\.tg-game-workspace \.tg-game-sentence\[data-lines\]:not\(\[data-lines="1"\]\) \{text-align:left/);
 console.log('Tracing canvas checks passed: adaptive size, row-aware highlights and explicit answer submission.');
+
+assert.match(game,/answerPlacement==='floating'/);
+assert.match(game,/data-visible=\{!floating\|\|Boolean\(canAnswer&&selectedIndices.length\)\}/);
+assert.match(game,/tracegram_practice_display/);
+assert.match(game,/fontSize:translationSize/);
+assert.match(css,/\.tg-floating-actions\[data-visible=false\]\{visibility:hidden/);
+assert.match(css,/\.tg-trace-translation\{[^}]*text-align:center/);
+console.log('Practice display settings and non-overlapping action lane checks passed.');
