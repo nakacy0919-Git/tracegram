@@ -822,3 +822,17 @@ div#__next_turbo_dev_overlay, #__next_turbopack_overlay { display: none !importa
 .tg-floating-actions button{padding:10px 16px;white-space:nowrap;min-height:44px}
 @media(max-width:600px){.tg-floating-slot{justify-content:center}.tg-floating-actions button{padding:8px 12px}.tg-trace-settings{gap:6px}}
 @media(prefers-reduced-motion:reduce){.tg-floating-actions{transition:none}}
+
+/* Reading recovery: animated measured score and a single threshold celebration. */
+.rm-gauge{isolation:isolate}
+.rm-pass-label{height:28px;display:flex;justify-content:center;align-items:center;color:#08784b;font-size:16px;font-weight:900;letter-spacing:1px}
+.rm-pass-label span{animation:rm-pass-pop .65s cubic-bezier(.2,.8,.3,1.4) both;background:#d7fae5;border:1px solid #7dd9aa;padding:3px 14px;border-radius:99px}
+.rm-gauge-celebrated .rm-gauge-fill{filter:drop-shadow(0 0 5px #37ed9b);animation:rm-glow-pulse .8s ease-out 2}
+.rm-celebration{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.rm-celebration i{position:absolute;left:50%;top:50%;color:#15b878;text-shadow:0 0 8px #baffd2;font-style:normal;font-size:19px;opacity:0;animation:rm-star-burst 1s var(--delay) ease-out both}
+.rm-celebration i:nth-child(3n){color:#d5b344}
+.rm-judging{min-height:52px;border-radius:12px;padding:12px 32px;color:#467360;background:#e5f4eb;font-weight:800}
+@keyframes rm-star-burst{0%{opacity:0;transform:rotate(var(--angle)) translateX(20px) scale(.2)}25%{opacity:1}75%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateX(125px) scale(.5)}}
+@keyframes rm-pass-pop{0%{opacity:0;transform:scale(.55)}100%{opacity:1;transform:scale(1)}}
+@keyframes rm-glow-pulse{0%,100%{filter:drop-shadow(0 0 5px #37ed9b)}50%{filter:drop-shadow(0 0 14px #83ffc2)}}
+@media(prefers-reduced-motion:reduce){.rm-celebration{display:none}.rm-pass-label span,.rm-gauge-celebrated .rm-gauge-fill{animation:none}}

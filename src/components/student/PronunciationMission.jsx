@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import { Mic, Square, ArrowRight, RefreshCw, Volume2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import {playCorrectChime,unlockTraceAudio} from '../../lib/traceAudio';
 import GrammarHelp from './GrammarHelp';
 
 // 単語の重複・順序・抜けをすべて反映する単語単位の編集距離。
@@ -26,23 +27,23 @@ export const calculateReadingMatch = (expected, spoken) => {
 
 // Half-circle meter: visualizes Web Speech word-match accuracy, not acoustic
 // pronunciation quality. A unique SVG gradient avoids shared-DOM ID clashes.
-function AccuracyGauge({ accuracy, id }) {
+function AccuracyGauge({ accuracy, id, celebrated, target }) {
   const value = accuracy == null ? null : Math.min(100, Math.max(0, accuracy));
   const passed = value != null && value >= 80;
-  const fill = passed ? '#6fae97' : '#c49b72';
+  const fill = target >= 80 ? '#27d68c' : '#c49b72';
 
   return (
-    <div className="rm-gauge relative mx-auto w-full max-w-[305px]" role="img"
+    <div className={`rm-gauge ${celebrated?'rm-gauge-celebrated':''} relative mx-auto w-full max-w-[305px]`} role="img"
       aria-label={value == null ? '単語一致度：判定前' : `単語一致度：${value}パーセント`}>
       <svg viewBox="0 0 320 200" className="w-full h-auto overflow-visible" aria-hidden="true">
         <defs>
           <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="40%">
-            <stop offset="0%" stopColor={passed ? '#93c6b1' : '#ddbd9a'}/>
+            <stop offset="0%" stopColor={target >= 80 ? '#b7ffd2' : '#ddbd9a'}/>
             <stop offset="56%" stopColor={fill}/>
-            <stop offset="100%" stopColor={passed ? '#538b76' : '#ae825c'}/>
+            <stop offset="100%" stopColor={target >= 80 ? '#06a66d' : '#ae825c'}/>
           </linearGradient>
           <filter id={`${id}-glow`} x="-25%" y="-35%" width="150%" height="170%">
-            <feGaussianBlur stdDeviation="2.2"/>
+            <feGaussianBlur stdDeviation="5"/>
           </filter>
         </defs>
         <path d="M 34 165 A 126 126 0 0 1 286 165" fill="none"
@@ -50,13 +51,13 @@ function AccuracyGauge({ accuracy, id }) {
         {value != null && value > 0 && (
           <>
             <path d="M 34 165 A 126 126 0 0 1 286 165" fill="none"
-              stroke={fill} strokeWidth="27" strokeLinecap="round" opacity=".16"
+              stroke={fill} strokeWidth="27" strokeLinecap="round" opacity=".55"
               filter={`url(#${id}-glow)`} pathLength="100"
               strokeDasharray={`${value} 100`}/>
             <path d="M 34 165 A 126 126 0 0 1 286 165" fill="none"
               stroke={`url(#${id})`} strokeWidth="25" strokeLinecap="round"
               pathLength="100" strokeDasharray={`${value} 100`}
-              className="transition-[stroke-dasharray] duration-700 ease-out"/>
+              className="rm-gauge-fill"/>
           </>
         )}
         <line x1="34" y1="180" x2="34" y2="187" stroke="#bbc7bd" strokeWidth="2"/>
@@ -64,6 +65,8 @@ function AccuracyGauge({ accuracy, id }) {
         <text x="160" y="145" textAnchor="middle" fontSize="62" fontWeight="800" fill={value == null ? '#9eaba1' : passed ? '#447862' : '#a27652'}>{value == null ? '—' : value+'%'}</text>
         <text x="160" y="169" textAnchor="middle" fontSize="15" fontWeight="650" letterSpacing="1.5" fill="#819486">ACCURACY</text>
       </svg>
+      {celebrated&&<div className="rm-celebration" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{'--angle':i*22.5+'deg','--delay':(i%4)*45+'ms'}}>✦</i>)}</div>}
+      <div className="rm-pass-label" role="status">{celebrated&&<span>✦ CLEAR! 合格 ✦</span>}</div>
     </div>
   );
 }
@@ -73,6 +76,26 @@ export default function PronunciationMission({ targetSentence, answerTokens, tar
   const [supported, setSupported] = useState(true);
   const [transcript, setTranscript] = useState('');
   const [accuracy, setAccuracy] = useState(null);
+  const [animatedAccuracy,setAnimatedAccuracy]=useState(null);
+  const [celebrated,setCelebrated]=useState(false);
+  const [finished,setFinished]=useState(false);
+  useEffect(()=>{
+    setCelebrated(false);setFinished(false);setAnimatedAccuracy(accuracy===null?null:0);
+    if(accuracy===null)return;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame=0,start=null,played=false;
+    const tick=now=>{
+      if(start===null)start=now;
+      const progress=reduced?1:Math.min(1,(now-start)/1450);
+      const value=Math.floor(accuracy*(1-Math.pow(1-progress,3)));
+      setAnimatedAccuracy(value);
+      if(value>=80&&!played){played=true;setCelebrated(true);playCorrectChime();}
+      if(progress<1)frame=requestAnimationFrame(tick);
+      else setFinished(true);
+    };
+    frame=requestAnimationFrame(tick);
+    return()=>cancelAnimationFrame(frame);
+  },[accuracy]);
   const [error, setError] = useState('');
   const recognitionRef = useRef(null);
   const transcriptRef = useRef('');
@@ -122,6 +145,7 @@ export default function PronunciationMission({ targetSentence, answerTokens, tar
 
   const toggleRecording = () => {
     if (!recognitionRef.current) return;
+    unlockTraceAudio();
     if (isRecording) {
       try { recognitionRef.current.stop(); }
       catch {
@@ -197,7 +221,7 @@ export default function PronunciationMission({ targetSentence, answerTokens, tar
       <div className="rm-panels">
         <div className="rm-accuracy">
           <div className="rm-panel-title"><span>単語一致度</span><span className="rm-goal">目標 80%以上</span></div>
-          <AccuracyGauge accuracy={accuracy} id={idRef.current}/>
+          <AccuracyGauge accuracy={animatedAccuracy} target={accuracy} celebrated={celebrated} id={idRef.current}/>
           <p className="rm-note">音声認識による単語の一致度</p>
         </div>
         <div className="rm-transcript">
@@ -216,6 +240,8 @@ export default function PronunciationMission({ targetSentence, answerTokens, tar
             {isRecording ? <Square size={21}/> : <Mic size={22}/>}
             {isRecording ? '録音を止めて判定' : '音読して判定'}
           </button>
+        ) : !finished ? (
+          <button type="button" disabled className="rm-judging">判定中…</button>
         ) : passed ? (
           <button type="button" onClick={() => onComplete(accuracy)}
             className="min-h-[52px] inline-flex flex-1 sm:flex-none items-center justify-center gap-2.5 px-6 md:px-10 py-3 rounded-xl font-bold text-base md:text-lg bg-[#548675] text-white hover:bg-[#447967] transition-colors shadow-[0_3px_0_rgba(51,85,68,.20)]">

@@ -159,3 +159,5 @@ assert.match(game,/fontSize:translationSize/);
 assert.match(css,/\.tg-floating-actions\[data-visible=false\]\{visibility:hidden/);
 assert.match(css,/\.tg-trace-translation\{[^}]*text-align:center/);
 console.log('Practice display settings and non-overlapping action lane checks passed.');
+
+assert.match(oral,/value>=80&&!played/);assert.match(oral,/playCorrectChime\(\)/);assert.match(oral,/cancelAnimationFrame\(frame\)/);assert.match(oral,/accuracy=\{animatedAccuracy\}/);assert.match(css,/rm-star-burst/);
