@@ -1,4 +1,5 @@
 import {prepareGrammarProblem} from '../lib/grammarInstructions.mjs';
+import {PRACTICE_EXPANSION} from './practiceExpansion.mjs';
 import {ADDITIONAL_TRACE_PRACTICE} from './traceDiagnosticBank.mjs';
 // ==========================================
 // 1. 作成した全ファイルをインポート（実際のファイル名に合わせました！）
@@ -275,5 +276,5 @@ const DETAILED_HINTS = {
 export const PROBLEM_SETS = REGISTERED_SETS.map(category => ({
   ...category,
   groupId: getCategoryGroup(category.categoryId),
-  problems: [...category.problems,...ADDITIONAL_TRACE_PRACTICE.filter(item=>item.topic===category.categoryId).map(item=>item.problem)].map(problem=>prepareGrammarProblem(category.categoryId,{...problem,level:getProblemLevel(problem)},DETAILED_HINTS[category.categoryId])),
+  problems: [...category.problems,...[...ADDITIONAL_TRACE_PRACTICE,...PRACTICE_EXPANSION].filter(item=>item.topic===category.categoryId).map(item=>item.problem)].map(problem=>prepareGrammarProblem(category.categoryId,{...problem,level:getProblemLevel(problem)},DETAILED_HINTS[category.categoryId])),
 }));

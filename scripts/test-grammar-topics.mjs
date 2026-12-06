@@ -12,3 +12,20 @@ assert.equal(fixtures.filter(c=>matchesGrammar(c,{topic:'g_relative_adverb'})).l
 assert(fixtures.filter(c=>matchesGrammar(c,{strand:'比較'})).length>=3);
 assert(grammarRank(fixtures.find(c=>c.categoryId==='g_intransitive'),'自動詞')>grammarRank(fixtures.find(c=>c.categoryId==='verb_transitive'),'自動詞'));
 console.log('Grammar topic search: '+ids.length+' registered units, detailed Japanese/English aliases, stage/strand/exact filters verified.');
+const {UNIT_IDS,unitLabel,unitNumber,unitQuery}=await import('../src/lib/unitNumbers.mjs');
+assert.deepEqual([...UNIT_IDS].sort(),ids);
+assert.equal(new Set(UNIT_IDS.map(unitNumber)).size,ids.length);
+for(const course of fixtures){
+ const n=unitNumber(course);assert(n);
+ assert.equal(unitQuery(unitLabel(course)),n);
+ assert.equal(fixtures.filter(c=>matchesGrammar(c,{query:'単元 '+n})).length,1);
+}
+const {PRACTICE_EXPANSION}=await import('../src/data/practiceExpansion.mjs');
+assert.equal(PRACTICE_EXPANSION.length,ids.length*4);
+assert.equal(new Set(PRACTICE_EXPANSION.map(x=>x.problem.id)).size,PRACTICE_EXPANSION.length);
+for(const id of ids){
+ const rows=PRACTICE_EXPANSION.filter(r=>r.topic===id);assert.equal(rows.length,4,id);
+ assert.equal(new Set(rows.map(r=>r.problem.tokens.join(' '))).size,4,id);
+ for(const {problem:p} of rows){assert(p.translation&&p.plainInstruction&&p.targetIndices.length&&p.tokens.length);assert(p.targetIndices.every(i=>Number.isInteger(i)&&i>=0&&i<p.tokens.length));assert(!p.tokens.some(w=>/[\[\]]/.test(w)))}
+}
+console.log('Stable unit IDs and '+PRACTICE_EXPANSION.length+' new translated trace questions validated.');

@@ -43,31 +43,33 @@ export function addRole(board,indices,role,label=''){
 export const toolSection=t=>({marker:'marker',box:'draw',arrow:'arrow',arrowLabel:'notes',role:'roles',pen:'pen',effect:'effect',guide:'guide',vocab:'vocab',eraser:'eraser'}[t]||'');
 export function roleSize(role,mode,width){
  const content=role.role==='other'?role.label:(mode==='symbol'?role.role:GRAMMAR_ROLES[role.role].name);
- return Math.min(Math.max(40,width-16),Math.max(48,Array.from(content||'').length*15+24));
+ return Math.min(Math.max(35,width-10),Math.max(35,Array.from(content||'').length*(mode==='symbol'?11:14)+14));
 }
 export function rolePlacements(roles,rects,width,base,mode,obstacles=[],height=Infinity){
- const placed=[],laneHeights=[];
+ const output=[];
+ // Allocate actual rail and badge geometry separately. Adjacent grammatical
+ // phrases share a baseline, even when the badge is wider than a short word.
  for(const [i,r] of roles.entries()){
   const rs=r.indices.map(j=>rects[j]).filter(Boolean);if(!rs.length)continue;
   const left=Math.min(...rs.map(a=>a.left)),right=Math.max(...rs.map(a=>a.right));
-  const w=roleSize(r,mode,width),x=clamp((left+right)/2,w/2+5,width-w/2-5);
-  const start=Math.min(left,x-w/2),end=Math.max(right,x+w/2);
-  let lane=0;while(placed.some(p=>p.lane===lane&&p.start<end+6&&p.end>start-6))lane++;
-  const height=r.role==='other'?Math.max(53,Math.ceil(Array.from(r.label||'').length/Math.max(1,Math.floor((w-20)/14)))*18+32):roleRowHeight(mode);
-  laneHeights[lane]=Math.max(laneHeights[lane]||0,height);
-  placed.push({...r,i,left,right,x,w,lane,start,end,height});
- }
- const output=[];
- for(const r of placed){
-  let y=base;
-  const t=cleanTransform(r.transform),shiftX=t.dx*width,shiftY=t.dy*(Number.isFinite(height)?height:0);
-  // Only move down when an object actually occupies this phrase's horizontal span.
-  for(let pass=0;pass<obstacles.length+output.length+1;pass++){
-   const crossing=[...obstacles,...output.map(p=>({left:p.start,right:p.end,top:p.y,bottom:p.y+p.height}))].filter(o=>r.start<o.right+1&&r.end>o.left-1&&y<o.bottom+5&&y+r.height>o.top-5);
-   if(!crossing.length)break;y=Math.max(y,...crossing.map(o=>o.bottom+6));
+  const w=roleSize(r,mode,width),ideal=clamp((left+right)/2,w/2+5,Math.max(w/2+5,width-w/2-5));
+  const h=r.role==='other'?Math.max(53,Math.ceil(Array.from(r.label||'').length/Math.max(1,Math.floor((w-14)/14)))*18+32):roleRowHeight(mode);
+  let y=base,x=ideal;
+  for(let pass=0;pass<obstacles.length+output.length+2;pass++){
+   const peers=output.filter(p=>y<p.y+p.height+4&&y+h>p.y-4);
+   const overlapping=peers.filter(p=>left<p.right-.5&&right>p.left+.5);
+   const blocks=obstacles.filter(o=>left<o.right+1&&right>o.left-1&&y<o.bottom+5&&y+h>o.top-5);
+   if(overlapping.length||blocks.length){y=Math.max(y,...overlapping.map(p=>p.y+p.height+6),...blocks.map(o=>o.bottom+6));continue}
+   const badgeBlocks=[...peers.map(p=>({left:p.x-p.w/2,right:p.x+p.w/2,bottom:p.y+p.height})),...obstacles.filter(o=>y+5<o.bottom+3&&y+h>o.top-3)];
+   const lo=w/2+5,hi=Math.max(lo,width-w/2-5);
+   const candidates=[ideal,lo,hi,...badgeBlocks.flatMap(o=>[o.left-w/2-3,o.right+w/2+3])].filter(a=>a>=lo&&a<=hi).sort((a,b)=>Math.abs(a-ideal)-Math.abs(b-ideal));
+   const valid=candidates.find(a=>badgeBlocks.every(o=>a+w/2<=o.left-3||a-w/2>=o.right+3));
+   if(valid!==undefined){x=valid;break}
+   y=Math.max(y+h+6,...badgeBlocks.map(o=>o.bottom+6));
   }
-  const dx=clamp(shiftX,5-r.start,Math.max(5-r.start,width-r.end-5)),x=r.x+dx,dy=dx;
-  output.push({...r,x,left:r.left+dy,right:r.right+dy,start:r.start+dy,end:r.end+dy,y:Math.max(4,Math.min(height-r.height-4,y+shiftY))});
+  const t=cleanTransform(r.transform),start=Math.min(left,x-w/2),end=Math.max(right,x+w/2);
+  const dx=clamp(t.dx*width,5-start,Math.max(5-start,width-end-5));
+  output.push({...r,i,left:left+dx,right:right+dx,x:x+dx,w,start:start+dx,end:end+dx,height:h,y:Math.max(4,Math.min(height-h-4,y+t.dy*(Number.isFinite(height)?height:0)))});
  }
  return output;
 }

@@ -17,6 +17,7 @@ import { READING_ARTICLES } from '../../data/readingCatalog';
 import GrammarMixSetup from './GrammarMixSetup';
 import GrammarDiagnostic from './GrammarDiagnostic';
 import TeachingBoard from './TeachingBoard';
+import {unitLabel,unitTitle} from '../../lib/unitNumbers.mjs';
 import NotebookHome from './NotebookHome';
 import { MIX_COURSE_ID, makeMixCourse, createMixSession } from '../../lib/grammarMix.mjs';
 
@@ -187,7 +188,7 @@ export default function MenuScreen({
   // One compact start action: difficulty first, optional play mode in disclosure.
   if(gameState==='level_select' && activeCategory) {
     const isReview=activeCategory.categoryId==='review';
-    const availableLevels=isReview?['all']:[1,2,3];
+    const availableLevels=isReview?['all']:isMultiplayer?[1,2,3]:[1,2,3,'all'];
     const options=availableLevels.map(l=>({
       value:l,
       amount:l==='all'?activeCategory.problems.length:
@@ -198,30 +199,30 @@ export default function MenuScreen({
     const quantities=missionCounts(available);
     const selectedCount=resolveMissionCount(count,available);
     const actual=selectedCount==='all'?available:selectedCount;
-    const selectedLevelLabel=chosen?.value==='all'?'復習':levelNames[chosen?.value]||'—';
+    const selectedLevelLabel=chosen?.value==='all'?(isReview?'復習':'全レベル'):levelNames[chosen?.value]||'—';
     const LevelIcons={1:Sprout,2:BookOpen,3:Rocket,all:RotateCcw};
     return <main className={wrap}>
       <div className="tl-level-wrap tm-setup-wrap">
         <Back onClick={()=>{backToMain();setMenuViewMode(isReview?'review':'grammar');}}>教材一覧</Back>
         <section className="tg-paper tl-level-panel tm-setup">
           <header className="tm-heading"><div><span className="tg-tag">LESSON · {groupsLabel.get(activeCategory.groupId)||'MY NOTE'}</span>
-          <h1 className="tg-serif">{activeCategory.title}</h1><p>{activeCategory.description}</p></div><span className="tm-heading-icon"><PencilLine size={32}/></span></header>
+          <h1 className="tg-serif">{unitTitle(activeCategory)}</h1><p>{activeCategory.description}</p></div><span className="tm-heading-icon"><PencilLine size={32}/></span></header>
           <section className="tm-stage"><h2><span>01</span> 難易度を選ぶ</h2>
-          <div className="tm-levels" role="group" aria-label="難易度">
-            {options.map(o=>{const Icon=LevelIcons[o.value]||BookOpen;const on=chosen?.value===o.value;return <button type="button" key={o.value} disabled={!o.amount} aria-pressed={on} className={'tm-choice tm-level tm-tone-'+o.value} onClick={()=>{playBattleCue('select');setLevel(o.value);setCount(10)}}><span className="tm-icon"><Icon size={26}/></span><span className="tm-copy"><strong>{o.value==='all'?'復習':levelNames[o.value]+'編'}</strong><small>{o.value===1?'基礎を固める':o.value===2?'理解を深める':o.value===3?'応用に挑戦':'もう一度確認'}</small><span className="tm-available">{o.amount}問収録</span></span>{on&&<Check className="tm-check" size={17}/>}</button>})}
+          <div className="tm-levels" style={{'--tm-level-count':options.length}} role="group" aria-label="難易度">
+            {options.map(o=>{const Icon=LevelIcons[o.value]||BookOpen;const on=chosen?.value===o.value;return <button type="button" key={o.value} disabled={!o.amount} aria-pressed={on} className={'tm-choice tm-level tm-tone-'+o.value} onClick={()=>{playBattleCue('select');setLevel(o.value);setCount(10)}}><span className="tm-icon"><Icon size={26}/></span><span className="tm-copy"><strong>{o.value==='all'?(isReview?'復習':'全レベル'):levelNames[o.value]+'編'}</strong><small>{o.value===1?'基礎を固める':o.value===2?'理解を深める':o.value===3?'応用に挑戦':isReview?'もう一度確認':'全難易度から出題'}</small><span className="tm-available">{o.amount}問収録</span></span>{on&&<Check className="tm-check" size={17}/>}</button>})}
           </div></section>
           <section className="tm-stage"><h2><span>02</span> 問題数を選ぶ <small>{available}問から出題</small></h2>
           <div id="question-count" className="tm-count-grid" role="group" aria-label="出題数" style={{'--tm-count':Math.max(1,quantities.length)}}>
             {quantities.map(q=>{const n=q==='all'?available:q,meta=missionCountLabel(q,n),Icon=q==='all'?Flag:n<=5?Zap:n<=10?Target:n<=20?BookOpen:Rocket;return <button key={q} type="button" aria-pressed={selectedCount===q} onClick={()=>{playBattleCue('select');setCount(q)}} className={'tm-choice tm-count-card tm-qty-'+(q==='all'?'all':n)}><span className="tm-count-top"><Icon size={21}/>{n===10&&<span className="tm-recommend">おすすめ</span>}{selectedCount===q&&<Check className="tm-check" size={17}/>}</span><strong className="tm-quantity">{n}<small>問</small></strong><span className="tm-count-name">{meta.title}</span><small className="tm-count-desc">{meta.detail}</small></button>})}
           </div></section>
           <div className="tm-mode"><label htmlFor="tm-mode"><Settings2 size={17}/> プレイ方法</label><select id="tm-mode" value={isMultiplayer?'flow':gameMode} disabled={isMultiplayer} onChange={e=>{playBattleCue('select');setGameMode(e.target.value)}}>{gameModes.map(m=><option key={m.id} value={m.id}>{m.title} · {m.detail}</option>)}</select></div>
-          <footer className="tm-footer"><div className="tm-summary" aria-live="polite"><small>YOUR MISSION</small><strong>{selectedLevelLabel} · {actual||0}問</strong><span>{activeCategory.title}</span></div><button type="button" disabled={!chosen?.amount||!actual} onClick={()=>{playBattleCue('missionStart');launch(chosen.value,actual)}} className="tm-start"><Play size={21} fill="currentColor"/><span>{isMultiplayer&&isHost?'この教材で対戦する':'ミッション開始'}</span><ArrowRight size={20}/></button></footer>
+          <footer className="tm-footer"><div className="tm-summary" aria-live="polite"><small>YOUR MISSION</small><strong>{selectedLevelLabel} · {actual||0}問</strong><span>{unitTitle(activeCategory)}</span></div><button type="button" disabled={!chosen?.amount||!actual} onClick={()=>{playBattleCue('missionStart');launch(chosen.value,actual)}} className="tm-start"><Play size={21} fill="currentColor"/><span>{isMultiplayer&&isHost?'この教材で対戦する':'ミッション開始'}</span><ArrowRight size={20}/></button></footer>
         </section>
       </div>
     </main>;
   }
 
-  if (page==='teaching'&&!isMultiplayer) return <TeachingBoard categories={categories} onBack={()=>navigate('home')}/>;
+  if (page==='teaching'&&!isMultiplayer) return <TeachingBoard categories={categories} onBack={()=>navigate('home')} onPractice={choose}/>;
   if (page==='diagnostic'&&!isMultiplayer) return <GrammarDiagnostic onBack={()=>navigate('grammar')} onReview={topic=>{navigate('grammar');setDetail({strand:'',stage:'',topic});}} availableCategories={categories}/>;
   if (page==='home') return <NotebookHome onNavigate={navigate}
     isMultiplayer={isMultiplayer} isHost={isHost} roomId={roomId} />;
@@ -274,13 +275,13 @@ export default function MenuScreen({
             <span className="rounded-full bg-[#e5eee6] p-2.5 text-[#3f6856] shrink-0"><Play size={17} fill="currentColor"/></span>
             <span className="min-w-0">
               <span className="text-[11px] tracking-wide text-stone-500 block">{resumeAvailable? `続きから · ${Math.min((session.index||0)+1,session.problemIds.length)}/${session.problemIds.length} 問`:'前回の教材'}</span>
-              <span className="block truncate text-[#2e4333] font-bold text-sm md:text-base">{recent.title}</span>
+              <span className="block truncate text-[#2e4333] font-bold text-sm md:text-base">{unitTitle(recent)}</span>
             </span>
           </span><ChevronRight className="text-[#648371] shrink-0" size={19}/>
         </button>}
         </div>
         <div className="tl-filters">
-        <SearchBox value={query} onChange={v=>{setQuery(v);setDetail(d=>({...d,topic:''}));}} placeholder="文法用語で検索（例：現在分詞・仮定法）"/>
+        <SearchBox value={query} onChange={v=>{setQuery(v);setDetail(d=>({...d,topic:''}));}} placeholder="単元番号・文法用語で検索（例：61・関係詞）"/>
         <button type="button" className="tg-pill tl-detail-trigger inline-flex items-center gap-2" onClick={()=>setDetailOpen(true)}><ListFilter size={17}/> 詳細検索{(detail.strand||detail.stage||detail.topic)?'・絞込中':''}</button>
         <GrammarDetailSearch open={detailOpen} onClose={()=>setDetailOpen(false)} value={detail} onApply={v=>{const {query:q='',...filters}=v;setDetail(filters);setGroup('ALL');setQuery(q);setDetailOpen(false);}} categories={categories}/>
         <div className="tl-filters-groups" aria-label="文法分類">
@@ -291,7 +292,7 @@ export default function MenuScreen({
         <PagedLessonGrid items={filtered} resetKey={group+'|'+query+'|'+detail.strand+'|'+detail.stage+'|'+detail.topic} label="文法教材" compact minCardHeight={180} renderItem={(course,i)=>{
           const v=groupVisual[course.groupId]||groupVisual.CUSTOM,Icon=v.icon,p=courseProgress(course,progress);
           return <button type="button" key={course.categoryId} className={'tl-card tl-rich-card tl-example-card tl-tone-'+v.color} onClick={()=>choose(course)} title={course.description}>
-            <span className="tl-rich-top"><span className="tl-topic-icon"><Icon size={19}/></span><span className="tl-topic-label">{v.label}</span><span className="tl-quiet-index">{String(i+1).padStart(2,'0')}</span></span>
+            <span className="tl-rich-top"><span className="tl-topic-icon"><Icon size={19}/></span><span className="tl-topic-label">{v.label}</span><span className="tl-quiet-index">{unitLabel(course)||'自作'}</span></span>
             <strong>{course.title.replace(/^Sub-\d+:\s*/, '')}</strong>
             <CourseExample course={course}/>
             <span className="tl-progress-row"><span>{p.solved} / {p.total}問</span><span>{p.coverage===100?<CheckCircle2 size={15}/>:p.coverage+'%'}</span></span>
@@ -311,7 +312,7 @@ export default function MenuScreen({
           <SearchBox value={query} onChange={setQuery} placeholder="記事名やテーマで検索"/>
           <PagedLessonGrid items={readings} resetKey={page+'|'+query} label="長文教材" renderItem={(a,i)=>(
             <button type="button" key={a.id} className="tl-card" onClick={()=>setSelectedArticle(a)}>
-              <span className="tl-card-top"><span className="tl-number">{String(i+1).padStart(2,'0')}</span><span className="tl-count">{a.levels.length}レベル</span></span>
+              <span className="tl-card-top"><span className="tl-number">{unitLabel(course)||'自作'}</span><span className="tl-count">{a.levels.length}レベル</span></span>
               <strong>{a.title}</strong><span className="tl-card-description">{a.englishTitle}</span>
               <span className="tl-card-description">{a.topics.join(' · ')}</span><ChevronRight className="tl-card-arrow" size={17}/>
             </button>
@@ -343,7 +344,7 @@ export default function MenuScreen({
           <div><CalendarDays/><span>完了した学習回数（保存分）</span><strong>{logs.length}<small> 回</small></strong></div>
         </div>
         <div className="tl-tools"><button type="button" className="tg-pill" aria-pressed={recordTab==='courses'} onClick={()=>setRecordTab('courses')}>単元別の進捗</button><button type="button" className="tg-pill" aria-pressed={recordTab==='history'} onClick={()=>setRecordTab('history')}>学習履歴</button></div>
-        {recordTab==='courses'?<PagedLessonGrid items={categories} resetKey="record-courses" label="単元別進捗" minCardHeight={136} renderItem={course=>{const p=courseProgress(course,progress),v=groupVisual[course.groupId]||groupVisual.CUSTOM,Icon=v.icon;return <button type="button" key={course.categoryId} className={'tl-card tl-rich-card tl-tone-'+v.color} onClick={()=>choose(course)}><span className="tl-rich-top"><span className="tl-topic-icon"><Icon size={20}/></span><span className="tl-topic-label">{v.label}</span></span><strong>{course.title.replace(/^Sub-\d+:\s*/,'')}</strong><span className="tl-progress-row"><span>{p.solved}/{p.total}問・初回 {p.accuracy===null?'—':p.accuracy+'%'}</span><span>{p.coverage}%</span></span><span className="tl-progress-track"><span style={{width:p.coverage+'%'}}/></span></button>}}/>:<PagedLessonGrid items={logs} resetKey="record-history" label="学習履歴" minCardHeight={130} renderItem={(l,i)=><article className="tl-card tl-history-card" key={String(l.id)+'-'+i}><span className="tl-topic-label">{new Date(l.date).toLocaleDateString('ja-JP')}</span><strong>{l.categoryTitle}</strong><span className="tl-card-description">{l.correctCount||0}/{l.totalCount||0}問正解 · {l.totalCount?Math.round(100*(l.firstTryCount||0)/l.totalCount):0}% 初回正答</span><span className="tl-topic-label">{Number(l.score||0).toLocaleString()} pt</span></article>}/>}
+        {recordTab==='courses'?<PagedLessonGrid items={categories} resetKey="record-courses" label="単元別進捗" minCardHeight={136} renderItem={course=>{const p=courseProgress(course,progress),v=groupVisual[course.groupId]||groupVisual.CUSTOM,Icon=v.icon;return <button type="button" key={course.categoryId} className={'tl-card tl-rich-card tl-tone-'+v.color} onClick={()=>choose(course)}><span className="tl-rich-top"><span className="tl-topic-icon"><Icon size={20}/></span><span className="tl-topic-label">{v.label}</span></span><strong>{unitTitle(course).replace(/Sub-\d+:\s*/,'')}</strong><span className="tl-progress-row"><span>{p.solved}/{p.total}問・初回 {p.accuracy===null?'—':p.accuracy+'%'}</span><span>{p.coverage}%</span></span><span className="tl-progress-track"><span style={{width:p.coverage+'%'}}/></span></button>}}/>:<PagedLessonGrid items={logs} resetKey="record-history" label="学習履歴" minCardHeight={130} renderItem={(l,i)=><article className="tl-card tl-history-card" key={String(l.id)+'-'+i}><span className="tl-topic-label">{new Date(l.date).toLocaleDateString('ja-JP')}</span><strong>{l.categoryTitle}</strong><span className="tl-card-description">{l.correctCount||0}/{l.totalCount||0}問正解 · {l.totalCount?Math.round(100*(l.firstTryCount||0)/l.totalCount):0}% 初回正答</span><span className="tl-topic-label">{Number(l.score||0).toLocaleString()} pt</span></article>}/>}
         <p className="tl-record-note">単元の達成率は今回の更新以降に正解した異なる英文数で計算します。以前の履歴は学習履歴に残ります。</p>
       </section>}
       {page==='review' && <section className="tg-paper tl-panel tl-review">

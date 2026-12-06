@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, AlertTriangle, Volume2, VolumeX, Swords, Sparkles } from 'lucide-react'; 
 import PronunciationMission from './PronunciationMission';
 import SuccessFlash from './SuccessFlash';
+import PracticeVocabulary from './PracticeVocabulary';
+import {unitTitle} from '../../lib/unitNumbers.mjs';
 import GrammarHelp from './GrammarHelp';
 import BattleRank from './BattleRank'; 
 
@@ -66,6 +68,8 @@ export default function GameScreen({
   const [showTranslation, setShowTranslation] = useState(false);
 
   const [soundOff,setSoundOff]=useState(false);
+  const [vocabOpen,setVocabOpen]=useState(false);
+  const vocabTrigger=useRef(null);
   const lastEvent=useRef(null);
   useEffect(()=>{setSoundOff(isTraceMuted());if(isMultiplayer)playBattleCue('start')},[isMultiplayer]);
   useEffect(()=>{if(!isMultiplayer||!pointEvent||lastEvent.current===pointEvent)return;lastEvent.current=pointEvent;playBattleCue(pointEvent.kind==='correct'&&combo>=3?'combo':pointEvent.kind)},[pointEvent,isMultiplayer,combo]);
@@ -75,6 +79,7 @@ export default function GameScreen({
   useEffect(() => {
     if (!activeProblem) return;
     setShowTranslation(false);
+    setVocabOpen(false);
 
     if (gameMode === 'bug_slash') {
       const bugDictionary = ["to", "at", "in", "on", "is", "are", "a", "the", "that", "with", "about", "for"];
@@ -141,10 +146,11 @@ export default function GameScreen({
           <button type="button" onClick={onExit} aria-label="教材選択へ戻る" className="tg-outline rounded-full p-2.5 shrink-0"><ArrowLeft size={20}/></button>
           <div className="min-w-0">
             {isMultiplayer&&<span className="tb-brand"><Swords size={15}/> TRACEGRAM BATTLE <span className="tb-live-dot"/></span>}
-            <div className="text-xs md:text-sm font-semibold text-[#5e7565] truncate max-w-[45vw] md:max-w-[60vw]">{activeCategory.title} · {activeCategory.categoryId === 'grammar_mix' ? 'MIX' : selectedLevel === 'all' ? '復習' : `Lv.${selectedLevel}`}</div>
+            <div className="text-xs md:text-sm font-semibold text-[#5e7565] truncate max-w-[45vw] md:max-w-[60vw]">{unitTitle(activeCategory)} · {activeCategory.categoryId === 'grammar_mix' ? 'MIX' : selectedLevel === 'all' ? (activeCategory.categoryId==='review'?'復習':'全レベル') : `Lv.${selectedLevel}`}</div>
             <div className="text-sm font-bold text-[#293b30]">Q {currentProblemIdx + 1} <span className="font-normal text-stone-500">/ {filteredProblems.length}</span></div>
           </div>
         </div>
+        {!isMultiplayer&&isBugSlashed&&<button type="button" ref={vocabTrigger} className="tg-vocab-trigger" onClick={()=>setVocabOpen(true)} aria-haspopup="dialog">VocaDash</button>}
         <button type="button" className="tb-sound" onClick={toggleSound} aria-pressed={!soundOff} aria-label={soundOff?'効果音をオン':'効果音をオフ'}>{soundOff?<VolumeX size={20}/>:<Volume2 size={20}/>}</button>
         <div className="text-right flex-shrink-0 tb-score">
           <div className="text-lg md:text-2xl font-bold text-[#376251] tabular-nums">{score.toLocaleString()}</div>
@@ -305,7 +311,7 @@ export default function GameScreen({
           </motion.div>
         )}
       </AnimatePresence>
-
+      {vocabOpen&&!isMultiplayer&&<PracticeVocabulary tokens={activeProblem.tokens} onClose={()=>setVocabOpen(false)} returnFocus={vocabTrigger}/>}
     </div>
   );
 }

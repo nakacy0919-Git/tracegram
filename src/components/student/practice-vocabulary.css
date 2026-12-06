@@ -1,0 +1,10 @@
+.tg-practice-vocab{position:fixed;inset:0;margin:auto;width:min(1100px,96vw);height:94dvh;max-width:96vw;max-height:94dvh;padding:0;border:1px solid #a9c8bb;border-radius:15px;background:#fffdf6;color:#305d52;overflow:hidden}
+.tg-practice-vocab[open]{display:flex;flex-direction:column}
+.tg-practice-vocab::backdrop{background:#203b3680}
+.tg-practice-vocab header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid #d7e5dc}
+.tg-vocab-modes,.tg-vocab-words{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tg-vocab-words{padding:8px 12px;max-height:25%;overflow:auto;border-bottom:1px solid #d7e5dc}
+.tg-practice-vocab button,.tg-practice-vocab a,.tg-vocab-trigger{display:inline-flex;align-items:center;gap:4px;border:1px solid #bacfc3;border-radius:9px;padding:6px 9px;font-weight:700;color:#305d52;background:#fffdf6}
+.tg-practice-vocab button[aria-pressed=true]{background:#d7eee5;border-color:#57998a}
+.tg-practice-vocab iframe{flex:1;min-height:0;width:100%;border:0;background:white}
+.tg-vocab-trigger{font-size:12px;white-space:nowrap;flex-shrink:0}

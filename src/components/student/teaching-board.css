@@ -195,18 +195,20 @@
 .tb-root .tb-note-wiggle,.tb-root .tb-role-wiggle{outline:1px dashed #548f80;outline-offset:3px}
 .tb-root .tb-fill-layer{overflow:hidden}
 .tb-mark-fill{position:absolute;border-radius:5px;pointer-events:none}
-.tb-mark-light{position:absolute;inset:0;border-radius:inherit;background:var(--effect-fill);opacity:.6;box-shadow:0 0 12px var(--effect-ink)}
-.tb-word-effect{color:#203d3d!important;text-shadow:0 0 9px var(--effect-ink);z-index:1}
+.tb-mark-light{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.12),rgba(255,255,255,.82),rgba(255,255,255,.15));opacity:.45;box-shadow:0 0 12px #fff,inset 0 0 14px #fff;pointer-events:none}
+.tb-word-effect{color:#203d3d!important;text-shadow:0 0 5px #fff,0 0 12px #fff;z-index:1}
 .tb-mark-light.tb-light-breathe{animation:tb-fill-breathe 2.4s ease-in-out infinite}
 .tb-mark-light.tb-light-blink{animation:tb-fill-blink 1.6s ease-in-out infinite}
 .tb-word-effect.tb-light-breathe{animation:tb-text-breathe 2.4s ease-in-out infinite}
 .tb-word-effect.tb-light-blink{animation:tb-text-blink 1.6s ease-in-out infinite}
-@keyframes tb-fill-breathe{0%,100%{opacity:.15;box-shadow:0 0 2px var(--effect-ink)}50%{opacity:.8;box-shadow:0 0 20px var(--effect-ink)}}
-@keyframes tb-fill-blink{0%,100%{opacity:0;box-shadow:none}45%,65%{opacity:.88;box-shadow:0 0 18px var(--effect-ink)}}
-@keyframes tb-text-breathe{0%,100%{text-shadow:none}50%{text-shadow:0 0 8px var(--effect-ink),0 0 15px var(--effect-ink)}}
-@keyframes tb-text-blink{0%,100%{text-shadow:none}45%,65%{text-shadow:0 0 8px var(--effect-ink),0 0 14px var(--effect-ink)}}
+@keyframes tb-fill-breathe{0%,100%{opacity:.08;box-shadow:0 0 2px #fff}50%{opacity:.75;box-shadow:0 0 20px #fff,inset 0 0 12px #fff}}
+@keyframes tb-fill-blink{0%,100%{opacity:0;box-shadow:none}45%,65%{opacity:.8;box-shadow:0 0 20px #fff,inset 0 0 14px #fff}}
+@keyframes tb-text-breathe{0%,100%{text-shadow:none}50%{text-shadow:0 0 4px #fff,0 0 12px #fff}}
+@keyframes tb-text-blink{0%,100%{text-shadow:none}45%,65%{text-shadow:0 0 4px #fff,0 0 12px #fff}}
 .tb-root .tb-sidebar-wide .tb-sidebar-scroll{display:flex}
 .tb-root .tb-sidebar-scroll{overflow-y:auto;overscroll-behavior:contain}
 .tb-root .tb-box-width button{min-width:0;white-space:normal}
 @media(max-width:850px){.tb-root .tb-object-hint{display:none}.tb-root .tb-object-toolbar>span:first-child{display:none}}
 @media(prefers-reduced-motion:reduce){.tb-object-wiggle,.tb-note-wiggle,.tb-role-wiggle,.tb-mark-light,.tb-word-effect{animation:none!important}}
+.tb-colors[hidden],.tb-palette-title[hidden]{display:none!important}
+.tb-root .tb-practice-link{background:#d7eee5;border-color:#94bcae;color:#286c5c}

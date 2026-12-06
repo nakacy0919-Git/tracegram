@@ -158,3 +158,12 @@ assert.equal(applyMark(lights,[1,2],null).effects.flatMap(e=>e.indices).includes
 assert.equal(eraseObjects(lights,['mark:0']).effects.length,0);
 assert.equal(canvas.toolSection('pen'),'pen');assert.equal(canvas.toolSection('effect'),'effect');assert.equal(canvas.toolSection('arrowLabel'),'notes');
 console.log('Teaching canvas v7: mixed annotation dedupe, compact/movable roles, connected arrow geometry, multi-note collision, effect precedence and erasure validated.');
+// Narrow verb with adjacent complement: actual rails remain aligned despite
+// badges wider than the verb, including different insertion orders and modes.
+const narrowRects=[{left:15,right:250,top:50,bottom:90},{left:253,right:271,top:50,bottom:90},{left:274,right:450,top:50,bottom:90}];
+for(const mode of ['symbol','jp','both'])for(const order of [[0,1,2],[2,1,0],[1,0,2]]){
+ const set=[{role:'S',indices:[0]},{role:'V',indices:[1]},{role:'C',indices:[2]}];
+ const result=canvas.rolePlacements(order.map(i=>set[i]),narrowRects,480,102,mode,[],360);
+ assert(result.every(p=>p.y===102),'S/V/C baseline must stay aligned');
+ for(const p of result){assert.equal(p.left,narrowRects[p.indices[0]].left);assert.equal(p.right,narrowRects[p.indices[0]].right)}
+}

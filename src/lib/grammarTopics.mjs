@@ -1,3 +1,4 @@
+import {unitNumber,unitQuery} from './unitNumbers.mjs';
 export const GRAMMAR_TOPICS = {
   "basic_find_verb": {
     "title": "動詞の発見",
@@ -1070,6 +1071,7 @@ export function matchesGrammar(course,{query='',strand='',stage='',topic=''}={})
  if(strand&&t?.strand!==strand)return false;
  if(stage&&t?.stage!==stage&&t?.stage!=='中高共通')return false;
  const q=normalizeGrammar(query);if(!q)return true;
+ const num=unitQuery(query);if(num!==null)return unitNumber(course)===num;
  const searchable=normalizeGrammar([course.title,course.description,course.categoryId,t?.title,t?.strand,...(t?.aliases||[]),...(course.problems||[]).flatMap(p=>[p.targetRole,...(p.grammarPoints||[])])].join(' '));
  const terms=q.split(/[\s、・,]+/).filter(Boolean);
  return searchable.includes(q)||terms.every(word=>searchable.includes(word));
