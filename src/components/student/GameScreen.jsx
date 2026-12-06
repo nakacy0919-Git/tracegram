@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {playBattleCue,isTraceMuted,setTraceMuted,unlockTraceAudio} from '../../lib/traceAudio';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, AlertTriangle, Volume2, VolumeX, Swords, Sparkles } from 'lucide-react'; 
@@ -7,7 +7,8 @@ import SuccessFlash from './SuccessFlash';
 import PracticeVocabulary from './PracticeVocabulary';
 import {unitTitle} from '../../lib/unitNumbers.mjs';
 import GrammarHelp from './GrammarHelp';
-import BattleRank from './BattleRank'; 
+import BattleRank from './BattleRank';
+import {traceFontSize, traceRows, TRACE_SCALES} from '../../lib/traceLayout.mjs'; 
 
 const playSlashSound = () => {
   if(isTraceMuted())return;
@@ -56,6 +57,7 @@ export default function GameScreen({
   handlePointerMove,
   handlePointerUp,
   submitAnswer,
+  clearTraceSelection,
   onExit,
   onRetryTrace, onReadingComplete, pointEvent
 }) {
@@ -66,6 +68,36 @@ export default function GameScreen({
   const [slashingIndex, setSlashingIndex] = useState(null); 
   const [shake, setShake] = useState(false);
   const [showTranslation, setShowTranslation] = useState(false);
+
+  const sentenceRef=useRef(null);
+  const [sizeStep,setSizeStep]=useState(2);
+  const [fontPx,setFontPx]=useState(40);
+  const [rows,setRows]=useState([]);
+  const rowCount=rows.length ? rows[rows.length-1]+1 : 1;
+  useEffect(()=>{try {const saved=localStorage.getItem('tracegram_trace_size');const n=Number(saved);if(saved!==null&&Number.isInteger(n)&&n>=0&&n<TRACE_SCALES.length)setSizeStep(n)}catch{}},[]);
+  const changeSize=n=>{const next=Math.max(0,Math.min(TRACE_SCALES.length-1,n));setSizeStep(next);try{localStorage.setItem('tracegram_trace_size',String(next))}catch{}};
+  useLayoutEffect(()=>{
+    const el=sentenceRef.current;
+    if(!el||!displayTokens.length)return;
+    let live=true;
+    const measure=()=>{
+      if(!live||!el.clientWidth)return;
+      const first=el.querySelector('[data-token-idx]');
+      if(!first)return;
+      const ctx=document.createElement('canvas').getContext('2d');
+      if(!ctx)return;
+      const style=getComputedStyle(first);
+      ctx.font=style.fontWeight+' 100px '+style.fontFamily;
+      const ems=displayTokens.map(word=>ctx.measureText(word).width/100+.29);
+      setFontPx(traceFontSize(el.clientWidth,ems,TRACE_SCALES[sizeStep]));
+      const nextRows=traceRows(Array.from(el.querySelectorAll('[data-token-idx]'),token=>token.offsetTop));
+      setRows(old=>old.join(',')===nextRows.join(',')?old:nextRows);
+    };
+    measure();
+    const observer=new ResizeObserver(measure);observer.observe(el);
+    document.fonts?.ready.then(measure);
+    return()=>{live=false;observer.disconnect()};
+  },[displayTokens,sizeStep,fontPx,currentProblemIdx,isBugSlashed]);
 
   const [soundOff,setSoundOff]=useState(false);
   const [vocabOpen,setVocabOpen]=useState(false);
@@ -134,11 +166,9 @@ export default function GameScreen({
   const roleInitial = /^[SVOCM]/.test(activeProblem.targetRole||'')&&activeProblem.targetRole!=='TRACE'?(activeProblem.targetRole||'').charAt(0).toUpperCase():'✎';
   const sortedPlayers = Object.values(playersData || {}).sort((a, b) => b.score - a.score);
   const targets = [...(activeProblem.targetIndices || (activeProblem.targetIndex !== undefined ? [activeProblem.targetIndex] : []))].sort((a,b)=>a-b);
-  const requiresMultiStroke = targets.some((index, i) => i > 0 && index !== targets[i - 1] + 1);
-  const flowAutoJudge = gameMode === 'flow' && !requiresMultiStroke;
 
   return (
-    <div className={`tg-workspace tg-fluid-screen tg-game-workspace flex flex-col relative z-10 ${isMultiplayer?"tb-arena":"overflow-y-auto"}`} ref={mainContainerRef} onPointerMove={handlePointerMove} onPointerUp={() => handlePointerUp(flowAutoJudge)} onPointerCancel={() => handlePointerUp(false)}>
+    <div className={`tg-workspace tg-fluid-screen tg-game-workspace flex flex-col relative z-10 ${isMultiplayer?"tb-arena":"overflow-y-auto"}`} ref={mainContainerRef} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp}>
       
       {isMultiplayer&&<div className="tb-atmosphere" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>}
       <div className="tb-header flex justify-between items-center px-4 md:px-8 py-3 border-b border-[#d8d8ca] bg-[#f9f6ee]/95 backdrop-blur-sm w-full z-20 gap-4">
@@ -170,21 +200,26 @@ export default function GameScreen({
                 : cleanHint}
             </p>
             <p className="text-xs md:text-sm text-[#788679] mt-1">
-              {gameMode === 'flow' ? (requiresMultiStroke ? '必要な単語を選び、判定を押す' : '単語をなぞり、指を離すと判定') :
-                (gameMode === 'bug_slash' && !isBugSlashed ? '不要な単語をタップ' : 'なぞってから判定する')}
+              {gameMode === 'bug_slash' && !isBugSlashed ? '不要な単語をタップ' : rowCount > 1 ? '複数行を続けてなぞり、最後に「回答する」を押そう' : '必要な語句をなぞり、最後に「回答する」を押そう'}
             </p>
             {isBugSlashed&&activeProblem.modifiedIndices?.length>0&&<p className="tg-game-focus-legend text-xs text-[#8a682c] mt-1">光っている語は目印です。答えの範囲をなぞろう。</p>}
           </div>
-          {!isMultiplayer&&isBugSlashed&&<GrammarHelp key={activeProblem.id} topic={activeProblem.sourceCategoryId||activeCategory.categoryId} problem={activeProblem} onlyTerms/>}
+          <div className="tg-trace-tools">
+            {!isMultiplayer&&isBugSlashed&&<GrammarHelp key={activeProblem.id} topic={activeProblem.sourceCategoryId||activeCategory.categoryId} problem={activeProblem} onlyTerms/>}
+            <div className="tg-trace-size" role="group" aria-label="英文の文字サイズ">
+              <button type="button" aria-label="文字を小さく" disabled={sizeStep===0} onClick={()=>changeSize(sizeStep-1)}>A−</button>
+              <button type="button" aria-label="文字サイズを自動に戻す" onClick={()=>changeSize(2)}>{sizeStep===2?'自動':Math.round(TRACE_SCALES[sizeStep]*100)+'%'}</button>
+              <button type="button" aria-label="文字を大きく" disabled={sizeStep===TRACE_SCALES.length-1} onClick={()=>changeSize(sizeStep+1)}>A＋</button>
+            </div>
+          </div>
         </div>
         <motion.div 
           animate={shake ? { x: [-10, 10, -10, 10, 0] } : {}}
           transition={{ duration: 0.4 }}
-          className={`tg-game-note tg-paper tg-note tg-margin tg-holes w-full relative rounded-[22px] py-8 px-4 pl-12 md:p-10 md:pl-16 mb-3 flex flex-col justify-center min-h-[190px] overflow-hidden touch-none transition-colors ${gameMode === 'bug_slash' && !isBugSlashed ? 'ring-2 ring-[#c4a387]' : ''}`}
+          className={`tg-game-note tg-paper tg-note tg-margin tg-holes w-full relative rounded-[22px] py-8 px-4 pl-12 md:p-10 md:pl-16 mb-3 flex flex-col justify-center min-h-[190px] transition-colors ${gameMode === 'bug_slash' && !isBugSlashed ? 'ring-2 ring-[#c4a387]' : ''}`}
         >
-          <AnimatePresence mode="wait">
-            <motion.div key={`sentence-${currentProblemIdx}-${isBugSlashed}`} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -5, opacity: 0 }} transition={{ duration: 0.2 }} className="w-full">
-              <div className="tg-game-sentence text-left leading-[2.6rem] md:leading-[3.6rem] w-full relative">
+            <motion.div key={`sentence-${currentProblemIdx}-${isBugSlashed}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="tg-trace-sheet w-full">
+              <div ref={sentenceRef} data-lines={rowCount} className="tg-game-sentence w-full relative" style={{fontSize:fontPx}}>
                 
                 <AnimatePresence>
                   {displayTokens.map((token, idx) => {
@@ -196,8 +231,8 @@ export default function GameScreen({
                       !targets.includes(idx) && (activeProblem.modifiedIndices
                         ? activeProblem.modifiedIndices.includes(idx)
                         : activeProblem.modifiedIndex === idx);
-                    const previousSelected = isSelected && selectedIndices.includes(idx - 1);
-                    const nextSelected = isSelected && selectedIndices.includes(idx + 1);
+                    const previousSelected = isSelected && selectedIndices.includes(idx - 1) && rows[idx]===rows[idx-1];
+                    const nextSelected = isSelected && selectedIndices.includes(idx + 1) && rows[idx]===rows[idx+1];
                     const markerShape = previousSelected && nextSelected ? 'tg-mark-middle'
                       : nextSelected ? 'tg-mark-start' : previousSelected ? 'tg-mark-end' : '';
                     const markerClass = isSlashing ? 'tg-mark-slash'
@@ -217,7 +252,7 @@ export default function GameScreen({
                            if (e.key === 'Enter' || e.key === ' ') {
                              e.preventDefault();
                              handleTokenClick(e, idx);
-                             handlePointerUp(false);
+                             handlePointerUp();
                            }
                          }} 
                         exit={isBugWord ? { 
@@ -228,7 +263,7 @@ export default function GameScreen({
                           y: -40 
                         } : {}}
                         transition={{ duration: SLASH_ANIMATION_DURATION / 1000, ease: "easeOut" }}
-                        className={`tg-ink-token text-xl md:text-3xl lg:text-4xl font-semibold select-none transition-colors duration-150 ${markerClass}`}
+                        className={`tg-ink-token font-semibold select-none transition-colors duration-150 ${markerClass}`}
                       >
                         {token}
                       </motion.span>
@@ -247,31 +282,28 @@ export default function GameScreen({
                 </div>
               )}
             </motion.div>
-          </AnimatePresence>
         </motion.div>
 
         <div className="tg-game-feedback w-full flex flex-col items-center min-h-[100px] z-20">
           <AnimatePresence mode="wait">
-            {feedbackState === 'idle' && isBugSlashed && (gameMode !== 'flow' || requiresMultiStroke) ? (
-              <motion.button 
+            {feedbackState === 'idle' && isBugSlashed ? (
+              <motion.div key="answer-actions" className="tg-trace-actions">
+              <button type="button" className="tg-outline tg-trace-clear" disabled={!selectedIndices.length} onClick={clearTraceSelection}>選び直す</button>
+              <motion.button type="button"
                 key="answer-btn" 
                 initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} 
                 onClick={submitAnswer} 
                 disabled={selectedIndices.length === 0} 
                 className={`flex items-center gap-2 font-semibold text-base md:text-lg px-8 py-3.5 rounded-xl transition-all ${selectedIndices.length === 0 ? "tg-outline text-stone-400 cursor-not-allowed" : "tg-primary"}`}
               >
-                <CheckCircle2 size={20} /> 判定する
+                <CheckCircle2 size={20} /> 回答する
               </motion.button>
+              </motion.div>
             ) : feedbackState === 'correct' ? (
               <SuccessFlash key={`correct-${currentProblemIdx}`} />
             ) : null}
           </AnimatePresence>
-          {gameMode === 'flow' && !requiresMultiStroke && feedbackState === 'idle' && isBugSlashed && (
-            <button type="button" onClick={submitAnswer} disabled={!selectedIndices.length}
-              className="sr-only focus:not-sr-only focus:mt-2 focus:rounded-xl focus:px-5 focus:py-3 focus:bg-[#3e6558] focus:text-white">
-              選択した単語を判定する
-            </button>
-          )}
+
         </div>
 
       </div>

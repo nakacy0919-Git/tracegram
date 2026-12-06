@@ -136,3 +136,18 @@ assert.equal(resolveMissionCount(10,10),'all');
 assert.match(menu,/tm-count-grid/);assert.match(menu,/tm-summary/);assert.match(menu,/launch\(chosen.value,actual\)/);
 assert.match(lessonCss,/grid-template-columns:repeat\(var\(--tm-count\),minmax\(0,1fr\)\)/);
 console.log('Guided lesson count cards: available pool, selection fallback and launch summary passed.');
+
+const {traceFontSize,traceRows,TRACE_SCALES}=await import('../src/lib/traceLayout.mjs');
+assert.ok(traceFontSize(1030,[.45,3.8,1.6,1,.9,.6,3.4])>=75,'large tablet sentence fills the available width');
+assert.ok(traceFontSize(1030,[1,2,3],TRACE_SCALES[5])>traceFontSize(1030,[1,2,3]));
+assert.ok(traceFontSize(280,[20],1.75)*20<=280,'long tokens cannot exceed canvas width');
+assert.deepEqual(traceRows([5,5,5,80,80,155]),[0,0,0,1,1,2]);
+assert.match(game,/data-lines=\{rowCount\}/);
+assert.match(game,/rows\[idx\]===rows\[idx-1\]/);
+assert.match(game,/回答する/);
+assert.match(game,/onClick=\{submitAnswer\}/);
+assert.doesNotMatch(game,/flowAutoJudge|指を離すと判定/);
+assert.doesNotMatch(traceEngine,/autoJudge/,'pointer release is never grading');
+assert.match(traceEngine,/const clearTraceSelection/);
+assert.match(css,/\.tg-game-workspace \.tg-game-sentence\[data-lines\]:not\(\[data-lines="1"\]\) \{text-align:left/);
+console.log('Tracing canvas checks passed: adaptive size, row-aware highlights and explicit answer submission.');

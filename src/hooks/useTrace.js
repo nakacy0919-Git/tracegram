@@ -36,6 +36,7 @@ export function useTrace(categories) {
   const mainContainerRef = useRef(null);
   const selectedIndicesRef = useRef([]);
   const draggingRef = useRef(false);
+  const lastTracePointRef = useRef(null);
   const dragModeRef = useRef('select');
   const advanceTimerRef = useRef(null);
   const feedbackRef = useRef('idle');
@@ -289,6 +290,7 @@ export function useTrace(categories) {
     if (feedbackRef.current !== 'idle') return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     draggingRef.current = true;
+    lastTracePointRef.current = Number.isFinite(e.clientX) ? {x:e.clientX,y:e.clientY} : null;
     setIsDragging(true);
     const selected = selectedIndicesRef.current;
     const isCurrentlySelected = selected.includes(idx);
@@ -304,27 +306,42 @@ export function useTrace(categories) {
 
   const handlePointerMove = (e) => {
     if (!draggingRef.current || feedbackRef.current !== 'idle') return;
-    const element = document.elementFromPoint(e.clientX, e.clientY);
-    const token = element?.closest?.('[data-token-idx]');
-    if (!token || !mainContainerRef.current?.contains(token)) return;
-    const idx = Number(token.dataset.tokenIdx);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= (activeProblem?.tokens?.length || 0)) return;
-    updateSelection(prev => {
-      const next = updateTokenSelection(prev, idx, dragModeRef.current);
-      if (next !== prev) playTraceSound(prev.length, dragModeRef.current === 'deselect');
+    const now={x:e.clientX,y:e.clientY};
+    const before=lastTracePointRef.current||now;
+    lastTracePointRef.current=now;
+    const steps=Math.min(100,Math.max(1,Math.ceil(Math.hypot(now.x-before.x,now.y-before.y)/8)));
+    const hit=new Set();
+    for(let i=1;i<=steps;i++){
+      const element=document.elementFromPoint(before.x+(now.x-before.x)*i/steps,before.y+(now.y-before.y)*i/steps);
+      const token=element?.closest?.('[data-token-idx]');
+      if(!token||!mainContainerRef.current?.contains(token))continue;
+      const idx=Number(token.dataset.tokenIdx);
+      if(Number.isInteger(idx)&&idx>=0&&idx<(activeProblem?.tokens?.length||0))hit.add(idx);
+    }
+    if(!hit.size)return;
+    updateSelection(prev=>{
+      let next=prev;
+      for(const idx of hit)next=updateTokenSelection(next,idx,dragModeRef.current);
+      if(next!==prev)playTraceSound(prev.length,dragModeRef.current==='deselect');
       return next;
     });
   };
 
-  const handlePointerUp = (autoJudge = false) => {
-    if (!draggingRef.current) return;
+  // A stroke may end on any row. Only the answer button grades the accumulated selection.
+  const handlePointerUp = () => {
+    lastTracePointRef.current=null;
     draggingRef.current = false;
     setIsDragging(false);
-    if (autoJudge && selectedIndicesRef.current.length) submitAnswer();
+  };
+
+  const clearTraceSelection = () => {
+    if (feedbackRef.current !== 'idle') return;
+    handlePointerUp();
+    updateSelection(() => []);
   };
 
   useEffect(() => {
-    const release = () => { draggingRef.current = false; setIsDragging(false); };
+    const release = () => { lastTracePointRef.current=null; draggingRef.current = false; setIsDragging(false); };
     window.addEventListener('pointerup', release);
     window.addEventListener('pointercancel', release);
     window.addEventListener('blur', release);
@@ -348,6 +365,6 @@ export function useTrace(categories) {
     setGameState, selectMainCategory, selectSubCategory, startGame, resumeGame,
     backToMain, backToSub, backToLevelSelect,
     handlePointerDown, handlePointerMove, handlePointerUp,
-    submitAnswer, nextProblem, resetForRetry, addBonusScore, completeReading, pointEvent
+    submitAnswer, clearTraceSelection, nextProblem, resetForRetry, addBonusScore, completeReading, pointEvent
   };
 }

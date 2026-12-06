@@ -22,7 +22,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
     selectedLevel, filteredProblems, setGameState,
     selectMainCategory, selectSubCategory, startGame, resumeGame, 
     backToMain, backToSub, backToLevelSelect,
-    handlePointerDown, handlePointerMove, handlePointerUp, submitAnswer, nextProblem, resetForRetry,
+    handlePointerDown, handlePointerMove, handlePointerUp, submitAnswer, clearTraceSelection, nextProblem, resetForRetry,
     addBonusScore, completeReading, pointEvent
   } = useTrace(categories);
 
@@ -250,6 +250,7 @@ export default function StudentMode({ categories, onTeacherOpen }) {
       handlePointerMove={handlePointerMove}
       handlePointerUp={handlePointerUp}
       submitAnswer={submitAnswer}
+      clearTraceSelection={clearTraceSelection}
       onExit={() => {
         if (isMultiplayer) {syncMyScore(score,combo,correctCount,true,firstTryCount,wrongAttempts,'finished',currentProblemIdx);backToMain();setAppScreen('lobby');}
         else if (activeCategory?.categoryId === 'grammar_mix') { backToMain(); setMenuViewMode('mix'); }

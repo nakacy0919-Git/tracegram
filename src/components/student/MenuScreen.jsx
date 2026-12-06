@@ -34,8 +34,7 @@ const levelNames = { 1:'初級', 2:'中級', 3:'上級' };
 const groupsLabel = new Map(CATALOG_GROUPS.map(group=>[group.id,group.title]));
 const groupVisual={BASIC:{icon:Sparkles,label:'基礎',color:'rose'},SUBJECT:{icon:UserRound,label:'主語 S',color:'violet'},VERB:{icon:Zap,label:'動詞 V',color:'amber'},OBJECT:{icon:Target,label:'目的語 O',color:'blue'},COMPLEMENT:{icon:Puzzle,label:'補語 C',color:'emerald'},MODIFIER:{icon:Layers,label:'修飾語 M',color:'cyan'},CUSTOM:{icon:NotebookPen,label:'自作教材',color:'teal'}};
 const gameModes = [
-  { id:'flow', title:'一筆フロー', detail:'指を離すと判定' },
-  { id:'normal', title:'通常トレース', detail:'選んでから判定' },
+  { id:'flow', title:'なぞって回答', detail:'複数行もなぞってから回答' },
   { id:'bug_slash', title:'バグ・スラッシュ', detail:'余分な単語を見つける' },
 ];
 
@@ -263,7 +262,7 @@ export default function MenuScreen({
           {!isMultiplayer&&<button type="button" className="tg-pill tl-record-button inline-flex items-center gap-2" onClick={()=>navigate('records')}><BarChart3 size={18}/> 学習記録</button>}
         {recent && !isMultiplayer && <button type="button"
           onClick={()=>{
-            setGameMode(['flow','normal','bug_slash'].includes(last.mode)?last.mode:'flow');
+            setGameMode(last.mode==='bug_slash'?'bug_slash':'flow');
             if (resumeAvailable && resumeGame(recent,session)) return;
             if (last.categoryId===MIX_COURSE_ID && last.mixConfig) {
               const next=createMixSession(categories,last.mixConfig);
